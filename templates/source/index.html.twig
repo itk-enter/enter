@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'sources.title'|trans }}{% endblock %}
+
+{% block header %}
+    {% set title = block('title') %}
+    <twig:Layout:PageHeader :current="title" :breadcrumbs="[{label: 'layout.home'|trans, url: path('app_default')}]" />
+{% endblock %}
+
+{% block content %}
+    <p class="page-intro">
+        {{ 'sources.intro'|trans }}<br>
+        {{ 'sources.intro_more'|trans }}
+    </p>
+
+    {% if histories is null %}
+        <p class="text-body-secondary">{{ 'history.unavailable'|trans }}</p>
+    {% endif %}
+
+    {% for group in groups %}
+        {% set imported = histories is null ? group.sources : group.sources|filter(source => histories[source.definition.id] is defined) %}
+        {% set idle = histories is null ? [] : group.sources|filter(source => histories[source.definition.id] is not defined) %}
+        {% set count = group.sources|length + group.merged|length %}
+
+        <section class="source-group">
+            <twig:Heading level="2" class="source-group-title">
+                {{ group.title }}
+                <span class="source-group-count">{{ 'sources.data_sets'|trans({'%count%': count}) }}</span>
+            </twig:Heading>
+
+            {% if group.merged %}
+                <details class="source-part">
+                    <summary class="source-part-summary">
+                        <span>
+                            {{ 'sources.merged'|trans({'%count%': group.merged|length}) }}
+                            <span class="source-group-count">{{ group.merged|length }}</span>
+                        </span>
+                    </summary>
+                    {% for dataSet in group.merged %}
+                        <twig:Source:MergedCard :dataSet="dataSet" :entitiesUrl="entitiesUrls[dataSet.id]" />
+                    {% endfor %}
+                </details>
+            {% endif %}
+
+            {% if group.sources %}
+                <details class="source-part">
+                    <summary class="source-part-summary">
+                        <span>
+                            {{ 'sources.sources'|trans({'%count%': group.sources|length}) }}
+                            <span class="source-group-count">{{ group.sources|length }}</span>
+                        </span>
+                    </summary>
+                    {% for source in imported %}
+                        <twig:Source:Card
+                            :source="source"
+                            :history="histories[source.definition.id] ?? null"
+                            :totals="totals[source.definition.id] ?? null"
+                            :entitiesUrl="entitiesUrls[source.definition.id]"
+                        />
+                    {% endfor %}
+
+                    {% for source in idle %}
+                        <twig:Source:Card :source="source" :entitiesUrl="entitiesUrls[source.definition.id]" idle />
+                    {% endfor %}
+                </details>
+            {% endif %}
+        </section>
+    {% endfor %}
+{% endblock %}
