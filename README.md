@@ -133,6 +133,36 @@ with the attribute names the source declared. The broker returns at most 1000 en
 total in the `NGSILD-Results-Count` response header and points to the next page in its own `Link` response
 header.
 
+### The metadata of the data models
+
+Enter publishes the attributes that the data of each version of each data model can have, with their types and
+allowed values. A recipient uses it to read the data, for example to select the form element for an attribute.
+
+- `/models.json` lists the models, their versions and the current version of each model.
+- `/models/{model}.json` goes to the current version, for example `/models/PublicToilet.json`.
+- `/models/{model}/{version}.json` gives one version, for example `/models/PublicToilet/0.0.2.json`.
+- Each data set in `/sources.json` has `model_version` and `metadata_url`. Both are null if the context URL of the data
+  set has no version.
+
+Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
+for example `sourceId`, has `"origin": "enter"`.
+
+The metadata is in `models/{model}/{version}.json`. A file does not change after it is made, so that a recipient can
+read the metadata of an old version. When a repository of data models has a new version, write its file:
+
+``` shell
+task models:metadata
+```
+
+The command reads the tags of each model that a data set uses, and writes a file for each version without a file. It
+tells which data sets use an older version. To move a data set to the new version, change its `contextUrl`. A test
+fails if a data set uses a version without a file. `task models:metadata -- --check` also compares the files with the
+repositories.
+
+`config/packages/model_metadata.yaml` can change what the endpoints serve: it can omit attributes, and it can give an
+enum to a string or fewer values to an enum. The config is empty by default, so the endpoints serve all the
+attributes.
+
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
 [NGSI-LD]: https://www.etsi.org/committee/cim
