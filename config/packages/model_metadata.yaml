@@ -1,0 +1,16 @@
+# Changes to the metadata of the data models that /models/{model}/{version}.json serves. The files in models/ stay a
+# copy of the models. See src/ModelMetadata/MetadataOverrides.php.
+#
+# By default, the metadata has all the attributes. An entry can omit attributes, and can give an enum to a string or
+# fewer values to an enum. An entry for "Model" applies to each version. An entry for "Model@0.0.2" applies to that
+# version only. For example:
+#
+#   app.model_metadata:
+#       SomeModel:
+#           omit: [someAttribute]
+#           attributes:
+#               someStringAttribute: {enum: ['a', 'b']}
+#       SomeModel@0.0.1:
+#           omit: [otherAttribute]
+parameters:
+    app.model_metadata: {}

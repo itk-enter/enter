@@ -30,6 +30,15 @@ framework:
                     delay: 30000
                     multiplier: 2
 
+            # Reads the tags and the model.yaml files of the repositories of
+            # data models on GitHub, for the command app:model:metadata.
+            model_repository.client:
+                scope: '^https://(api\.github\.com|raw\.githubusercontent\.com)/'
+                headers:
+                    User-Agent: 'enter (https://github.com/itk-enter/enter)'
+                retry_failed:
+                    max_retries: 2
+
             # Fetches the live feeds for the test fixtures.
             test_fixture.client:
                 scope: '^https?://'

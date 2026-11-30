@@ -8,6 +8,7 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\Io\MergedDataSet;
 use App\Conflation\Io\MergedDataSetFactory;
+use App\ModelMetadata\ModelVersion;
 use App\Source\SourceInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -87,7 +88,8 @@ final readonly class DataSetCatalog
      * Gets the data sets for /sources.json.
      *
      * @return list<array<string, mixed>> one item for each data set, with
-     *                                    the key entities_url
+     *                                    the keys entities_url, model_version
+     *                                    and metadata_url
      */
     public function toArray(): array
     {
@@ -95,16 +97,18 @@ final readonly class DataSetCatalog
 
         return [
             ...array_map(
-                static fn (SourceInterface $source): array => [
+                fn (SourceInterface $source): array => [
                     ...$source->toArray(),
                     'entities_url' => $entitiesUrls[$source->definition->id],
+                    ...$this->metadata($source->definition->model, $source->definition->contextUrl),
                 ],
                 $sources,
             ),
             ...array_map(
-                static fn (MergedDataSet $dataSet): array => [
+                fn (MergedDataSet $dataSet): array => [
                     ...$dataSet->toArray(),
                     'entities_url' => $entitiesUrls[$dataSet->id],
+                    ...$this->metadata($dataSet->model, $dataSet->contextUrl),
                 ],
                 $merged,
             ),
@@ -127,7 +131,11 @@ final readonly class DataSetCatalog
             default => null,
         };
 
-        return null === $dataSet ? null : [...$dataSet, 'entities_url' => $this->entitiesUrl($id)];
+        return null === $dataSet ? null : [
+            ...$dataSet,
+            'entities_url' => $this->entitiesUrl($id),
+            ...$this->metadata((string) $dataSet['model'], (string) $dataSet['context_url']),
+        ];
     }
 
     /**
@@ -172,6 +180,25 @@ final readonly class DataSetCatalog
     private static function group(string $model): array
     {
         return ['model' => $model, 'title' => self::MODEL_TITLES[$model] ?? $model, 'merged' => [], 'sources' => []];
+    }
+
+    /**
+     * Gets the version of the data model of a data set, and the URL of its
+     * metadata. Both are null if the context URL has no version of the model.
+     *
+     * @return array{model_version: string|null, metadata_url: string|null}
+     */
+    private function metadata(string $model, string $contextUrl): array
+    {
+        $version = ModelVersion::fromContextUrl($model, $contextUrl);
+
+        return [
+            'model_version' => $version?->version,
+            'metadata_url' => null === $version ? null : $this->urlGenerator->generate('app_model_version', [
+                'model' => $version->model,
+                'version' => $version->version,
+            ], UrlGeneratorInterface::ABSOLUTE_URL),
+        ];
     }
 
     /**
