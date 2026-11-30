@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-206](https://github.com/itk-enter/enter/pull/206)
+  Made the pages with Twig components, and added `RawElementsTest` to make sure that the pages use them.
+  Translated the pages into Danish and English, with Danish as the default language
 * [PR-205](https://github.com/itk-enter/enter/pull/205)
   Wrote the migrations with the Schema API of Doctrine, and made PHPStan refuse `addSql()` in the migrations.
   Moved the queries of `ImportHistory` to repository classes
