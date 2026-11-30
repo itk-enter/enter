@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * [PR-207](https://github.com/itk-enter/enter/pull/207)
   Added the metadata of each version of each data model on `/models`, and the command `app:model:metadata`
+* [PR-206](https://github.com/itk-enter/enter/pull/206)
+  Made the pages with Twig components, and added `RawElementsTest` to make sure that the pages use them.
+  Translated the pages into Danish and English, with Danish as the default language
+* [PR-205](https://github.com/itk-enter/enter/pull/205)
+  Wrote the migrations with the Schema API of Doctrine, and made PHPStan refuse `addSql()` in the migrations.
+  Moved the queries of `ImportHistory` to repository classes
 * [PR-200](https://github.com/itk-enter/enter/pull/200)
   Tidied the docs
 * [PR-201](https://github.com/itk-enter/enter/pull/201)
