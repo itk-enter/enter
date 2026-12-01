@@ -40,21 +40,6 @@ class MetadataOverridesTest extends TestCase
         $this->assertSame([], $overrides->violations(self::metadata()));
     }
 
-    public function testAnEntryForAVersionAppliesOnlyToThatVersion(): void
-    {
-        $overrides = new MetadataOverrides([
-            'Toilet' => ['omit' => ['note']],
-            'Toilet@1.0.0' => ['omit' => ['colour'], 'attributes' => ['currency' => ['enum' => ['EUR']]]],
-            'Toilet@2.0.0' => ['omit' => ['access']],
-        ]);
-
-        $metadata = $overrides->apply(self::metadata());
-
-        $this->assertSame(['colour', 'note'], $metadata['omitted']);
-        $this->assertSame(['EUR'], $metadata['attributes']['currency']['enum']);
-        $this->assertArrayHasKey('access', $metadata['attributes']);
-    }
-
     public function testItTellsWhatDoesNotFitTheModel(): void
     {
         $overrides = new MetadataOverrides(['Toilet' => [
@@ -82,7 +67,7 @@ class MetadataOverridesTest extends TestCase
     {
         $this->expectException(InvalidConfigurationException::class);
 
-        new MetadataOverrides(['Toilet@latest' => ['omit' => ['note']]]);
+        new MetadataOverrides(['Toilet@1.0.0' => ['omit' => ['note']]]);
     }
 
     public function testItRefusesAnEnumWithoutValues(): void

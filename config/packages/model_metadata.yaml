@@ -9,16 +9,13 @@
 # each model, with "origin": "enter". MetadataFilesTest checks the names against the code.
 #
 # app.model_metadata changes the metadata of a model. By default, the metadata has all the attributes. An entry can
-# omit attributes, and can give an enum to a string or fewer values to an enum. An entry for "Model" applies to each
-# version. An entry for "Model@0.0.2" applies to that version of the model only. For example:
+# omit attributes, and can give an enum to a string or fewer values to an enum. For example:
 #
 #   app.model_metadata:
 #       SomeModel:
 #           omit: [someAttribute]
 #           attributes:
 #               someStringAttribute: {enum: ['a', 'b']}
-#       SomeModel@0.0.1:
-#           omit: [otherAttribute]
 #
 # "additionalInformation" describes the keys that the sources and the merges of the model put in additionalInformation.
 # They choose the keys, so the repository of the model does not describe them. Give each key that a source or a merge

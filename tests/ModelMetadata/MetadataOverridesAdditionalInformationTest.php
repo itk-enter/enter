@@ -20,8 +20,8 @@ class MetadataOverridesAdditionalInformationTest extends TestCase
             'Toilet' => ['additionalInformation' => [
                 'level' => ['type' => 'string', 'description' => 'The floor.'],
                 'kind' => ['type' => 'string', 'enum' => ['a', 'b']],
+                'seats' => ['type' => 'integer'],
             ]],
-            'Toilet@1.0.0' => ['additionalInformation' => ['seats' => ['type' => 'integer']]],
         ]);
 
         $properties = $overrides->apply(self::metadata())['attributes']['additionalInformation']['properties'];
