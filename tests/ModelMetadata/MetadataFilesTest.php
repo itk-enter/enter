@@ -6,21 +6,41 @@ namespace App\Tests\ModelMetadata;
 
 use App\Conflation\Io\ConflationFetcher;
 use App\Conflation\Io\MergedEntityFactory;
-use App\ModelMetadata\MetadataBuilder;
 use App\ModelMetadata\MetadataGenerator;
+use App\ModelMetadata\MetadataStore;
+use App\ModelMetadata\ModelUsage;
 use App\SourceImporter\AbstractSourceImporter;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * Checks the files in models/ without the network: the metadata that the
- * command makes from the fetched sources, the config and the code must be the
- * metadata in the files.
+ * Checks the files in models/ without the network. The step "Check the
+ * metadata of the data models" in CI runs app:model:metadata --check, which
+ * fetches the models and also finds a change to the config.
  */
 class MetadataFilesTest extends KernelTestCase
 {
-    public function testTheMetadataFitsTheCode(): void
+    public function testTheIndexHasAFileForEachModelThatTheDataSetsUse(): void
     {
-        $this->assertSame([], static::getContainer()->get(MetadataBuilder::class)->check());
+        $index = static::getContainer()->get(MetadataStore::class)->index(MetadataStore::UNRELEASED);
+
+        $this->assertSame(array_keys(static::getContainer()->get(ModelUsage::class)->locations()), array_keys($index), 'Run bin/console app:model:metadata.');
+    }
+
+    public function testEachFileOfAnIndexExistsAndHasTheHashOfItsContent(): void
+    {
+        $directory = static::getContainer()->getParameter('kernel.project_dir').'/models';
+        $store = static::getContainer()->get(MetadataStore::class);
+
+        foreach (glob($directory.'/{unreleased,latest,releases/*}.json', \GLOB_BRACE) ?: [] as $path) {
+            foreach ((array) json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR) as $model => $file) {
+                $this->assertMatchesRegularExpression(MetadataStore::FILE, (string) $file);
+                preg_match(MetadataStore::FILE, (string) $file, $matches);
+                $metadata = $store->file((string) $file);
+
+                $this->assertNotNull($metadata, \sprintf('%s has %s, but the file does not exist.', basename($path), $file));
+                $this->assertSame([$model, MetadataStore::hashOf($metadata)], [$matches[1], $matches[2]], \sprintf('%s does not fit its content.', $file));
+            }
+        }
     }
 
     public function testTheAttributesOfEnterHaveTheNamesThatTheCodeUses(): void

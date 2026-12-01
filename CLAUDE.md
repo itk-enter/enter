@@ -47,7 +47,7 @@ The data sets are published on `/sources` and `/sources.json`. The metadata of t
 bin/                  Symfony console entry
 config/               Symfony configuration (packages, routes, services)
 migrations/           Doctrine Migrations, one class for each change of the schema
-models/               The metadata of the data models: files, index and fetched sources. app:model:metadata writes it
+models/               The metadata of the data models: files and indexes. app:model:metadata writes it
 public/               Web root
 src/
   Broker/             NgsiLdBroker: upsert, delete and read entities in the broker

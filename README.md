@@ -142,7 +142,6 @@ recipient uses it to read the data, for example to select the form element for a
 - `models/files/{model}-{date}_{hash}.json`: one file for each different metadata. The date is the day (UTC) when the
   content appeared first, and the hash comes from the content. A file never changes.
 - `models/unreleased.json`: the file of each model, for the code that has no release yet.
-- `models/sources/`: the version and the description of each model at its ref, as the command fetched them.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
 for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVersion` (`$schemaVersion` of the model)
@@ -156,10 +155,9 @@ branch, for example `master`, can change, so the command refuses it. After a cha
 task models:metadata
 ```
 
-The command fetches each model at a new ref. This is the only step that needs the network. Then it makes the
-metadata again, writes a new file if the content changed, and writes `models/unreleased.json`. A test makes the
-metadata again without the network, and fails if the files do not fit the code. `task models:metadata -- --check` does
-the same check.
+The command fetches each model at its ref, makes the metadata, writes a new file if the content changed, and writes
+`models/unreleased.json`. `task models:metadata -- --check` makes the metadata again and fails if the files do not fit
+the code. Both need the network. CI runs the check.
 
 `config/packages/model_metadata.yaml` has three parts:
 
