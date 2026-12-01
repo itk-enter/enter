@@ -61,6 +61,7 @@ final class SourceController extends AbstractController
 
             return $this->render('source/merged.html.twig', [
                 'data_set' => $dataSet,
+                'metadata' => $catalog->find($id),
                 'overview' => $conflicts->read($dataSet),
             ]);
         }
@@ -69,6 +70,7 @@ final class SourceController extends AbstractController
 
         return $this->render('source/show.html.twig', [
             'source' => $source,
+            'metadata' => $catalog->find($id),
             'histories' => $histories,
             'history' => $histories[$id] ?? null,
             'changes' => null === $histories ? null : $history->entityChanges($id, self::ENTITY_CHANGES),

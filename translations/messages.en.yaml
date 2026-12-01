@@ -26,6 +26,13 @@ model:
     ParkingSpot: Parking spaces
     PublicToilet: Public toilets
 
+model_link:
+    documentation: Documentation
+    documentation_title: The description of the model by its authors
+    attributes: Attributes (JSON)
+    attributes_title: The attributes, types and allowed values of the version that the data set uses
+    no_attributes: No attributes for this version
+
 facts:
     id: Id
     description: Description

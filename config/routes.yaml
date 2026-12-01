@@ -15,3 +15,10 @@ ngsi_ld_v1_request:
     path: /ngsi-ld/v1/{path}
     requirements:
         path: !php/const \Symfony\Component\Routing\Requirement\Requirement::CATCH_ALL
+
+# This is not a real Symfony route. Nginx serves the files in models/. The route only makes the URLs of the metadata
+# of the data models.
+app_model_file:
+    path: /models/files/{file}
+    requirements:
+        file: '[A-Za-z][A-Za-z0-9]*-\d{4}-\d{2}-\d{2}_[0-9a-f]{8}\.json'

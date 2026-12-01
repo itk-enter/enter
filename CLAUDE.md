@@ -19,8 +19,8 @@ The application does two jobs:
   set. An attribute that no approach settles stays out of the entity. Its values go into
   `additionalInformation.conflicts`. The merges run as a job of their own, with `app:conflation:run`.
 
-The data sets are published on `/sources` and `/sources.json`. The metadata of the data models is in `models/`. The
-`/test` page shows the test data sets on a map.
+The data sets are published on `/sources` and `/sources.json`. The metadata of the data models is in `models/`, and
+Nginx serves it on `/models/`. The `/test` page shows the test data sets on a map.
 
 ## Tech stack
 

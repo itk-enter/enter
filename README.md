@@ -161,6 +161,27 @@ metadata again, writes a new file if the content changed, and writes `models/unr
 metadata again without the network, and fails if the files do not fit the code. `task models:metadata -- --check` does
 the same check.
 
+Nginx serves the metadata as static files:
+
+- `/models/files/{file}`: a metadata file. It never changes, so it can be cached for a long time.
+- `/models/releases/{release}.json`: the file of each model in a release of enter.
+- `/models/latest.json`: the same for the newest release.
+- `/models/unreleased.json`: the same for the code that has no release yet.
+
+Each data set in `/sources.json` has `model_version` and `metadata_url`, from the index of the release of the code.
+`/sources` and the page of each data set show the model as, for example, "ParkingSpot 0.1.0 · Dokumentation ·
+Attributter (JSON)".
+
+On a release or hotfix branch, for example `release/1.2.0`, make the metadata part of the release, and commit the
+result:
+
+``` shell
+task models:release
+```
+
+The task writes `models/releases/1.2.0.json` and `models/latest.json`, and the release to
+`config/packages/release.yaml`. CI fails on a release or hotfix branch if the task did not run.
+
 `config/packages/model_metadata.yaml` has three parts:
 
 - `app.model_locations`: the URLs of the context, `schema.json` and `model.yaml` of each model, with `{ref}` for the

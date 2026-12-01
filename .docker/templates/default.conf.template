@@ -52,6 +52,23 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # The metadata of the data models, from models/ in the repository. A file in models/files/ never changes.
+    location ~ ^/models/(files/[A-Za-z0-9_.-]+\.json)$ {
+        alias ${NGINX_WEB_ROOT}/../models/$1;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # The indexes of the metadata: the file of each model in a release, in the newest release, and before a release.
+    location ~ ^/models/((?:releases/[0-9A-Za-z.-]+|latest|unreleased)\.json)$ {
+        alias ${NGINX_WEB_ROOT}/../models/$1;
+        add_header Cache-Control "public, max-age=300";
+    }
+
+    # Nothing else in models/ is public, for example the fetched sources.
+    location /models/ {
+        return 404;
+    }
+
     location / {
         # try to serve file directly, fallback to index.php
         try_files $uri /index.php$is_args$args;

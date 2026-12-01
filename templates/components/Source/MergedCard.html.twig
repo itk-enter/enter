@@ -1,7 +1,7 @@
-{% props dataSet, entitiesUrl %}
+{% props dataSet, entitiesUrl, metadata %}
 {# One merged data set on /sources. The closed card shows the title and the number of data sets that the merge reads. #}
 {# The open card adds a link to the conflicts of the merge, and the facts about the merged data set. `dataSet` is a #}
-{# MergedDataSet. `entitiesUrl` is the broker URL of its entities. #}
+{# MergedDataSet. `entitiesUrl` is the broker URL of its entities. `metadata` is its {model_version, metadata_url}. #}
 <twig:FoldCard :title="dataSet.title" id="{{ dataSet.id }}">
     <twig:block name="summary">
         <span class="source-card-status">
@@ -30,7 +30,7 @@
         </dd>
 
         <dt>{{ 'facts.model'|trans }}</dt>
-        <dd><twig:Source:ModelLink :model="dataSet.model" :url="dataSet.modelUrl" /></dd>
+        <dd><twig:Source:ModelLink :model="dataSet.model" :url="dataSet.modelUrl" :metadata="metadata" /></dd>
 
         <dt>{{ 'facts.context'|trans }}</dt>
         <dd><a href="{{ dataSet.contextUrl }}">{{ dataSet.contextUrl }}</a></dd>
