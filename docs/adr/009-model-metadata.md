@@ -50,6 +50,10 @@ description that the model does not allow. The response tells what the configura
 | Fewer allowed values than the model has     | The attribute has the fewer values.             |
 | Values that the model does not have         | Not possible. A test fails.                     |
 
+The sources put keys in an attribute of the application, `additionalInformation`. The repository of the model does
+not describe these keys. The configuration describes them for each model, with their type. A test imports each test
+source and fails if a key that the source gives is not in the configuration.
+
 The descriptions are not kept in the broker, because the broker changes the JSON Schema keys when it expands
 JSON-LD, and because the descriptions would show among the data. They are not kept in the application database,
 because a description depends only on the model version and the code, and both are in the code repository.
@@ -69,6 +73,8 @@ because a description depends only on the model version and the code, and both a
 - Each data set must select a tag or a commit. A data set that follows a branch makes the command fail.
 - The list of folders is kept by hand. If a repository moves a model to another folder, the command fails with "not
   found" until a developer changes the list. Each new model needs an entry.
+- The keys of `additionalInformation` are kept by hand. They are the same for all versions of a model, unless an
+  entry for one version changes them.
 - If two refs of a model have the same version, only one ref can have the file. A test fails for the other ref.
 - A change to the configuration changes the response for each version that it applies to, at the next deploy.
 - An entity does not tell its version. A recipient gets the version from the list of data sets.

@@ -221,6 +221,8 @@ Give `@param` and `@return` when they tell more than the signature, for example 
 - The id of a test source or a test merge starts with `test:`. A test merge reads only test data sets. A merge
   without the prefix reads only the published data sets. Test classes are in `src/Test/` and are registered only in
   `dev` and `test`.
+- If a source puts a new key in `additionalInformation`, describe the key and its type under the model in
+  `config/packages/model_metadata.yaml`. `AdditionalInformationKeysTest` fails if a key is missing.
 - Do not write an ADR for a new source. Write an ADR only for a decision that applies to more than one source.
 
 ### Pages follow the design system

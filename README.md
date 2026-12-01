@@ -169,6 +169,10 @@ set uses a ref without a file. `task models:metadata -- --check` also compares t
 enum to a string or fewer values to an enum. The config is empty by default, so the endpoints serve all the
 attributes.
 
+`app.model_metadata` also describes the keys that the sources of each model put in `additionalInformation`, with
+their type. The repository of the model does not have them. If you add a key to a source, describe it there. A test
+imports the test sources from their fixtures and fails if a key or its type is missing.
+
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
 [NGSI-LD]: https://www.etsi.org/committee/cim
