@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\ModelMetadata;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -18,7 +17,6 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final readonly class ModelRepository
 {
     public function __construct(
-        #[Autowire(service: 'model_repository.client')]
         private HttpClientInterface $client,
     ) {
     }
