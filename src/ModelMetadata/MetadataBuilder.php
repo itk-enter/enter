@@ -13,7 +13,7 @@ use Psr\Log\LoggerInterface;
  * if models/sources/ does not have them yet. This is the only step that needs
  * the network. Then it makes the metadata from the fetched description, the
  * attributes of enter and the config, stores each one as a file, and writes
- * the index "unreleased".
+ * the index "unreleased". It removes the files that no index has.
  *
  * check() makes the metadata again without the network, and tells each
  * difference from the stored files and the index. A test calls it, so CI
@@ -62,6 +62,9 @@ final readonly class MetadataBuilder
         }
 
         $this->store->writeIndex(MetadataStore::UNRELEASED, $index);
+        foreach ($this->store->prune() as $file) {
+            $logger->info('Removed {file}, because no index has it.', ['file' => $file]);
+        }
 
         return $errors;
     }

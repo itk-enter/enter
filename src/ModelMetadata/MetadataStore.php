@@ -15,7 +15,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *   the network.
  * - files/{model}-{date}_{hash}.json: one file for each different metadata.
  *   The date is the day (UTC) when the content appeared first, and the hash
- *   comes from the content. A file never changes.
+ *   comes from the content. A file never changes. A file that no index has
+ *   goes, see prune().
  * - {index}.json, for example unreleased.json: the file of each model.
  *
  * Example: the metadata of "Bench" is in files/Bench-2026-12-01_398e89f1.json,
@@ -124,6 +125,33 @@ final readonly class MetadataStore
     {
         ksort($files);
         $this->writeJson($this->indexPath($index), $files);
+    }
+
+    /**
+     * Removes the metadata files that no index has. A file of a release
+     * stays, because the index of the release has it. A file that only the
+     * index "unreleased" had, before a change, goes.
+     *
+     * @return list<string> the names of the removed files
+     */
+    public function prune(): array
+    {
+        $kept = [];
+        foreach (['unreleased.json', 'latest.json', 'releases/*.json'] as $pattern) {
+            foreach (glob($this->directory.'/'.$pattern) ?: [] as $path) {
+                $kept = [...$kept, ...array_values($this->index(substr($path, \strlen($this->directory) + 1, -\strlen('.json'))))];
+            }
+        }
+
+        $removed = [];
+        foreach (glob($this->directory.'/files/*.json') ?: [] as $path) {
+            if (!\in_array(basename($path), $kept, true)) {
+                unlink($path);
+                $removed[] = basename($path);
+            }
+        }
+
+        return $removed;
     }
 
     /**

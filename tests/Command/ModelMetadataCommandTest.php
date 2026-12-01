@@ -90,6 +90,20 @@ class ModelMetadataCommandTest extends KernelTestCase
         $this->assertSame([], $this->requests);
     }
 
+    public function testItRemovesTheFileThatTheIndexNoLongerHasAfterAChange(): void
+    {
+        $this->command()->execute([]);
+        $old = $this->store()->index(MetadataStore::UNRELEASED)['Bench'];
+
+        $tester = $this->command(new MetadataOverrides(['Bench' => ['omit' => ['name']]]));
+        $this->assertSame(Command::SUCCESS, $tester->execute([]));
+
+        $new = $this->store()->index(MetadataStore::UNRELEASED)['Bench'];
+        $this->assertNotSame($old, $new);
+        $this->assertNull($this->store()->file($old));
+        $this->assertStringContainsString(\sprintf('Removed %s, because no index has it.', $old), preg_replace('/\s+/', ' ', $tester->getDisplay()));
+    }
+
     public function testTheCheckFailsWithoutTheNetworkWhenTheFilesDoNotFit(): void
     {
         $this->command()->execute([]);
