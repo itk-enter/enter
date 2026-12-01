@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\ModelMetadata;
 
 use App\ModelMetadata\MetadataStore;
-use App\ModelMetadata\ModelLocation;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
@@ -80,19 +79,6 @@ class MetadataStoreTest extends TestCase
         $this->assertNull($store->file($old));
         $this->assertNotNull($store->file($released));
         $this->assertSame([], $store->prune());
-    }
-
-    public function testItKeepsTheFetchedSourceOfAModelAtARef(): void
-    {
-        $store = $this->store();
-        $location = new ModelLocation('Kiosk', 'Kiosk/v1.2.3', 'https://e.example/c', 'https://e.example/s', 'https://e.example/m');
-
-        $this->assertNull($store->source($location));
-
-        $store->writeSource($location, ['version' => '1.2.3']);
-
-        $this->assertSame(['version' => '1.2.3'], $store->source($location));
-        $this->assertFileExists($this->directory.'/sources/Kiosk@Kiosk-v1.2.3.json');
     }
 
     public function testItRefusesANameThatCanPointOutsideTheDirectory(): void
