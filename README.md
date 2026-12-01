@@ -141,25 +141,31 @@ allowed values. A recipient uses it to read the data, for example to select the 
 - `/models.json` lists the models, their versions and the current version of each model.
 - `/models/{model}.json` goes to the current version, for example `/models/PublicToilet.json`.
 - `/models/{model}/{version}.json` gives one version, for example `/models/PublicToilet/0.0.2.json`.
-- Each data set in `/sources.json` has `model_version` and `metadata_url`. Both are null if the context URL of the data
-  set has no version.
+- Each data set in `/sources.json` has `model_version` and `metadata_url`. Both are null if no file comes from the
+  model and the ref of the data set.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
 for example `sourceId`, has `"origin": "enter"`.
 
 The metadata is in `models/{model}/{version}.json`. A file does not change after it is made, so that a recipient can
-read the metadata of an old version. When a repository of data models has a new version, write its file:
+read the metadata of an old version. When a data set selects a new version of a model, write its file:
 
 ``` shell
 task models:metadata
 ```
 
-The command reads the tags of each model that a data set uses, and writes a file for each version without a file. It
-tells which data sets use an older version. To move a data set to the new version, change its `contextUrl`. A test
-fails if a data set uses a version without a file. `task models:metadata -- --check` also compares the files with the
-repositories.
+`app.model_locations` in `config/packages/model_metadata.yaml` gives the repository and the folder of each model on
+GitHub, without a version. Keep this list by hand. Each model that a data set uses must have an entry.
 
-`config/packages/model_metadata.yaml` can change what the endpoints serve: it can omit attributes, and it can give an
+The `contextUrl` of each data set gives the ref: a tag, for example `Bench/v0.0.1`, or the hash of a commit. A branch,
+for example `master`, can change, so the command refuses it. For each model and ref, the command reads the version from
+`$schemaVersion` in `schema.json`, and the attributes from `model.yaml`. It writes a file for each version without a
+file.
+
+To move a data set to a new version, change the ref in its `contextUrl`, and run the command. A test fails if a data
+set uses a ref without a file. `task models:metadata -- --check` also compares the files with the repositories.
+
+`app.model_metadata` in the same file can change what the endpoints serve: it can omit attributes, and it can give an
 enum to a string or fewer values to an enum. The config is empty by default, so the endpoints serve all the
 attributes.
 

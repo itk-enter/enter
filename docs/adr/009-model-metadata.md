@@ -14,9 +14,10 @@ The data sets follow data models (002). An entity in the broker does not tell th
 that the attribute can have. A recipient that shows or filters the data needs this, for example to select a form
 element or the options of a filter.
 
-A repository of data models describes each version of each model, with a tag for each version. The description has a
-JSON Schema for each attribute, with its type, its allowed values and its NGSI-LD type. A data set selects a version
-with the URL of the context at that tag. A model can change, and a recipient can keep a configuration that it made for
+A repository of data models keeps each model in a folder. The folder has a JSON Schema with the version of the model,
+and a JSON Schema for each attribute, with its type, its allowed values and its NGSI-LD type. A data set selects a
+version with the URL of the context at a tag or a commit. Some repositories have no tags. The context URL does not
+tell where the folder of the model is. A model can change, and a recipient can keep a configuration that it made for
 an older version. Thus the description of an older version must stay available.
 
 This ADR serves to decide where the description of each model version comes from, where it is kept, and how a
@@ -30,8 +31,13 @@ the application adds to each entity. It tells what the data is, not how to show 
 elements and labels.
 
 A command makes the descriptions from the repositories of the models and writes them as files in the code repository,
-one file for each version. A file does not change after it is made. A developer runs the command when a repository has
-a new version. A test fails if a data set uses a version without a file.
+one file for each version. A file does not change after it is made. A developer runs the command when a data set
+selects a new version. A test fails if a data set uses a version without a file.
+
+A list in the configuration gives the repository and the folder of each model, without a version. People keep the list
+by hand. The command reads the schema in that folder, at the tag or the commit in the context URL of each data set, and
+takes the version from the schema. Thus the command does not search a repository, and does not guess the folder from
+the context URL. A context URL on a branch is not accepted, because a branch can change.
 
 A configuration can change what the application serves, without a change to the files. It can omit attributes, and it
 can give allowed values to a text attribute or fewer values to an attribute with allowed values. It cannot make a
@@ -55,10 +61,14 @@ because a description depends only on the model version and the code, and both a
 - A recipient can read the description of the version that its data or its configuration follows, also an old one.
 - Each change to a description is a change to a file, which a review shows.
 - The endpoints need no database, no broker and no network. Tests and new installations have the descriptions.
+- The command reads two files for each version that a data set uses. It needs no list of tags.
 
 ### Negative / Trade-offs
 
 - A new version of a model reaches the application only when a developer runs the command and commits the files.
-- A model that has no fixed versions in its repository has no description, until a data set selects a fixed version.
+- Each data set must select a tag or a commit. A data set that follows a branch makes the command fail.
+- The list of folders is kept by hand. If a repository moves a model to another folder, the command fails with "not
+  found" until a developer changes the list. Each new model needs an entry.
+- If two refs of a model have the same version, only one ref can have the file. A test fails for the other ref.
 - A change to the configuration changes the response for each version that it applies to, at the next deploy.
 - An entity does not tell its version. A recipient gets the version from the list of data sets.

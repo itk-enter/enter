@@ -65,7 +65,7 @@ src/
   Import/             SourcesImporter and the import events
     History/          The import history: Feed, SourceImport, EntityChange and ImportRecorder
   Merge/              The merges that the app publishes
-  ModelMetadata/      The metadata of the data models: versions, generator, files and config
+  ModelMetadata/      The metadata of the data models: locations, generator, files and config
   Ngsi/               NgsiEntity, one entity in normalized NGSI-LD
   Source/             One class per source, with its #[Definition]
   SourceImporter/     Reads a feed and imports it, one importer per feed type
