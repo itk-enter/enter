@@ -19,8 +19,8 @@ The application does two jobs:
   set. An attribute that no approach settles stays out of the entity. Its values go into
   `additionalInformation.conflicts`. The merges run as a job of their own, with `app:conflation:run`.
 
-The data sets are published on `/sources` and `/sources.json`. The metadata of the data models is published on
-`/models.json` and `/models/{model}/{version}.json`. The `/test` page shows the test data sets on a map.
+The data sets are published on `/sources` and `/sources.json`. The metadata of the data models is in `models/`. The
+`/test` page shows the test data sets on a map.
 
 ## Tech stack
 
@@ -47,7 +47,7 @@ The data sets are published on `/sources` and `/sources.json`. The metadata of t
 bin/                  Symfony console entry
 config/               Symfony configuration (packages, routes, services)
 migrations/           Doctrine Migrations, one class for each change of the schema
-models/               The metadata of each version of each data model. app:model:metadata writes it
+models/               The metadata of the data models: files, index and fetched sources. app:model:metadata writes it
 public/               Web root
 src/
   Broker/             NgsiLdBroker: upsert, delete and read entities in the broker
@@ -65,7 +65,7 @@ src/
   Import/             SourcesImporter and the import events
     History/          The import history: Feed, SourceImport, EntityChange and ImportRecorder
   Merge/              The merges that the app publishes
-  ModelMetadata/      The metadata of the data models: locations, generator, files and config
+  ModelMetadata/      The metadata of the data models: locations, generator, builder, store and config
   Ngsi/               NgsiEntity, one entity in normalized NGSI-LD
   Source/             One class per source, with its #[Definition]
   SourceImporter/     Reads a feed and imports it, one importer per feed type

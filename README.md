@@ -135,49 +135,41 @@ header.
 
 ### The metadata of the data models
 
-Enter publishes the attributes that the data of each version of each data model can have, with their types and
-allowed values. A recipient uses it to read the data, for example to select the form element for an attribute.
+Enter describes the attributes that the data of each data model can have, with their types and allowed values. A
+recipient uses it to read the data, for example to select the form element for an attribute. The metadata is in
+`models/`:
 
-- `/models.json` lists the models, their versions and the current version of each model.
-- `/models/{model}.json` goes to the current version, for example `/models/PublicToilet.json`.
-- `/models/{model}/{version}.json` gives one version, for example `/models/PublicToilet/0.0.2.json`.
-- Each data set in `/sources.json` has `model_version` and `metadata_url`. Both are null if no file comes from the
-  model and the ref of the data set.
+- `models/files/{model}-{date}_{hash}.json`: one file for each different metadata. The date is the day (UTC) when the
+  content appeared first, and the hash comes from the content. A file never changes.
+- `models/unreleased.json`: the file of each model, for the code that has no release yet.
+- `models/sources/`: the version and the description of each model at its ref, as the command fetched them.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
-for example `sourceId`, has `"origin": "enter"`.
+for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVersion` (`$schemaVersion` of the model)
+and `source` (the ref and the URLs of the files of the model).
 
-The metadata is in `models/{model}/{version}.json`. A file does not change after it is made, so that a recipient can
-read the metadata of an old version. When a data set selects a new version of a model, write its file:
+`src/Source/ModelContext.php` has the context URL of each model, with a tag or a commit, and the sources use it. A
+branch, for example `master`, can change, so the command refuses it. After a change to a ref, to
+`config/packages/model_metadata.yaml` or to the attributes of enter, run:
 
 ``` shell
 task models:metadata
 ```
 
-`app.model_locations` in `config/packages/model_metadata.yaml` gives the repository and the folder of each model on
-GitHub, without a version. Keep this list by hand. Each model that a data set uses must have an entry.
+The command fetches each model at a new ref. This is the only step that needs the network. Then it makes the
+metadata again, writes a new file if the content changed, and writes `models/unreleased.json`. A test makes the
+metadata again without the network, and fails if the files do not fit the code. `task models:metadata -- --check` does
+the same check.
 
-The `contextUrl` of each data set gives the ref: a tag, for example `Bench/v0.0.1`, or the hash of a commit. A branch,
-for example `master`, can change, so the command refuses it. For each model and ref, the command reads the version from
-`$schemaVersion` in `schema.json`, and the attributes from `model.yaml`. It writes a file for each version without a
-file.
+`config/packages/model_metadata.yaml` has three parts:
 
-`src/Source/ModelContext.php` has the context URL of each model, and the sources use it. To move the sources of a
-model to a new version, change the ref there, and run the command. A test fails if a data
-set uses a ref without a file. `task models:metadata -- --check` also compares the files with the repositories.
-
-A repository can change a schema and keep its version. If a data set moves to such a ref, the test fails, because the
-version has a file from another ref. Compare the two schemas. Then run `task models:metadata -- --force` to write the
-file again. A recipient then gets other metadata for the same version.
-
-`app.model_metadata` in the same file can change what the endpoints serve: it can omit attributes, and it can give an
-enum to a string or fewer values to an enum. The config is empty by default, so the endpoints serve all the
-attributes.
-
-`app.model_metadata` also describes the keys that the sources of each model put in `additionalInformation`, with
-their type. The repository of the model does not have them. If you add a key to a source or a merge, describe it
-there. A test imports the test sources from their fixtures, runs the test merges, and fails if a key or its type is
-missing.
+- `app.model_locations`: the URLs of the context, `schema.json` and `model.yaml` of each model, with `{ref}` for the
+  ref. Keep this list by hand. Each model that a data set uses must have an entry.
+- `app.enter_attributes`: the attributes that enter puts on each entity, as JSON Schema.
+- `app.model_metadata`: changes to the metadata of a model. It can omit attributes, and it can give an enum to a
+  string or fewer values to an enum. It also describes the keys that the sources and the merges of each model put in
+  `additionalInformation`, with their type. If you add a key to a source or a merge, describe it there. A test imports
+  the test sources from their fixtures, runs the test merges, and fails if a key or its type is missing.
 
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
