@@ -10,9 +10,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Keeps the metadata of the data models as JSON files in models/.
  *
- * - sources/{model}@{ref}.json: the version and the description of a model at
- *   one ref, as the command fetched them. This is the only part that needs
- *   the network.
  * - files/{model}-{date}_{hash}.json: one file for each different metadata.
  *   The date is the day (UTC) when the content appeared first, and the hash
  *   comes from the content. A file never changes. A file that no index has
@@ -54,22 +51,6 @@ final readonly class MetadataStore
         private string $directory,
         private ClockInterface $clock,
     ) {
-    }
-
-    /**
-     * @return array<string, mixed>|null the fetched version and description of a model at a ref, or null
-     */
-    public function source(ModelLocation $location): ?array
-    {
-        return $this->readJson($this->sourcePath($location));
-    }
-
-    /**
-     * @param array<string, mixed> $source
-     */
-    public function writeSource(ModelLocation $location, array $source): void
-    {
-        $this->writeJson($this->sourcePath($location), $source);
     }
 
     /**
@@ -184,11 +165,6 @@ final readonly class MetadataStore
     public static function encode(array $metadata): string
     {
         return json_encode($metadata, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR)."\n";
-    }
-
-    private function sourcePath(ModelLocation $location): string
-    {
-        return \sprintf('%s/sources/%s@%s.json', $this->directory, self::model($location->model), preg_replace('/[^A-Za-z0-9.]+/', '-', $location->ref));
     }
 
     /**

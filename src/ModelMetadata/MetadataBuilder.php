@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\ModelMetadata;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 /**
  * Writes and checks the metadata of the data models that the data sets use.
  *
  * build() fetches the version and the description of each model at its ref,
- * if models/sources/ does not have them yet. This is the only step that needs
- * the network. Then it makes the metadata from the fetched description, the
- * attributes of enter and the config, stores each one as a file, and writes
- * the index "unreleased". It removes the files that no index has.
+ * makes the metadata with the attributes of enter and the config, stores each
+ * one as a file, and writes the index "unreleased". It removes the files that
+ * no index has. If a model fails, the index keeps its old file.
  *
- * check() makes the metadata again without the network, and tells each
- * difference from the stored files and the index. A test calls it, so CI
- * fails if a developer did not run the command after a change.
+ * check() makes the metadata again, and tells each difference from the
+ * stored files and the index. Both need the network. A ref is a tag or a
+ * commit, so the fetched files do not change.
  */
 final readonly class MetadataBuilder
 {
@@ -42,16 +42,11 @@ final readonly class MetadataBuilder
         $index = [];
 
         foreach ($this->usage->locations() as $model => $location) {
-            if (null === $this->store->source($location)) {
-                $this->store->writeSource($location, [
-                    'version' => $this->repository->version($location),
-                    'model' => $this->repository->modelYaml($location),
-                ]);
-                $logger->info('Fetched {model} at {ref}.', ['model' => $model, 'ref' => $location->ref]);
-            }
-
             $metadata = $this->metadata($location, $errors);
             if (null === $metadata) {
+                if (isset($old[$model])) {
+                    $index[$model] = $old[$model];
+                }
                 continue;
             }
 
@@ -79,11 +74,6 @@ final readonly class MetadataBuilder
         $index = $this->store->index(MetadataStore::UNRELEASED);
 
         foreach ($locations as $model => $location) {
-            if (null === $this->store->source($location)) {
-                $errors[] = \sprintf('%s at %s is not fetched. Run bin/console app:model:metadata.', $model, $location->ref);
-                continue;
-            }
-
             $metadata = $this->metadata($location, $errors);
             if (null === $metadata) {
                 continue;
@@ -103,17 +93,21 @@ final readonly class MetadataBuilder
     }
 
     /**
-     * Makes the metadata of a model from its fetched description, with the changes of the config.
+     * Fetches a model and makes its metadata, with the changes of the config.
      *
-     * @param list<string> $errors the errors, to add the errors of the config to
+     * @param list<string> $errors the errors, to add the errors of the fetch and of the config to
      *
-     * @return array<string, mixed>|null the metadata, or null if the config does not fit the model
+     * @return array<string, mixed>|null the metadata, or null if the fetch failed or the config does not fit the model
      */
     private function metadata(ModelLocation $location, array &$errors): ?array
     {
-        /** @var array{version: string, model: array<string, mixed>} $source */
-        $source = $this->store->source($location);
-        $metadata = $this->generator->generate($location, $source['version'], $source['model']);
+        try {
+            $metadata = $this->generator->generate($location, $this->repository->version($location), $this->repository->modelYaml($location));
+        } catch (\UnexpectedValueException|HttpClientException $exception) {
+            $errors[] = \sprintf('Could not read %s at %s: %s', $location->model, $location->ref, $exception->getMessage());
+
+            return null;
+        }
 
         $violations = $this->overrides->violations($metadata);
         if ([] !== $violations) {
