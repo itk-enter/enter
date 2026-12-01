@@ -1,0 +1,8 @@
+{% props model, metadata %}
+{# The version of the data model of a data set, as a link to the metadata of that version on /models. `metadata` is #}
+{# the {model_version, metadata_url} of the data set. Both are null if the version has no metadata. #}
+{% if metadata.metadata_url %}
+    <a href="{{ metadata.metadata_url }}"><code>{{ model }} {{ metadata.model_version }}</code></a>
+{% else %}
+    {{ 'facts.no_metadata'|trans }}
+{% endif %}

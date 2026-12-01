@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 * [PR-207](https://github.com/itk-enter/enter/pull/207)
-  Added the metadata of each version of each data model on `/models`, and the command `app:model:metadata`
+  Added the metadata of each version of each data model on `/models`, with a link on `/sources`
 * [PR-206](https://github.com/itk-enter/enter/pull/206)
   Made the pages with Twig components, and added `RawElementsTest` to make sure that the pages use them.
   Translated the pages into Danish and English, with Danish as the default language

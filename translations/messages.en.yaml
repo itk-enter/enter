@@ -35,6 +35,8 @@ facts:
     access_url: Access URL
     data_type: Data type
     model: Model
+    metadata: Metadata
+    no_metadata: No metadata for this version
     context: Context
     entities: Entities
     update_frequency: Update frequency

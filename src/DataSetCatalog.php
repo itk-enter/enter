@@ -33,7 +33,7 @@ final readonly class DataSetCatalog
 
     /**
      * Gets the data sets for the /sources page. The key of each item in
-     * entitiesUrls is the ID of a data set.
+     * entitiesUrls and metadata is the ID of a data set.
      *
      * The groups hold the same data sets, grouped by model. A source that a
      * merge reads is in the group of the merged data set, because the merged
@@ -47,6 +47,7 @@ final readonly class DataSetCatalog
      *     merged: list<MergedDataSet>,
      *     groups: list<array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}>,
      *     entitiesUrls: array<string, string>,
+     *     metadata: array<string, array{model_version: string|null, metadata_url: string|null}>,
      * }
      */
     public function all(): array
@@ -55,11 +56,14 @@ final readonly class DataSetCatalog
         $merged = array_map($this->mergedDataSets->create(...), array_values($this->conflations->getConflations()));
 
         $entitiesUrls = [];
+        $metadata = [];
         foreach ($sources as $source) {
             $entitiesUrls[$source->definition->id] = $this->entitiesUrl($source->definition->id);
+            $metadata[$source->definition->id] = $this->metadata($source->definition->model, $source->definition->contextUrl);
         }
         foreach ($merged as $dataSet) {
             $entitiesUrls[$dataSet->id] = $this->entitiesUrl($dataSet->id);
+            $metadata[$dataSet->id] = $this->metadata($dataSet->model, $dataSet->contextUrl);
         }
 
         return [
@@ -67,6 +71,7 @@ final readonly class DataSetCatalog
             'merged' => $merged,
             'groups' => $this->groups($sources, $merged),
             'entitiesUrls' => $entitiesUrls,
+            'metadata' => $metadata,
         ];
     }
 
@@ -89,14 +94,14 @@ final readonly class DataSetCatalog
      */
     public function toArray(): array
     {
-        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls] = $this->all();
+        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls, 'metadata' => $metadata] = $this->all();
 
         return [
             ...array_map(
                 fn (SourceInterface $source): array => [
                     ...$source->toArray(),
                     'entities_url' => $entitiesUrls[$source->definition->id],
-                    ...$this->metadata($source->definition->model, $source->definition->contextUrl),
+                    ...$metadata[$source->definition->id],
                 ],
                 $sources,
             ),
@@ -104,7 +109,7 @@ final readonly class DataSetCatalog
                 fn (MergedDataSet $dataSet): array => [
                     ...$dataSet->toArray(),
                     'entities_url' => $entitiesUrls[$dataSet->id],
-                    ...$this->metadata($dataSet->model, $dataSet->contextUrl),
+                    ...$metadata[$dataSet->id],
                 ],
                 $merged,
             ),

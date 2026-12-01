@@ -35,6 +35,8 @@ facts:
     access_url: Adgangs-URL
     data_type: Datatype
     model: Model
+    metadata: Metadata
+    no_metadata: Ingen metadata for denne version
     context: Kontekst
     entities: Entiteter
     update_frequency: Opdateringsfrekvens
