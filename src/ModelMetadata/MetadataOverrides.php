@@ -12,12 +12,16 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * The files in models/ stay a copy of the model. The changes apply when the
  * metadata is served.
  *
- * Two changes are possible:
+ * Three changes are possible:
  *
  * - "omit" leaves attributes out of the metadata.
  * - "enum" on an attribute gives the values that the attribute can have. On a
  *   string, it makes the string an enum. On an enum, or an array of an enum,
  *   it must be a subset of the values of the model.
+ * - "additionalInformation" describes the keys that the data sets of the model
+ *   put in the attribute additionalInformation of enter. Each key gets
+ *   "origin": "enter". The sources choose the keys, so the repository of the
+ *   model does not describe them.
  *
  * An entry for a model applies to each version. An entry for "model@version"
  * applies to that version only, and comes after the entry for the model.
@@ -25,12 +29,18 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * The result tells what changed: "omitted" lists the omitted attributes, and
  * each changed attribute has "overridden": ["enum"].
  */
+/**
+ * @phpstan-type Key array{type: string, description: string|null, enum: list<scalar>}
+ * @phpstan-type Entry array{omit: list<string>, attributes: array<string, array{enum: list<scalar>}>, additionalInformation: array<string, Key>}
+ */
 final readonly class MetadataOverrides
 {
     /**
-     * @var array<string, array{omit: list<string>, attributes: array<string, array{enum: list<scalar>}>}>
+     * @var array<string, Entry>
      */
     private array $config;
+
+    private const string ADDITIONAL_INFORMATION = 'additionalInformation';
 
     /**
      * @param array<string, mixed> $config the parameter app.model_metadata
@@ -42,7 +52,7 @@ final readonly class MetadataOverrides
         #[Autowire(param: 'app.model_metadata')]
         array $config,
     ) {
-        /** @var array<string, array{omit: list<string>, attributes: array<string, array{enum: list<scalar>}>}> $processed */
+        /** @var array<string, Entry> $processed */
         $processed = new Processor()->processConfiguration(new MetadataOverridesConfiguration(), [$config]);
         $this->config = $processed;
     }
@@ -50,7 +60,8 @@ final readonly class MetadataOverrides
     /**
      * Gets the errors of the config for the metadata of one version: an
      * attribute that the version does not have, a required attribute that is
-     * omitted, or an enum that the attribute cannot have.
+     * omitted, an enum that the attribute cannot have, or keys for an
+     * additionalInformation that is not the attribute of enter.
      *
      * @param array<string, mixed> $metadata the metadata from MetadataStore
      *
@@ -58,7 +69,7 @@ final readonly class MetadataOverrides
      */
     public function violations(array $metadata): array
     {
-        ['omit' => $omit, 'attributes' => $enums] = $this->entry((string) $metadata['model'], (string) $metadata['version']);
+        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['version']);
         /** @var array<string, array<string, mixed>> $attributes */
         $attributes = $metadata['attributes'];
         /** @var list<string> $required */
@@ -85,6 +96,18 @@ final readonly class MetadataOverrides
             };
         }
 
+        if ([] !== $keys) {
+            $information = $attributes[self::ADDITIONAL_INFORMATION] ?? null;
+            /** @var array<string, mixed> $described */
+            $described = (array) ($information['properties'] ?? []);
+            $violations[] = match (true) {
+                \in_array(self::ADDITIONAL_INFORMATION, $omit, true) => \sprintf('%s omits "additionalInformation", so it cannot describe its keys.', $name),
+                MetadataGenerator::ORIGIN_ENTER !== ($information['origin'] ?? null) => \sprintf('%s: "additionalInformation" is not the attribute of enter, so the config cannot describe its keys.', $name),
+                [] !== array_intersect_key($keys, $described) => \sprintf('%s: the keys %s of "additionalInformation" have a description already.', $name, implode(', ', array_keys(array_intersect_key($keys, $described)))),
+                default => null,
+            };
+        }
+
         return array_values(array_filter($violations));
     }
 
@@ -104,7 +127,7 @@ final readonly class MetadataOverrides
             throw new \LogicException('The config app.model_metadata does not fit the model: '.implode(' ', $violations));
         }
 
-        ['omit' => $omit, 'attributes' => $enums] = $this->entry((string) $metadata['model'], (string) $metadata['version']);
+        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['version']);
         /** @var array<string, array<string, mixed>> $attributes */
         $attributes = array_diff_key($metadata['attributes'], array_flip($omit));
 
@@ -117,6 +140,13 @@ final readonly class MetadataOverrides
             $attributes[$attribute]['overridden'] = ['enum'];
         }
 
+        if ([] !== $keys) {
+            $attributes[self::ADDITIONAL_INFORMATION]['properties'] = [
+                ...(array) ($attributes[self::ADDITIONAL_INFORMATION]['properties'] ?? []),
+                ...array_map(self::describeKey(...), $keys),
+            ];
+        }
+
         sort($omit);
 
         return [...$metadata, 'omitted' => $omit, 'attributes' => $attributes];
@@ -125,17 +155,36 @@ final readonly class MetadataOverrides
     /**
      * The entry for the model and the entry for the version together.
      *
-     * @return array{omit: list<string>, attributes: array<string, array{enum: list<scalar>}>}
+     * @return Entry
      */
     private function entry(string $model, string $version): array
     {
-        $forModel = $this->config[$model] ?? ['omit' => [], 'attributes' => []];
-        $forVersion = $this->config[$model.'@'.$version] ?? ['omit' => [], 'attributes' => []];
+        $empty = ['omit' => [], 'attributes' => [], 'additionalInformation' => []];
+        $forModel = $this->config[$model] ?? $empty;
+        $forVersion = $this->config[$model.'@'.$version] ?? $empty;
 
         return [
             'omit' => array_values(array_unique([...$forModel['omit'], ...$forVersion['omit']])),
             'attributes' => [...$forModel['attributes'], ...$forVersion['attributes']],
+            'additionalInformation' => [...$forModel['additionalInformation'], ...$forVersion['additionalInformation']],
         ];
+    }
+
+    /**
+     * The JSON Schema of a key of additionalInformation, from the config.
+     *
+     * @param Key $key
+     *
+     * @return array<string, mixed>
+     */
+    private static function describeKey(array $key): array
+    {
+        return array_filter([
+            'description' => $key['description'],
+            'type' => $key['type'],
+            'enum' => [] === $key['enum'] ? null : $key['enum'],
+            'origin' => MetadataGenerator::ORIGIN_ENTER,
+        ], static fn (mixed $value): bool => null !== $value);
     }
 
     /**

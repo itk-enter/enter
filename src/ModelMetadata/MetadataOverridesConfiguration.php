@@ -18,6 +18,8 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *             omit: [someAttribute]
  *             attributes:
  *                 someStringAttribute: {enum: ['a', 'b']}
+ *             additionalInformation:
+ *                 someKey: {type: string, description: 'What the key holds.'}
  *         SomeModel@0.0.1:
  *             omit: [otherAttribute]
  */
@@ -27,6 +29,11 @@ final class MetadataOverridesConfiguration implements ConfigurationInterface
      * A model, for example "PublicToilet", or one version of a model, for example "PublicToilet@0.0.2".
      */
     public const string KEY = '/^[A-Za-z][A-Za-z0-9]*(@\d+\.\d+\.\d+)?$/';
+
+    /**
+     * The JSON types that a key of additionalInformation can have.
+     */
+    public const array TYPES = ['string', 'number', 'integer', 'boolean', 'object', 'array'];
 
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -50,6 +57,28 @@ final class MetadataOverridesConfiguration implements ConfigurationInterface
                                     ->info('The values that the attribute can have.')
                                     ->isRequired()
                                     ->requiresAtLeastOneElement()
+                                    ->scalarPrototype()->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                        ->defaultValue([])
+                    ->end()
+                    ->arrayNode('additionalInformation')
+                        ->info('The keys of additionalInformation that the data sets of the model give, by key.')
+                        ->useAttributeAsKey('key')
+                        ->arrayPrototype()
+                            ->children()
+                                ->enumNode('type')
+                                    ->info('The JSON type of the value.')
+                                    ->values(self::TYPES)
+                                    ->isRequired()
+                                ->end()
+                                ->scalarNode('description')
+                                    ->info('What the key holds.')
+                                    ->defaultNull()
+                                ->end()
+                                ->arrayNode('enum')
+                                    ->info('The values that the key can have. Empty if any value is possible.')
                                     ->scalarPrototype()->end()
                                 ->end()
                             ->end()

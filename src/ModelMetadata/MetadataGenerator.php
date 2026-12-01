@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ModelMetadata;
 
+use App\Conflation\Io\MergedEntityFactory;
 use App\SourceImporter\AbstractSourceImporter;
 
 /**
@@ -75,8 +76,26 @@ final readonly class MetadataGenerator
                 'origin' => self::ORIGIN_ENTER,
             ],
             'additionalInformation' => [
-                'description' => 'Facts from the source that the model has no attribute for. The keys depend on the data set. A merged entity has the key "conflicts", with the values that the data sets disagree on.',
+                'description' => 'Facts from the source that the model has no attribute for. "properties" describes the keys that the data sets of the model give.',
                 'type' => 'object',
+                'properties' => [
+                    MergedEntityFactory::CONFLICTS => [
+                        'description' => 'Only on a merged entity. The values that the data sets disagree on, by attribute.',
+                        'type' => 'object',
+                        'additionalProperties' => [
+                            'type' => 'array',
+                            'items' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'value' => ['description' => 'The value that the data set gives.'],
+                                    'dataSet' => ['description' => 'The id of the data set.', 'type' => 'string'],
+                                    'entity' => ['description' => 'The id of the entity in the data set.', 'type' => 'string'],
+                                ],
+                            ],
+                        ],
+                        'origin' => self::ORIGIN_ENTER,
+                    ],
+                ],
                 'x-ngsi' => ['type' => 'Property'],
                 'origin' => self::ORIGIN_ENTER,
             ],
