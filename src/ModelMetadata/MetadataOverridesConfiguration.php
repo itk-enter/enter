@@ -20,16 +20,9 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *                 someStringAttribute: {enum: ['a', 'b']}
  *             additionalInformation:
  *                 someKey: {type: string, description: 'What the key holds.'}
- *         SomeModel@0.0.1:
- *             omit: [otherAttribute]
  */
 final class MetadataOverridesConfiguration implements ConfigurationInterface
 {
-    /**
-     * A model, for example "PublicToilet", or one version of a model, for example "PublicToilet@0.0.2".
-     */
-    public const string KEY = '/^[A-Za-z][A-Za-z0-9]*(@\d+\.\d+\.\d+)?$/';
-
     /**
      * The JSON types that a key of additionalInformation can have.
      */
@@ -88,8 +81,8 @@ final class MetadataOverridesConfiguration implements ConfigurationInterface
                 ->end()
             ->end()
             ->validate()
-                ->ifTrue(static fn (array $models): bool => [] !== array_filter(array_keys($models), static fn (string|int $key): bool => 1 !== preg_match(self::KEY, (string) $key)))
-                ->thenInvalid('Each key must be a model, for example "PublicToilet", or a model and a version, for example "PublicToilet@0.0.2". Got %s.')
+                ->ifTrue(static fn (array $models): bool => [] !== array_filter(array_keys($models), static fn (string|int $key): bool => 1 !== preg_match(MetadataStore::MODEL, (string) $key)))
+                ->thenInvalid('Each key must be a model, for example "PublicToilet". Got %s.')
             ->end();
 
         return $treeBuilder;

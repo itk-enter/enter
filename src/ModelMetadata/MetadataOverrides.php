@@ -23,9 +23,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *   "origin": "enter". The sources choose the keys, so the repository of the
  *   model does not describe them.
  *
- * An entry for a model applies to each version of the model. An entry for
- * "model@version" applies to that version of the model only, and comes after
- * the entry for the model.
+ * The data sets of a model use one version of the model. To change the
+ * config for a new version, change the entry of the model in the same commit.
  *
  * The result tells what changed: "omitted" lists the omitted attributes, and
  * each changed attribute has "overridden": ["enum"].
@@ -70,7 +69,7 @@ final readonly class MetadataOverrides
      */
     public function violations(array $metadata): array
     {
-        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['modelVersion']);
+        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model']);
         /** @var array<string, array<string, mixed>> $attributes */
         $attributes = $metadata['attributes'];
         /** @var list<string> $required */
@@ -128,7 +127,7 @@ final readonly class MetadataOverrides
             throw new \LogicException('The config app.model_metadata does not fit the model: '.implode(' ', $violations));
         }
 
-        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['modelVersion']);
+        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model']);
         /** @var array<string, array<string, mixed>> $attributes */
         $attributes = array_diff_key($metadata['attributes'], array_flip($omit));
 
@@ -154,21 +153,13 @@ final readonly class MetadataOverrides
     }
 
     /**
-     * The entry for the model and the entry for the version together.
+     * The entry for the model, or an empty entry.
      *
      * @return Entry
      */
-    private function entry(string $model, string $version): array
+    private function entry(string $model): array
     {
-        $empty = ['omit' => [], 'attributes' => [], 'additionalInformation' => []];
-        $forModel = $this->config[$model] ?? $empty;
-        $forVersion = $this->config[$model.'@'.$version] ?? $empty;
-
-        return [
-            'omit' => array_values(array_unique([...$forModel['omit'], ...$forVersion['omit']])),
-            'attributes' => [...$forModel['attributes'], ...$forVersion['attributes']],
-            'additionalInformation' => [...$forModel['additionalInformation'], ...$forVersion['additionalInformation']],
-        ];
+        return $this->config[$model] ?? ['omit' => [], 'attributes' => [], 'additionalInformation' => []];
     }
 
     /**
