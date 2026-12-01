@@ -65,6 +65,23 @@ class MetadataStoreTest extends TestCase
         $this->assertNull($store->file('Stall-2026-01-01_00000000.json'));
     }
 
+    public function testItRemovesTheFilesThatNoIndexHas(): void
+    {
+        $store = $this->store();
+        $released = $store->publish(['model' => 'Kiosk', 'n' => 1]);
+        $latest = $store->publish(['model' => 'Kiosk', 'n' => 2]);
+        $unreleased = $store->publish(['model' => 'Kiosk', 'n' => 3]);
+        $old = $store->publish(['model' => 'Kiosk', 'n' => 4]);
+        $store->writeIndex('releases/1.0.0', ['Kiosk' => $released]);
+        $store->writeIndex('latest', ['Kiosk' => $latest]);
+        $store->writeIndex(MetadataStore::UNRELEASED, ['Kiosk' => $unreleased]);
+
+        $this->assertSame([$old], $store->prune());
+        $this->assertNull($store->file($old));
+        $this->assertNotNull($store->file($released));
+        $this->assertSame([], $store->prune());
+    }
+
     public function testItKeepsTheFetchedSourceOfAModelAtARef(): void
     {
         $store = $this->store();
