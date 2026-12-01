@@ -22,40 +22,30 @@
 parameters:
     app.model_locations:
         Bench:
-            {
-                repository: itk-enter/data-models,
-                path: dataModel.PointOfInterest/Bench,
-            }
+            repository: itk-enter/data-models
+            path: dataModel.PointOfInterest/Bench
         PublicToilet:
-            {
-                repository: itk-enter/data-models,
-                path: dataModel.PointOfInterest/PublicToilet,
-            }
+            repository: itk-enter/data-models
+            path: dataModel.PointOfInterest/PublicToilet
         OffStreetParking:
-            {
-                repository: smart-data-models/dataModel.Parking,
-                path: OffStreetParking,
-            }
+            repository: smart-data-models/dataModel.Parking
+            path: OffStreetParking
         OnStreetParking:
-            {
-                repository: smart-data-models/dataModel.Parking,
-                path: OnStreetParking,
-            }
+            repository: smart-data-models/dataModel.Parking
+            path: OnStreetParking
         ParkingSpot:
-            {
-                repository: smart-data-models/dataModel.Parking,
-                path: ParkingSpot,
-            }
+            repository: smart-data-models/dataModel.Parking
+            path: ParkingSpot
 
     app.model_metadata:
         Bench:
             additionalInformation:
                 kind:
-                    {
-                        type: string,
-                        enum: [bench, picnicTable],
-                        description: 'The kind of seat that the data set has.',
-                    }
+                    type: string
+                    enum:
+                        - bench
+                        - picnicTable
+                    description: 'The kind of seat that the data set has.'
                 material:
                     type: string
                     description: 'The material from OpenStreetMap, if the model has no value for it.'
@@ -63,167 +53,109 @@ parameters:
                     type: string
                     description: 'The direction from OpenStreetMap, if it is not a number of degrees.'
                 level:
-                    {
-                        type: string,
-                        description: 'The floor from OpenStreetMap, if it is not a number.',
-                    }
+                    type: string
+                    description: 'The floor from OpenStreetMap, if it is not a number.'
                 seats:
-                    {
-                        type: string,
-                        description: 'The number of seats from OpenStreetMap, if it is not a number.',
-                    }
+                    type: string
+                    description: 'The number of seats from OpenStreetMap, if it is not a number.'
                 panoramax:
-                    {
-                        type: string,
-                        description: 'The id of a street-level photo on Panoramax.',
-                    }
+                    type: string
+                    description: 'The id of a street-level photo on Panoramax.'
                 otherTags:
-                    {
-                        type: object,
-                        description: 'The OpenStreetMap tags that no attribute or key holds.',
-                    }
+                    type: object
+                    description: 'The OpenStreetMap tags that no attribute or key holds.'
                 elementName:
-                    {
-                        type: string,
-                        description: 'The name of the element in the register of the park.',
-                    }
+                    type: string
+                    description: 'The name of the element in the register of the park.'
                 registeredAt:
-                    {
-                        type: string,
-                        description: 'When the register added the record.',
-                    }
+                    type: string
+                    description: 'When the register added the record.'
                 updatedAt:
-                    {
-                        type: string,
-                        description: 'When the register changed the record last.',
-                    }
+                    type: string
+                    description: 'When the register changed the record last.'
         PublicToilet:
             additionalInformation:
                 indoor:
-                    {
-                        type: string,
-                        description: 'The indoor tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The indoor tag from OpenStreetMap.'
                 seasonal:
-                    {
-                        type: string,
-                        description: 'The seasonal tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The seasonal tag from OpenStreetMap.'
                 paperSupplied:
-                    {
-                        type: string,
-                        description: 'The toilets:paper_supplied tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The toilets:paper_supplied tag from OpenStreetMap.'
                 level:
-                    {
-                        type: string,
-                        description: 'The floor from OpenStreetMap, if it is not a number.',
-                    }
+                    type: string
+                    description: 'The floor from OpenStreetMap, if it is not a number.'
                 access:
-                    {
-                        type: string,
-                        description: 'The access tag from OpenStreetMap, if the model has no value for it.',
-                    }
+                    type: string
+                    description: 'The access tag from OpenStreetMap, if the model has no value for it.'
                 charge:
-                    {
-                        type: string,
-                        description: 'The charge tag from OpenStreetMap, if it is not an amount.',
-                    }
+                    type: string
+                    description: 'The charge tag from OpenStreetMap, if it is not an amount.'
                 operator:
-                    {
-                        type: string,
-                        description: 'Who operates the toilet, from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'Who operates the toilet, from OpenStreetMap.'
                 otherTags:
-                    {
-                        type: object,
-                        description: 'The OpenStreetMap tags that no attribute or key holds.',
-                    }
+                    type: object
+                    description: 'The OpenStreetMap tags that no attribute or key holds.'
                 status:
-                    {
-                        type: string,
-                        description: 'The status of the toilet in the register of the municipality.',
-                    }
+                    type: string
+                    description: 'The status of the toilet in the register of the municipality.'
                 jcdNumber:
-                    {
-                        type: string,
-                        description: 'The number of the toilet at JCDecaux.',
-                    }
+                    type: string
+                    description: 'The number of the toilet at JCDecaux.'
                 placement:
-                    {
-                        type: string,
-                        description: 'Where the toilet is, as text.',
-                    }
+                    type: string
+                    description: 'Where the toilet is, as text.'
                 registeredAt:
-                    {
-                        type: string,
-                        description: 'When the register added the record.',
-                    }
+                    type: string
+                    description: 'When the register added the record.'
                 updatedAt:
-                    {
-                        type: string,
-                        description: 'When the register changed the record last.',
-                    }
+                    type: string
+                    description: 'When the register changed the record last.'
                 season:
-                    {
-                        type: string,
-                        description: 'The season when the toilet is open, as text.',
-                    }
+                    type: string
+                    description: 'The season when the toilet is open, as text.'
                 category:
-                    {
-                        type: string,
-                        description: 'The category from the feed, if the model has no value for it.',
-                    }
+                    type: string
+                    description: 'The category from the feed, if the model has no value for it.'
                 addressAdditional:
-                    {
-                        type: string,
-                        description: 'More of the address, as text.',
-                    }
+                    type: string
+                    description: 'More of the address, as text.'
                 openingHours:
-                    { type: string, description: 'The opening hours, as text.' }
+                    type: string
+                    description: 'The opening hours, as text.'
                 images:
-                    {
-                        type: array,
-                        description: 'The URLs of photos of the toilet.',
-                    }
+                    type: array
+                    description: 'The URLs of photos of the toilet.'
         OffStreetParking:
             additionalInformation:
                 surface:
-                    {
-                        type: string,
-                        description: 'The surface tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The surface tag from OpenStreetMap.'
                 wheelchair:
-                    {
-                        type: string,
-                        description: 'The wheelchair tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The wheelchair tag from OpenStreetMap.'
         OnStreetParking:
             additionalInformation:
                 surface:
-                    {
-                        type: string,
-                        description: 'The surface tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The surface tag from OpenStreetMap.'
                 wheelchair:
-                    {
-                        type: string,
-                        description: 'The wheelchair tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The wheelchair tag from OpenStreetMap.'
         ParkingSpot:
             additionalInformation:
                 fee:
-                    {
-                        type: string,
-                        description: 'The fee tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The fee tag from OpenStreetMap.'
                 surface:
-                    {
-                        type: string,
-                        description: 'The surface tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The surface tag from OpenStreetMap.'
                 wheelchair:
-                    {
-                        type: string,
-                        description: 'The wheelchair tag from OpenStreetMap.',
-                    }
+                    type: string
+                    description: 'The wheelchair tag from OpenStreetMap.'
+                generated:
+                    type: boolean
+                    description: 'Only on a merged entity. True if the merge made the bay from a site, not from a mapped bay.'
