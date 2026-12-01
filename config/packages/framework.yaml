@@ -30,15 +30,6 @@ framework:
                     delay: 30000
                     multiplier: 2
 
-            # Reads schema.json and model.yaml of the data models, for the
-            # command app:model:metadata. app.model_locations gives the URLs.
-            model_repository.client:
-                scope: '^https://'
-                headers:
-                    User-Agent: 'enter (https://github.com/itk-enter/enter)'
-                retry_failed:
-                    max_retries: 2
-
             # Fetches the live feeds for the test fixtures.
             test_fixture.client:
                 scope: '^https?://'
