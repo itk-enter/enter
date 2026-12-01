@@ -80,11 +80,14 @@ class MetadataOverridesAdditionalInformationTest extends TestCase
     {
         return [
             'model' => 'Toilet',
-            'version' => '1.0.0',
+            'modelVersion' => '1.0.0',
             'required' => ['id'],
             'attributes' => [
                 'name' => ['type' => 'string'],
-                ...MetadataGenerator::enterAttributes(),
+                ...new MetadataGenerator([
+                    'sourceId' => ['type' => 'string'],
+                    'additionalInformation' => ['type' => 'object', 'properties' => ['conflicts' => ['type' => 'object']]],
+                ])->enterAttributes(),
             ],
         ];
     }

@@ -2,8 +2,7 @@
 
 {#
     The page of one merged data set: the conflicts of the last run of its merge.
-    Variables: data_set (a MergedDataSet), metadata (its {model_version, metadata_url}) and overview (a ConflictOverview,
-    or null if the broker is not available).
+    Variables: data_set (a MergedDataSet) and overview (a ConflictOverview, or null if the broker is not available).
 #}
 
 {% block title %}{{ data_set.title }}{% endblock %}
@@ -21,7 +20,7 @@
 {% block content %}
     <p class="page-meta">
         <code>{{ data_set.id }}</code> · {{ 'facts.model'|trans }}
-        <twig:Source:ModelLink :model="data_set.model" :url="data_set.modelUrl" :metadata="metadata" />
+        <twig:Source:ModelLink :model="data_set.model" :url="data_set.modelUrl" />
         · {{ 'merged.from'|trans({'%count%': data_set.inputs|length}) }}
     </p>
 

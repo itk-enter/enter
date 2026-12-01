@@ -8,8 +8,6 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\Io\MergedDataSet;
 use App\Conflation\Io\MergedDataSetFactory;
-use App\ModelMetadata\MetadataStore;
-use App\ModelMetadata\ModelLocator;
 use App\Source\SourceInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -26,14 +24,12 @@ final readonly class DataSetCatalog
         private MergedDataSetFactory $mergedDataSets,
         private UrlGeneratorInterface $urlGenerator,
         private TranslatorInterface $translator,
-        private ModelLocator $modelLocator,
-        private MetadataStore $metadataStore,
     ) {
     }
 
     /**
      * Gets the data sets for the /sources page. The key of each item in
-     * entitiesUrls and metadata is the ID of a data set.
+     * entitiesUrls is the ID of a data set.
      *
      * The groups hold the same data sets, grouped by model. A source that a
      * merge reads is in the group of the merged data set, because the merged
@@ -47,7 +43,6 @@ final readonly class DataSetCatalog
      *     merged: list<MergedDataSet>,
      *     groups: list<array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}>,
      *     entitiesUrls: array<string, string>,
-     *     metadata: array<string, array{model_version: string|null, metadata_url: string|null}>,
      * }
      */
     public function all(): array
@@ -56,14 +51,11 @@ final readonly class DataSetCatalog
         $merged = array_map($this->mergedDataSets->create(...), array_values($this->conflations->getConflations()));
 
         $entitiesUrls = [];
-        $metadata = [];
         foreach ($sources as $source) {
             $entitiesUrls[$source->definition->id] = $this->entitiesUrl($source->definition->id);
-            $metadata[$source->definition->id] = $this->metadata($source->definition->model, $source->definition->contextUrl);
         }
         foreach ($merged as $dataSet) {
             $entitiesUrls[$dataSet->id] = $this->entitiesUrl($dataSet->id);
-            $metadata[$dataSet->id] = $this->metadata($dataSet->model, $dataSet->contextUrl);
         }
 
         return [
@@ -71,7 +63,6 @@ final readonly class DataSetCatalog
             'merged' => $merged,
             'groups' => $this->groups($sources, $merged),
             'entitiesUrls' => $entitiesUrls,
-            'metadata' => $metadata,
         ];
     }
 
@@ -89,27 +80,24 @@ final readonly class DataSetCatalog
      * Gets the data sets for /sources.json.
      *
      * @return list<array<string, mixed>> one item for each data set, with
-     *                                    the keys entities_url, model_version
-     *                                    and metadata_url
+     *                                    the key entities_url
      */
     public function toArray(): array
     {
-        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls, 'metadata' => $metadata] = $this->all();
+        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls] = $this->all();
 
         return [
             ...array_map(
-                fn (SourceInterface $source): array => [
+                static fn (SourceInterface $source): array => [
                     ...$source->toArray(),
                     'entities_url' => $entitiesUrls[$source->definition->id],
-                    ...$metadata[$source->definition->id],
                 ],
                 $sources,
             ),
             ...array_map(
-                fn (MergedDataSet $dataSet): array => [
+                static fn (MergedDataSet $dataSet): array => [
                     ...$dataSet->toArray(),
                     'entities_url' => $entitiesUrls[$dataSet->id],
-                    ...$metadata[$dataSet->id],
                 ],
                 $merged,
             ),
@@ -132,11 +120,7 @@ final readonly class DataSetCatalog
             default => null,
         };
 
-        return null === $dataSet ? null : [
-            ...$dataSet,
-            'entities_url' => $this->entitiesUrl($id),
-            ...$this->metadata((string) $dataSet['model'], (string) $dataSet['context_url']),
-        ];
+        return null === $dataSet ? null : [...$dataSet, 'entities_url' => $this->entitiesUrl($id)];
     }
 
     /**
@@ -185,27 +169,6 @@ final readonly class DataSetCatalog
         $title = $this->translator->trans($key);
 
         return ['model' => $model, 'title' => $key === $title ? $model : $title, 'merged' => [], 'sources' => []];
-    }
-
-    /**
-     * Gets the version of the data model of a data set, and the URL of its
-     * metadata. Both are null if the model has no metadata file for the ref
-     * in the context URL.
-     *
-     * @return array{model_version: string|null, metadata_url: string|null}
-     */
-    private function metadata(string $model, string $contextUrl): array
-    {
-        $location = $this->modelLocator->find($model, $contextUrl);
-        $version = null === $location ? null : $this->metadataStore->versionAt($location);
-
-        return [
-            'model_version' => $version,
-            'metadata_url' => null === $version ? null : $this->urlGenerator->generate('app_model_version', [
-                'model' => $model,
-                'version' => $version,
-            ], UrlGeneratorInterface::ABSOLUTE_URL),
-        ];
     }
 
     /**

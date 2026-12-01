@@ -14,46 +14,39 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  * Example:
  *
  *     app.model_locations:
- *         Bench: {repository: itk-enter/data-models, path: dataModel.PointOfInterest/Bench}
+ *         Kiosk:
+ *             context: https://example.com/models/{ref}/context.jsonld
+ *             schema: https://example.com/models/{ref}/Kiosk/schema.json
+ *             model: https://example.com/models/{ref}/Kiosk/model.yaml
  */
 final class ModelLocationsConfiguration implements ConfigurationInterface
 {
     /**
-     * A repository on GitHub, for example "itk-enter/data-models".
+     * The placeholder of the ref in a URL.
      */
-    public const string REPOSITORY = '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#';
-
-    /**
-     * A folder in a repository, for example "dataModel.PointOfInterest/Bench", without "." or ".." as a part.
-     */
-    public const string PATH = '#^(?!.*(^|/)\.\.?(/|$))[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$#';
+    public const string REF = '{ref}';
 
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('model_locations');
 
-        $treeBuilder->getRootNode()
-            ->useAttributeAsKey('model')
+        $children = $treeBuilder->getRootNode()
+            ->useAttributeAsKey('name')
             ->arrayPrototype()
-                ->children()
-                    ->scalarNode('repository')
-                        ->info('The repository on GitHub, for example "itk-enter/data-models".')
-                        ->isRequired()
-                        ->validate()
-                            ->ifTrue(static fn (mixed $value): bool => !\is_string($value) || 1 !== preg_match(self::REPOSITORY, $value))
-                            ->thenInvalid('The repository must be "owner/name". Got %s.')
-                        ->end()
-                    ->end()
-                    ->scalarNode('path')
-                        ->info('The folder of the model in the repository, without the ref, for example "dataModel.PointOfInterest/Bench".')
-                        ->isRequired()
-                        ->validate()
-                            ->ifTrue(static fn (mixed $value): bool => !\is_string($value) || 1 !== preg_match(self::PATH, $value))
-                            ->thenInvalid('The path must be a folder in the repository, without "/" at the start or the end. Got %s.')
-                        ->end()
-                    ->end()
+                ->children();
+
+        foreach (['context' => 'the JSON-LD context', 'schema' => 'schema.json', 'model' => 'model.yaml'] as $name => $file) {
+            $children->scalarNode($name)
+                ->info(\sprintf('The URL of %s, with %s for the ref.', $file, self::REF))
+                ->isRequired()
+                ->validate()
+                    ->ifTrue(static fn (mixed $value): bool => !\is_string($value) || !str_starts_with($value, 'https://') || 1 !== substr_count($value, self::REF))
+                    ->thenInvalid(\sprintf('The URL must start with "https://" and have %s one time. Got %%s.', self::REF))
                 ->end()
-            ->end()
+            ->end();
+        }
+
+        $children->end()->end()
             ->validate()
                 ->ifTrue(static fn (array $models): bool => [] !== array_filter(array_keys($models), static fn (string|int $key): bool => 1 !== preg_match(MetadataStore::MODEL, (string) $key)))
                 ->thenInvalid('Each key must be a model, for example "PublicToilet". Got %s.')

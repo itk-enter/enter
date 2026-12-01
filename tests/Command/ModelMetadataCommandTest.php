@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
+use App\Conflation\ConflationManager;
+use App\Geo\Wgs84Transformer;
 use App\ModelMetadata\MetadataOverrides;
 use App\ModelMetadata\MetadataStore;
 use App\ModelMetadata\ModelLocator;
 use App\ModelMetadata\ModelRepository;
+use App\Ngsi\NgsiEntity;
+use App\Source\DataType;
+use App\Source\Definition;
+use App\Source\SourceInterface;
+use App\SourceManager;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
@@ -20,14 +28,20 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  * Tests app:model:metadata with the data sets of the app, a fake GitHub and a
  * temporary directory for the files.
  *
- * The fake GitHub serves schema.json and model.yaml for each folder. The
- * version in schema.json of a tag is the version in the tag. The version in
- * schema.json at a commit is 0.1.0. The data sets use the tags
- * PublicToilet/v0.0.2 and Bench/v0.0.1, and a commit of the parking models.
+ * The fake GitHub serves schema.json and model.yaml at each ref. The version
+ * in schema.json of a tag is the version in the tag. The version in
+ * schema.json at a commit is 0.1.0.
  */
 class ModelMetadataCommandTest extends KernelTestCase
 {
     private string $directory;
+
+    /**
+     * The URLs that the fake GitHub got.
+     *
+     * @var list<string>
+     */
+    private array $requests = [];
 
     protected function setUp(): void
     {
@@ -40,103 +54,119 @@ class ModelMetadataCommandTest extends KernelTestCase
         parent::tearDown();
     }
 
-    public function testItWritesAFileForEachFolderAndRefThatTheDataSetsUse(): void
+    public function testItFetchesEachModelAndWritesItsFileAndTheIndex(): void
     {
         $tester = $this->command();
 
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
 
         $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertStringContainsString('Wrote the metadata of PublicToilet 0.0.2, from PublicToilet/v0.0.2.', $display);
-        $this->assertStringContainsString('Wrote the metadata of Bench 0.0.1, from Bench/v0.0.1.', $display);
-        $this->assertStringContainsString('Wrote the metadata of ParkingSpot 0.1.0, from be8db6f7ae5a1e015555b787f9abbb5aefb2633b.', $display);
+        $this->assertStringContainsString('Fetched PublicToilet at PublicToilet/v0.0.2.', $display);
+        $this->assertStringContainsString('Fetched ParkingSpot at be8db6f7ae5a1e015555b787f9abbb5aefb2633b.', $display);
+        $this->assertMatchesRegularExpression('/The metadata of Bench is in Bench-2026-12-01_[0-9a-f]{8}\.json\./', $display);
 
-        $store = new MetadataStore($this->directory);
-        $this->assertSame([
-            'Bench' => ['0.0.1'],
-            'OffStreetParking' => ['0.1.0'],
-            'OnStreetParking' => ['0.1.0'],
-            'ParkingSpot' => ['0.1.0'],
-            'PublicToilet' => ['0.0.2'],
-        ], $store->all());
-        $this->assertSame('PublicToilet 0.0.2', $store->read('PublicToilet', '0.0.2')['description'] ?? null);
+        $store = $this->store();
+        $this->assertSame(['Bench', 'OffStreetParking', 'OnStreetParking', 'ParkingSpot', 'PublicToilet'], array_keys($store->index(MetadataStore::UNRELEASED)));
+        $this->assertSame('0.1.0', $store->metadata('ParkingSpot')['modelVersion'] ?? null);
+        $this->assertSame('PublicToilet 0.0.2', $store->metadata('PublicToilet')['description'] ?? null);
     }
 
-    public function testItFailsIfADataSetHasAModelWithoutALocation(): void
-    {
-        $tester = $this->command(locator: new ModelLocator([
-            'Bench' => ['repository' => 'itk-enter/data-models', 'path' => 'dataModel.PointOfInterest/Bench'],
-        ]));
-
-        $this->assertSame(Command::FAILURE, $tester->execute([]));
-
-        $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertStringContainsString('Wrote the metadata of Bench 0.0.1', $display);
-        $this->assertStringContainsString('PublicToilet has no location in app.model_locations. Data sets: findtoilet-public-toilet,', $display);
-    }
-
-    public function testItDoesNotWriteAFileThatExistsExceptWithForce(): void
-    {
-        $store = new MetadataStore($this->directory);
-        $store->write('Bench', '0.0.1', ['kept' => true]);
-
-        $this->command()->execute([]);
-        $this->assertSame(['kept' => true], $store->read('Bench', '0.0.1'));
-
-        $this->command()->execute(['--force' => true]);
-        $this->assertSame('Bench 0.0.1', new MetadataStore($this->directory)->read('Bench', '0.0.1')['description'] ?? null);
-    }
-
-    public function testTheCheckPassesWhenTheFilesAreUpToDate(): void
+    public function testASecondRunFetchesAndWritesNothingAndTheCheckPasses(): void
     {
         $this->command()->execute([]);
+        $files = glob($this->directory.'/files/*.json');
+        $this->requests = [];
+
         $tester = $this->command();
+        $this->assertSame(Command::SUCCESS, $tester->execute([]));
 
-        $this->assertSame(Command::SUCCESS, $tester->execute(['--check' => true]));
-        $this->assertStringContainsString('The metadata files are up to date.', $tester->getDisplay());
+        $this->assertSame([], $this->requests);
+        $this->assertSame($files, glob($this->directory.'/files/*.json'));
+        $this->assertStringNotContainsString('Fetched', $tester->getDisplay());
+
+        $check = $this->command();
+        $this->assertSame(Command::SUCCESS, $check->execute(['--check' => true]));
+        $this->assertStringContainsString('The metadata fits the code.', $check->getDisplay());
+        $this->assertSame([], $this->requests);
     }
 
-    public function testTheCheckFailsWhenAFileIsMissingOrNotUpToDateOrTheConfigDoesNotFit(): void
+    public function testTheCheckFailsWithoutTheNetworkWhenTheFilesDoNotFit(): void
     {
-        $store = new MetadataStore($this->directory);
-        $store->write('PublicToilet', '0.0.2', [
-            'model' => 'PublicToilet',
-            'version' => '0.0.2',
-            'source' => ['repository' => 'itk-enter/data-models', 'path' => 'dataModel.PointOfInterest/PublicToilet', 'ref' => 'PublicToilet/v0.0.2'],
-            'required' => [],
-            'attributes' => [],
-        ]);
-        $tester = $this->command(new MetadataOverrides(['PublicToilet' => ['omit' => ['missing']]]));
+        $this->command()->execute([]);
+        $store = $this->store();
+        $index = $store->index(MetadataStore::UNRELEASED);
+        $store->writeIndex(MetadataStore::UNRELEASED, [...$index, 'Bench' => 'Bench-2026-01-01_00000000.json', 'Kiosk' => 'Kiosk-2026-01-01_00000000.json']);
+        new Filesystem()->remove(glob($this->directory.'/sources/PublicToilet@*.json') ?: []);
+        $this->requests = [];
+
+        $tester = $this->command(new MetadataOverrides(['ParkingSpot' => ['omit' => ['missing']]]));
 
         $this->assertSame(Command::FAILURE, $tester->execute(['--check' => true]));
-
         $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertStringContainsString('Bench at Bench/v0.0.1 has no metadata file', $display);
-        $this->assertStringContainsString('The metadata file of PublicToilet 0.0.2 is not up to date.', $display);
-        $this->assertStringContainsString('PublicToilet@0.0.2 has no attribute "missing" to omit.', $display);
-        $this->assertFalse($store->has('Bench', '0.0.1'));
+        $this->assertStringContainsString('The metadata of Bench is not up to date.', $display);
+        $this->assertStringContainsString('PublicToilet at PublicToilet/v0.0.2 is not fetched.', $display);
+        $this->assertStringContainsString('ParkingSpot@0.1.0 has no attribute "missing" to omit.', $display);
+        $this->assertStringContainsString('The index has Kiosk, but no data set uses it.', $display);
+        $this->assertSame([], $this->requests);
     }
 
-    private function command(?MetadataOverrides $overrides = null, ?ModelLocator $locator = null): CommandTester
+    public function testItWritesTheOtherModelsAndFailsIfADataSetHasNoLocationOrTheConfigDoesNotFit(): void
+    {
+        $locations = static::getContainer()->getParameter('app.model_locations');
+        self::assertIsArray($locations);
+        unset($locations['PublicToilet']);
+
+        $tester = $this->command(new MetadataOverrides(['Bench' => ['omit' => ['missing']]]), new ModelLocator($locations));
+
+        $this->assertSame(Command::FAILURE, $tester->execute([]));
+        $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
+        $this->assertStringContainsString('PublicToilet has no location in app.model_locations. Data sets: findtoilet-public-toilet,', $display);
+        $this->assertStringContainsString('Bench@0.0.1 has no attribute "missing" to omit.', $display);
+        $this->assertSame(['OffStreetParking', 'OnStreetParking', 'ParkingSpot'], array_keys($this->store()->index(MetadataStore::UNRELEASED)));
+    }
+
+    public function testItFailsIfTheDataSetsOfAModelUseTwoRefs(): void
+    {
+        $context = 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v%s/dataModel.PointOfInterest/context.jsonld';
+        $tester = $this->command(sources: [self::source('bench-a', 'Bench', \sprintf($context, '0.0.1')), self::source('bench-b', 'Bench', \sprintf($context, '0.0.2'))]);
+
+        $this->assertSame(Command::FAILURE, $tester->execute(['--check' => true]));
+        $this->assertStringContainsString('The data sets of Bench use 2 refs: Bench/v0.0.1, Bench/v0.0.2. Use one ref. Data sets: bench-a, bench-b.', preg_replace('/\s+/', ' ', $tester->getDisplay()));
+    }
+
+    /**
+     * @param list<SourceInterface>|null $sources the data sets, or null for the data sets of the app
+     */
+    private function command(?MetadataOverrides $overrides = null, ?ModelLocator $locator = null, ?array $sources = null): CommandTester
     {
         self::ensureKernelShutdown();
         $kernel = self::bootKernel();
         $container = static::getContainer();
         $container->set(ModelRepository::class, new ModelRepository(new MockHttpClient($this->gitHub(...))));
-        $container->set(MetadataStore::class, new MetadataStore($this->directory));
+        $container->set(MetadataStore::class, $this->store());
         if (null !== $overrides) {
             $container->set(MetadataOverrides::class, $overrides);
         }
         if (null !== $locator) {
             $container->set(ModelLocator::class, $locator);
         }
+        if (null !== $sources) {
+            $container->set(SourceManager::class, new SourceManager($sources));
+            $container->set(ConflationManager::class, new ConflationManager([]));
+        }
 
         return new CommandTester(new Application($kernel)->find('app:model:metadata'));
     }
 
+    private function store(): MetadataStore
+    {
+        return new MetadataStore($this->directory, new MockClock('2026-12-01 12:00'));
+    }
+
     private function gitHub(string $method, string $url): MockResponse
     {
-        if (1 !== preg_match('#^https://raw\.githubusercontent\.com/[^/]+/[^/]+/(?:\w+/v([\d.]+)|[0-9a-f]{40})/(?:.+/)?(\w+)/(schema\.json|model\.yaml)$#', $url, $matches)) {
+        $this->requests[] = $url;
+        if (1 !== preg_match('#/(?:\w+/v([\d.]+)|[0-9a-f]{40})/(?:.+/)?(\w+)/(schema\.json|model\.yaml)$#', $url, $matches)) {
             return new MockResponse('', ['http_code' => 404]);
         }
 
@@ -146,5 +176,58 @@ class ModelMetadataCommandTest extends KernelTestCase
         return new MockResponse('schema.json' === $file
             ? json_encode(['$schemaVersion' => $version], \JSON_THROW_ON_ERROR)
             : \sprintf("%s:\n  description: %s %s\n  properties:\n    name:\n      type: string\n  required: [id]\n", $model, $model, $version));
+    }
+
+    private static function source(string $id, string $model, string $contextUrl): SourceInterface
+    {
+        $definition = new Definition(
+            id: $id,
+            title: $id,
+            description: '',
+            publisher: '',
+            contact: '',
+            landingPage: '',
+            accessUrl: 'https://example.com/'.$id,
+            dataType: DataType::GeoJSON,
+            mediaType: 'application/json',
+            crs: 'EPSG:4326',
+            model: $model,
+            contextUrl: $contextUrl,
+            updateFrequency: '',
+            licence: null,
+            omittedFields: [],
+            dataset: $id,
+            datasetTitle: $id,
+        );
+
+        return new class($definition) implements SourceInterface {
+            public function __construct(
+                public Definition $definition,
+            ) {
+            }
+
+            public function createNgsiEntity(array $data, Wgs84Transformer $transformer): ?NgsiEntity
+            {
+                return null;
+            }
+
+            public function toArray(): array
+            {
+                return $this->definition->toArray();
+            }
+
+            /**
+             * @return array<string, mixed>
+             */
+            public function jsonSerialize(): array
+            {
+                return $this->toArray();
+            }
+
+            public function __toString(): string
+            {
+                return $this->definition->id;
+            }
+        };
     }
 }

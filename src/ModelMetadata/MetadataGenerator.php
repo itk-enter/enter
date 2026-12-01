@@ -4,29 +4,26 @@ declare(strict_types=1);
 
 namespace App\ModelMetadata;
 
-use App\Conflation\Io\MergedEntityFactory;
-use App\SourceImporter\AbstractSourceImporter;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Makes the metadata of one version of a data model: the attributes that the
+ * Makes the metadata of one data model at one ref: the attributes that the
  * data of the model can have, with their types and allowed values.
  *
- * The version is "$schemaVersion" of the model. "source" tells the folder and
- * the ref that the metadata comes from. The app uses it to find the version
- * that a data set uses. The attributes of the model come from model.yaml as
- * they are. Each one is a
+ * The attributes of the model come from model.yaml as they are. Each one is a
  * JSON Schema, with the NGSI-LD type of the attribute in "x-ngsi". Then the
- * generator adds the attributes that enter puts on each entity. These have
- * "origin": "enter".
+ * generator adds the attributes that enter puts on each entity, from the
+ * parameter app.enter_attributes. These, and the keys in their "properties",
+ * get "origin": "enter". An attribute of the model comes before an attribute
+ * of enter with the same name.
  *
  * Example of the result:
  *
  *     {
  *         "model": "PublicToilet",
- *         "version": "0.0.2",
+ *         "modelVersion": "0.0.2",
  *         "description": "A room or small building …",
- *         "source": {"repository": "itk-enter/data-models", "path": "dataModel.PointOfInterest/PublicToilet", "ref": "PublicToilet/v0.0.2"},
- *         "generatedFrom": "https://raw.githubusercontent.com/…/PublicToilet/model.yaml",
+ *         "source": {"ref": "PublicToilet/v0.0.2", "context": "https://…", "schema": "https://…", "model": "https://…"},
  *         "required": ["id", "type", "location"],
  *         "attributes": {
  *             "accessType": {"type": "string", "enum": ["public", "customers", "permissive"], "x-ngsi": {"type": "Property"}, …},
@@ -37,6 +34,16 @@ use App\SourceImporter\AbstractSourceImporter;
 final readonly class MetadataGenerator
 {
     public const string ORIGIN_ENTER = 'enter';
+
+    /**
+     * @param array<string, array<string, mixed>> $enterAttributes the parameter app.enter_attributes: the JSON
+     *                                                             Schema of each attribute that enter adds
+     */
+    public function __construct(
+        #[Autowire(param: 'app.enter_attributes')]
+        private array $enterAttributes,
+    ) {
+    }
 
     /**
      * @param string               $version   the version of the model, from "$schemaVersion" in schema.json
@@ -51,54 +58,30 @@ final readonly class MetadataGenerator
 
         return [
             'model' => $location->model,
-            'version' => $version,
+            'modelVersion' => $version,
             'description' => $modelYaml['description'] ?? null,
-            'source' => ['repository' => $location->repository, 'path' => $location->path, 'ref' => $location->ref],
-            'generatedFrom' => $location->fileUrl('model.yaml'),
+            'source' => $location->source(),
             'required' => $modelYaml['required'] ?? [],
-            'attributes' => [...$attributes, ...array_diff_key(self::enterAttributes(), $attributes)],
+            'attributes' => [...$attributes, ...array_diff_key($this->enterAttributes(), $attributes)],
         ];
     }
 
     /**
-     * The attributes that enter puts on each entity, in addition to the
-     * attributes of the model.
+     * The attributes that enter puts on each entity, with "origin": "enter" on
+     * each attribute and on each key in its "properties".
      *
      * @return array<string, array<string, mixed>>
      */
-    public static function enterAttributes(): array
+    public function enterAttributes(): array
     {
-        return [
-            AbstractSourceImporter::SOURCE_ID_ATTRIBUTE => [
-                'description' => 'The id of the data set in enter that the entity comes from, as in /sources.json.',
-                'type' => 'string',
-                'x-ngsi' => ['type' => 'Property'],
-                'origin' => self::ORIGIN_ENTER,
-            ],
-            'additionalInformation' => [
-                'description' => 'Facts from the source that the model has no attribute for. "properties" describes the keys that the data sets of the model give.',
-                'type' => 'object',
-                'properties' => [
-                    MergedEntityFactory::CONFLICTS => [
-                        'description' => 'Only on a merged entity. The values that the data sets disagree on, by attribute.',
-                        'type' => 'object',
-                        'additionalProperties' => [
-                            'type' => 'array',
-                            'items' => [
-                                'type' => 'object',
-                                'properties' => [
-                                    'value' => ['description' => 'The value that the data set gives.'],
-                                    'dataSet' => ['description' => 'The id of the data set.', 'type' => 'string'],
-                                    'entity' => ['description' => 'The id of the entity in the data set.', 'type' => 'string'],
-                                ],
-                            ],
-                        ],
-                        'origin' => self::ORIGIN_ENTER,
-                    ],
-                ],
-                'x-ngsi' => ['type' => 'Property'],
-                'origin' => self::ORIGIN_ENTER,
-            ],
-        ];
+        $attributes = [];
+        foreach ($this->enterAttributes as $name => $schema) {
+            if (\is_array($schema['properties'] ?? null)) {
+                $schema['properties'] = array_map(static fn (array $key): array => [...$key, 'origin' => self::ORIGIN_ENTER], $schema['properties']);
+            }
+            $attributes[$name] = [...$schema, 'origin' => self::ORIGIN_ENTER];
+        }
+
+        return $attributes;
     }
 }

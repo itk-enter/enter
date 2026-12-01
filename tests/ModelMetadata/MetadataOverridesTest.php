@@ -99,7 +99,7 @@ class MetadataOverridesTest extends TestCase
     {
         return [
             'model' => 'Toilet',
-            'version' => '1.0.0',
+            'modelVersion' => '1.0.0',
             'required' => ['id', 'location'],
             'attributes' => [
                 'location' => ['type' => 'object'],

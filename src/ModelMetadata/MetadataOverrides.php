@@ -9,8 +9,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Changes the metadata of a model as the parameter app.model_metadata tells.
- * The files in models/ stay a copy of the model. The changes apply when the
- * metadata is served.
+ * The command app:model:metadata applies the changes before it stores the
+ * metadata, so a change to the config gives a new metadata file.
  *
  * Three changes are possible:
  *
@@ -23,8 +23,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *   "origin": "enter". The sources choose the keys, so the repository of the
  *   model does not describe them.
  *
- * An entry for a model applies to each version. An entry for "model@version"
- * applies to that version only, and comes after the entry for the model.
+ * An entry for a model applies to each version of the model. An entry for
+ * "model@version" applies to that version of the model only, and comes after
+ * the entry for the model.
  *
  * The result tells what changed: "omitted" lists the omitted attributes, and
  * each changed attribute has "overridden": ["enum"].
@@ -63,18 +64,18 @@ final readonly class MetadataOverrides
      * omitted, an enum that the attribute cannot have, or keys for an
      * additionalInformation that is not the attribute of enter.
      *
-     * @param array<string, mixed> $metadata the metadata from MetadataStore
+     * @param array<string, mixed> $metadata the metadata from MetadataGenerator
      *
      * @return list<string> the errors, or an empty list if the config fits the version
      */
     public function violations(array $metadata): array
     {
-        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['version']);
+        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['modelVersion']);
         /** @var array<string, array<string, mixed>> $attributes */
         $attributes = $metadata['attributes'];
         /** @var list<string> $required */
         $required = $metadata['required'];
-        $name = $metadata['model'].'@'.$metadata['version'];
+        $name = $metadata['model'].'@'.$metadata['modelVersion'];
 
         $violations = [];
         foreach ($omit as $attribute) {
@@ -114,7 +115,7 @@ final readonly class MetadataOverrides
     /**
      * Applies the config to the metadata of one version.
      *
-     * @param array<string, mixed> $metadata the metadata from MetadataStore
+     * @param array<string, mixed> $metadata the metadata from MetadataGenerator
      *
      * @return array<string, mixed> the metadata with the changes, and "omitted"
      *
@@ -127,7 +128,7 @@ final readonly class MetadataOverrides
             throw new \LogicException('The config app.model_metadata does not fit the model: '.implode(' ', $violations));
         }
 
-        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['version']);
+        ['omit' => $omit, 'attributes' => $enums, 'additionalInformation' => $keys] = $this->entry((string) $metadata['model'], (string) $metadata['modelVersion']);
         /** @var array<string, array<string, mixed>> $attributes */
         $attributes = array_diff_key($metadata['attributes'], array_flip($omit));
 

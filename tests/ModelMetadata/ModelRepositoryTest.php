@@ -17,7 +17,7 @@ class ModelRepositoryTest extends TestCase
     {
         $location = self::location();
         $client = new MockHttpClient(static function (string $method, string $url) use ($location): MockResponse {
-            self::assertSame($location->fileUrl('schema.json'), $url);
+            self::assertSame($location->schemaUrl, $url);
 
             return new MockResponse('{"$schemaVersion": "0.1.3", "title": "Bench"}');
         });
@@ -46,9 +46,9 @@ class ModelRepositoryTest extends TestCase
     {
         $location = self::location();
         $client = new MockHttpClient(static function (string $method, string $url) use ($location): MockResponse {
-            self::assertSame($location->fileUrl('model.yaml'), $url);
+            self::assertSame($location->modelUrl, $url);
 
-            return new MockResponse("Bench:\n  description: A bench\n  properties:\n    name:\n      type: string\n  required: [id]\n");
+            return new MockResponse("Kiosk:\n  description: A bench\n  properties:\n    name:\n      type: string\n  required: [id]\n");
         });
 
         $description = new ModelRepository($client)->modelYaml($location);
@@ -68,6 +68,6 @@ class ModelRepositoryTest extends TestCase
 
     private static function location(): ModelLocation
     {
-        return new ModelLocation('Bench', 'example/data-models', 'dataModel.PointOfInterest/Bench', 'Bench/v0.0.1');
+        return new ModelLocation('Kiosk', 'Kiosk/v0.0.1', 'https://example.com/Kiosk/v0.0.1/context.jsonld', 'https://example.com/Kiosk/v0.0.1/Kiosk/schema.json', 'https://example.com/Kiosk/v0.0.1/Kiosk/model.yaml');
     }
 }

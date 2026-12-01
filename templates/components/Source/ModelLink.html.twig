@@ -1,17 +1,7 @@
-{% props model, url = null, metadata = null %}
-{# The data model of a data set, with the version that the data set uses and two links. "Documentation" goes to `url`, #}
-{# the description of the model by its authors. "Attributes (JSON)" goes to the metadata on /models: the attributes, #}
-{# types and allowed values of the version, as enter publishes them. `metadata` is the {model_version, metadata_url} #}
-{# of the data set, or null to show the model only. #}
-<code>{{ model }}</code>
-{%- if metadata and metadata.model_version %} {{ metadata.model_version }}{% endif %}
+{% props model, url = null %}
+{# The name of a data model, as a link to its description if `url` is given. #}
 {% if url %}
-    · <a href="{{ url }}" title="{{ 'model_link.documentation_title'|trans }}">{{ 'model_link.documentation'|trans }}</a>
-{% endif %}
-{% if metadata %}
-    {% if metadata.metadata_url %}
-        · <a href="{{ metadata.metadata_url }}" title="{{ 'model_link.attributes_title'|trans }}">{{ 'model_link.attributes'|trans }}</a>
-    {% else %}
-        · <span class="text-body-secondary">{{ 'model_link.no_attributes'|trans }}</span>
-    {% endif %}
+    <a href="{{ url }}"><code>{{ model }}</code></a>
+{% else %}
+    <code>{{ model }}</code>
 {% endif %}

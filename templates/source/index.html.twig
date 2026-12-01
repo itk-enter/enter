@@ -37,7 +37,7 @@
                         </span>
                     </summary>
                     {% for dataSet in group.merged %}
-                        <twig:Source:MergedCard :dataSet="dataSet" :entitiesUrl="entitiesUrls[dataSet.id]" :metadata="metadata[dataSet.id]" />
+                        <twig:Source:MergedCard :dataSet="dataSet" :entitiesUrl="entitiesUrls[dataSet.id]" />
                     {% endfor %}
                 </details>
             {% endif %}
@@ -56,12 +56,11 @@
                             :history="histories[source.definition.id] ?? null"
                             :totals="totals[source.definition.id] ?? null"
                             :entitiesUrl="entitiesUrls[source.definition.id]"
-                            :metadata="metadata[source.definition.id]"
                         />
                     {% endfor %}
 
                     {% for source in idle %}
-                        <twig:Source:Card :source="source" :entitiesUrl="entitiesUrls[source.definition.id]" :metadata="metadata[source.definition.id]" idle />
+                        <twig:Source:Card :source="source" :entitiesUrl="entitiesUrls[source.definition.id]" idle />
                     {% endfor %}
                 </details>
             {% endif %}

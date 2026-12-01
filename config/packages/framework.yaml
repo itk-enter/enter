@@ -30,10 +30,10 @@ framework:
                     delay: 30000
                     multiplier: 2
 
-            # Reads the tags and the model.yaml files of the repositories of
-            # data models on GitHub, for the command app:model:metadata.
+            # Reads schema.json and model.yaml of the data models, for the
+            # command app:model:metadata. app.model_locations gives the URLs.
             model_repository.client:
-                scope: '^https://(api\.github\.com|raw\.githubusercontent\.com)/'
+                scope: '^https://'
                 headers:
                     User-Agent: 'enter (https://github.com/itk-enter/enter)'
                 retry_failed:

@@ -9,8 +9,7 @@ use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Reads the version and the description of a data model from the folder of
- * the model on GitHub.
+ * Reads the version and the description of a data model from its files.
  *
  * The version is "$schemaVersion" in schema.json. The description is
  * model.yaml. The repository generates model.yaml from schema.json, and it
@@ -31,11 +30,11 @@ final readonly class ModelRepository
      */
     public function version(ModelLocation $location): string
     {
-        $schema = $this->client->request('GET', $location->fileUrl('schema.json'))->toArray();
+        $schema = $this->client->request('GET', $location->schemaUrl)->toArray();
         $version = $schema['$schemaVersion'] ?? null;
 
         if (!\is_string($version) || 1 !== preg_match(MetadataStore::VERSION, $version)) {
-            throw new \UnexpectedValueException(\sprintf('%s has no $schemaVersion of the form "1.2.3".', $location->fileUrl('schema.json')));
+            throw new \UnexpectedValueException(\sprintf('%s has no $schemaVersion of the form "1.2.3".', $location->schemaUrl));
         }
 
         return $version;
@@ -50,11 +49,11 @@ final readonly class ModelRepository
      */
     public function modelYaml(ModelLocation $location): array
     {
-        $yaml = Yaml::parse($this->client->request('GET', $location->fileUrl('model.yaml'))->getContent());
+        $yaml = Yaml::parse($this->client->request('GET', $location->modelUrl)->getContent());
         $description = \is_array($yaml) ? ($yaml[$location->model] ?? null) : null;
 
         if (!\is_array($description) || !\is_array($description['properties'] ?? null)) {
-            throw new \UnexpectedValueException(\sprintf('%s does not describe the properties of %s.', $location->fileUrl('model.yaml'), $location->model));
+            throw new \UnexpectedValueException(\sprintf('%s does not describe the properties of %s.', $location->modelUrl, $location->model));
         }
 
         /* @var array<string, mixed> $description */

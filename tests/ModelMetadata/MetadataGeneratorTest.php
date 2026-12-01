@@ -12,38 +12,48 @@ class MetadataGeneratorTest extends TestCase
 {
     public function testItKeepsTheAttributesOfTheModelAndAddsTheAttributesOfEnter(): void
     {
-        $location = new ModelLocation('Bench', 'example/data-models', 'dataModel.PointOfInterest/Bench', 'Bench/v0.0.1');
+        $location = self::location();
         $seats = ['type' => 'integer', 'minimum' => 1, 'x-ngsi' => ['type' => 'Property']];
 
-        $metadata = new MetadataGenerator()->generate($location, '0.0.1', [
-            'description' => 'A bench',
+        $metadata = self::generator()->generate($location, '0.0.1', [
+            'description' => 'A kiosk',
             'properties' => ['seats' => $seats],
             'required' => ['id', 'type'],
         ]);
 
-        $this->assertSame('Bench', $metadata['model']);
-        $this->assertSame('0.0.1', $metadata['version']);
-        $this->assertSame('A bench', $metadata['description']);
-        $this->assertSame(['repository' => 'example/data-models', 'path' => 'dataModel.PointOfInterest/Bench', 'ref' => 'Bench/v0.0.1'], $metadata['source']);
-        $this->assertSame($location->fileUrl('model.yaml'), $metadata['generatedFrom']);
+        $this->assertSame('Kiosk', $metadata['model']);
+        $this->assertSame('0.0.1', $metadata['modelVersion']);
+        $this->assertSame('A kiosk', $metadata['description']);
+        $this->assertSame($location->source(), $metadata['source']);
         $this->assertSame(['id', 'type'], $metadata['required']);
         $this->assertSame(['seats', 'sourceId', 'additionalInformation'], array_keys($metadata['attributes']));
         $this->assertSame($seats, $metadata['attributes']['seats']);
-        $this->assertSame(MetadataGenerator::ORIGIN_ENTER, $metadata['attributes']['sourceId']['origin']);
+        $this->assertSame(['type' => 'string', 'origin' => MetadataGenerator::ORIGIN_ENTER], $metadata['attributes']['sourceId']);
+        $this->assertSame(['type' => 'object', 'origin' => MetadataGenerator::ORIGIN_ENTER], $metadata['attributes']['additionalInformation']['properties']['conflicts']);
+        $this->assertSame(MetadataGenerator::ORIGIN_ENTER, $metadata['attributes']['additionalInformation']['origin']);
     }
 
     public function testAnAttributeOfTheModelComesBeforeTheAttributeOfEnterWithTheSameName(): void
     {
         $own = ['type' => 'object', 'description' => 'The model has it'];
 
-        $metadata = new MetadataGenerator()->generate(
-            new ModelLocation('Bench', 'example/data-models', 'dataModel.PointOfInterest/Bench', 'Bench/v0.0.1'),
-            '0.0.1',
-            ['properties' => ['additionalInformation' => $own]],
-        );
+        $metadata = self::generator()->generate(self::location(), '0.0.1', ['properties' => ['additionalInformation' => $own]]);
 
         $this->assertSame($own, $metadata['attributes']['additionalInformation']);
         $this->assertNull($metadata['description']);
         $this->assertSame([], $metadata['required']);
+    }
+
+    private static function generator(): MetadataGenerator
+    {
+        return new MetadataGenerator([
+            'sourceId' => ['type' => 'string'],
+            'additionalInformation' => ['type' => 'object', 'properties' => ['conflicts' => ['type' => 'object']]],
+        ]);
+    }
+
+    private static function location(): ModelLocation
+    {
+        return new ModelLocation('Kiosk', 'Kiosk/v0.0.1', 'https://example.com/v/context.jsonld', 'https://example.com/v/schema.json', 'https://example.com/v/model.yaml');
     }
 }

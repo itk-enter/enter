@@ -9,7 +9,7 @@ use App\Conflation\ConflationManager;
 use App\Conflation\ConflationRunner;
 use App\Conflation\Io\MergedEntityFactory;
 use App\Geo\Wgs84Transformer;
-use App\ModelMetadata\MetadataCatalog;
+use App\ModelMetadata\MetadataStore;
 use App\ModelMetadata\ModelUsage;
 use App\Source\SourceInterface;
 use App\SourceImporter\AbstractSourceImporter;
@@ -25,12 +25,12 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
  * Checks the entities that the app publishes against the metadata of their
- * model on /models.
+ * model in models/, in the index "unreleased".
  *
  * The test imports each test source from its fixture in tests/resources,
  * with the importer of the source and a fake broker. Then it runs each test
  * merge on these entities. Each attribute of an entity must be in the
- * metadata of the version that the data set uses. Each key in
+ * metadata of its model. Each key in
  * additionalInformation must have a description there, with the JSON type of
  * the value. The keys come from app.model_metadata.
  */
@@ -95,11 +95,12 @@ class EntitiesFitTheMetadataTest extends KernelTestCase
     {
         $usage = static::getContainer()->get(ModelUsage::class)->dataSets()[$dataSet] ?? null;
         $this->assertNotNull($usage, \sprintf('%s is not a data set.', $dataSet));
-        $this->assertNotNull($usage['version'], \sprintf('%s has no metadata.', $dataSet));
-
         $model = $usage['model'];
-        $name = \sprintf('%s (%s %s)', $dataSet, $model, $usage['version']);
-        $attributes = (array) static::getContainer()->get(MetadataCatalog::class)->metadata($model, $usage['version'])['attributes'];
+        $metadata = static::getContainer()->get(MetadataStore::class)->metadata($model);
+        $this->assertNotNull($metadata, \sprintf('%s has no metadata.', $model));
+
+        $name = \sprintf('%s (%s %s)', $dataSet, $model, $metadata['modelVersion']);
+        $attributes = (array) $metadata['attributes'];
         /** @var array<string, array<string, mixed>> $keys */
         $keys = $attributes['additionalInformation']['properties'] ?? [];
 
