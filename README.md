@@ -162,7 +162,8 @@ for example `master`, can change, so the command refuses it. For each model and 
 `$schemaVersion` in `schema.json`, and the attributes from `model.yaml`. It writes a file for each version without a
 file.
 
-To move a data set to a new version, change the ref in its `contextUrl`, and run the command. A test fails if a data
+`src/Source/ModelContext.php` has the context URL of each model, and the sources use it. To move the sources of a
+model to a new version, change the ref there, and run the command. A test fails if a data
 set uses a ref without a file. `task models:metadata -- --check` also compares the files with the repositories.
 
 `app.model_metadata` in the same file can change what the endpoints serve: it can omit attributes, and it can give an

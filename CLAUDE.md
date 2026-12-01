@@ -221,6 +221,8 @@ Give `@param` and `@return` when they tell more than the signature, for example 
 - The id of a test source or a test merge starts with `test:`. A test merge reads only test data sets. A merge
   without the prefix reads only the published data sets. Test classes are in `src/Test/` and are registered only in
   `dev` and `test`.
+- Give the `contextUrl` of a source as a constant of `ModelContext`. The production source and its test source use
+  the same constant.
 - If a source or a merge puts a new key in `additionalInformation`, describe the key and its type under the model in
   `config/packages/model_metadata.yaml`. `EntitiesFitTheMetadataTest` fails if a key is missing, or if an entity has
   an attribute that the model does not have. Give each new source a test source with a fixture, so that the test
