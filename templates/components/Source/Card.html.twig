@@ -90,10 +90,7 @@
         <dd>{{ definition.dataType.value }} ({{ definition.mediaType }}, {{ definition.crs }})</dd>
 
         <dt>{{ 'facts.model'|trans }}</dt>
-        <dd><twig:Source:ModelLink :model="definition.model" :url="definition.modelUrl" /></dd>
-
-        <dt>{{ 'facts.metadata'|trans }}</dt>
-        <dd><twig:Source:MetadataLink :model="definition.model" :metadata="metadata" /></dd>
+        <dd><twig:Source:ModelLink :model="definition.model" :url="definition.modelUrl" :metadata="metadata" /></dd>
 
         <dt>{{ 'facts.context'|trans }}</dt>
         <dd><a href="{{ definition.contextUrl }}">{{ definition.contextUrl }}</a></dd>

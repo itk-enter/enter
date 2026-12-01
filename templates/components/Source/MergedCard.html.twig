@@ -30,10 +30,7 @@
         </dd>
 
         <dt>{{ 'facts.model'|trans }}</dt>
-        <dd><twig:Source:ModelLink :model="dataSet.model" :url="dataSet.modelUrl" /></dd>
-
-        <dt>{{ 'facts.metadata'|trans }}</dt>
-        <dd><twig:Source:MetadataLink :model="dataSet.model" :metadata="metadata" /></dd>
+        <dd><twig:Source:ModelLink :model="dataSet.model" :url="dataSet.modelUrl" :metadata="metadata" /></dd>
 
         <dt>{{ 'facts.context'|trans }}</dt>
         <dd><a href="{{ dataSet.contextUrl }}">{{ dataSet.contextUrl }}</a></dd>

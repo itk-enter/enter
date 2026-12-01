@@ -26,6 +26,13 @@ model:
     ParkingSpot: Parkeringspladser
     PublicToilet: Offentlige toiletter
 
+model_link:
+    documentation: Dokumentation
+    documentation_title: Modellens beskrivelse fra dem, der har lavet den
+    attributes: Attributter (JSON)
+    attributes_title: Attributterne, typerne og de tilladte værdier i den version, som datasættet bruger
+    no_attributes: Ingen attributter for denne version
+
 facts:
     id: Id
     description: Beskrivelse
@@ -35,8 +42,6 @@ facts:
     access_url: Adgangs-URL
     data_type: Datatype
     model: Model
-    metadata: Metadata
-    no_metadata: Ingen metadata for denne version
     context: Kontekst
     entities: Entiteter
     update_frequency: Opdateringsfrekvens
