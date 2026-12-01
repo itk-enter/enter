@@ -169,6 +169,8 @@ Nginx serves the metadata as static files:
 - `/models/unreleased.json`: the same for the code that has no release yet.
 
 Each data set in `/sources.json` has `model_version` and `metadata_url`, from the index of the release of the code.
+Each entity has `enterRelease`, the release of enter that made it, so a recipient finds its metadata in
+`/models/releases/{release}.json`. Before the first release, entities have no `enterRelease`.
 `/sources` and the page of each data set show the model as, for example, "ParkingSpot 0.1.0 · Dokumentation ·
 Attributter (JSON)".
 

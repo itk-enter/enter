@@ -9,6 +9,7 @@ use App\Conflation\Data\MergedEntity;
 use App\Conflation\Data\StatedValue;
 use App\Ngsi\NgsiEntity;
 use App\SourceImporter\AbstractSourceImporter;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Builds the entity that the runner publishes for a merged entity: the
@@ -54,6 +55,16 @@ final readonly class MergedEntityFactory
      */
     public const string PROVENANCE = 'seeAlso';
 
+    /**
+     * @param string|null $release the release of enter, or null if the code has no release. Each merged entity gets
+     *                             the release, if there is one
+     */
+    public function __construct(
+        #[Autowire(param: 'app.release')]
+        private ?string $release = null,
+    ) {
+    }
+
     public function create(Conflation $conflation, MergedEntity $entity): NgsiEntity
     {
         $prefix = ConflationFetcher::ADDITIONAL_INFORMATION.ConflationFetcher::KEY_SEPARATOR;
@@ -82,11 +93,13 @@ final readonly class MergedEntityFactory
         /** @var array{type: string, coordinates: mixed} $location */
         $location = $entity->location;
 
-        return $result
+        $result
             ->geoProperty('location', $location)
             ->setProperty(AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $conflation->id)
             ->setProperty(self::PROVENANCE, $entity->provenance)
             ->setProperty(ConflationFetcher::ADDITIONAL_INFORMATION, $information);
+
+        return null === $this->release ? $result : $result->setProperty(AbstractSourceImporter::RELEASE_ATTRIBUTE, $this->release);
     }
 
     /**

@@ -60,12 +60,16 @@ final readonly class ConflationFetcher
      *   the importer read it. They are different in each data set, so they
      *   would put every group in conflict. The record already holds its data
      *   set.
+     * - enterRelease: the release of enter that made the entity. It tells
+     *   nothing about the thing, and the merge gives the merged entity its
+     *   own.
      */
     public const array LEFT_OUT = [
         'type',
         'location',
         AbstractSourceImporter::SOURCE_ID_ATTRIBUTE,
         'source',
+        AbstractSourceImporter::RELEASE_ATTRIBUTE,
     ];
 
     /**

@@ -50,6 +50,12 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
     public const string SOURCE_ID_ATTRIBUTE = 'sourceId';
 
     /**
+     * The attribute that holds the release of enter that made the entity.
+     * The metadata of the model in that release describes the entity.
+     */
+    public const string RELEASE_ATTRIBUTE = 'enterRelease';
+
+    /**
      * The start of the id of a test source, and of the local part of the id
      * of each entity that a test source gives.
      */
@@ -65,6 +71,8 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
      * @param list<string> $contextUrls
      * @param float        $sweepLimit  the largest share of the entities of the source that one import may delete,
      *                                  from 0 to 1
+     * @param string|null  $release     the release of enter, or null if the code has no release. The import gives
+     *                                  each entity the release, if there is one
      */
     public function __construct(
         private readonly SourceReaderInterface $reader,
@@ -75,6 +83,8 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
         LoggerInterface $logger,
         #[Autowire(env: 'float:APP_IMPORT_SWEEP_LIMIT')]
         private readonly float $sweepLimit = 0.2,
+        #[Autowire(param: 'app.release')]
+        private readonly ?string $release = null,
     ) {
         $this->setLogger($logger);
     }
@@ -120,9 +130,11 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
 
             $this->info('The import adds {entity} to the payload', ['entity' => $entity->id()]);
             $ids[] = $entity->id();
-            $payload[] = $entity
-                ->setProperty(self::SOURCE_ID_ATTRIBUTE, $source->definition->id)
-                ->toPayload($contextUrls);
+            $entity->setProperty(self::SOURCE_ID_ATTRIBUTE, $source->definition->id);
+            if (null !== $this->release) {
+                $entity->setProperty(self::RELEASE_ATTRIBUTE, $this->release);
+            }
+            $payload[] = $entity->toPayload($contextUrls);
         }
 
         // Ask the broker before the upsert. After the upsert, the broker has

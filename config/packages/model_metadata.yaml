@@ -53,6 +53,11 @@ parameters:
             type: string
             x-ngsi:
                 type: Property
+        enterRelease:
+            description: 'The release of enter that made the entity, for example "1.2.0". The metadata of the model in /models/releases/{release}.json describes the entity. An entity that enter made before a release has no value.'
+            type: string
+            x-ngsi:
+                type: Property
         additionalInformation:
             description: 'Facts from the source that the model has no attribute for. "properties" describes the keys that the data sets of the model give.'
             type: object
