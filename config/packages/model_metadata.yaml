@@ -13,9 +13,10 @@
 #       SomeModel@0.0.1:
 #           omit: [otherAttribute]
 #
-# "additionalInformation" describes the keys that the sources of the model put in additionalInformation. The sources
-# choose the keys, so the repository of the model does not describe them. Give each key that a source of the model can
-# give. AdditionalInformationKeysTest imports the test sources and fails if a key or its type is missing here.
+# "additionalInformation" describes the keys that the sources and the merges of the model put in additionalInformation.
+# They choose the keys, so the repository of the model does not describe them. Give each key that a source or a merge
+# can give. EntitiesFitTheMetadataTest imports the test sources, runs the test merges, and fails if a key or its type
+# is missing here.
 # The folder of each data model on GitHub, without a ref. Keep this list by hand. The command app:model:metadata reads
 # schema.json and model.yaml in the folder, at the ref (a tag or a commit) in the context URL of each data set. A model
 # that a data set uses must have an entry. See src/ModelMetadata/ModelLocator.php.

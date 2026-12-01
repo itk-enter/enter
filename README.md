@@ -170,8 +170,9 @@ enum to a string or fewer values to an enum. The config is empty by default, so 
 attributes.
 
 `app.model_metadata` also describes the keys that the sources of each model put in `additionalInformation`, with
-their type. The repository of the model does not have them. If you add a key to a source, describe it there. A test
-imports the test sources from their fixtures and fails if a key or its type is missing.
+their type. The repository of the model does not have them. If you add a key to a source or a merge, describe it
+there. A test imports the test sources from their fixtures, runs the test merges, and fails if a key or its type is
+missing.
 
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
