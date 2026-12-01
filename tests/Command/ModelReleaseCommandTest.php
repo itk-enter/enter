@@ -67,7 +67,7 @@ class ModelReleaseCommandTest extends KernelTestCase
         $tester = $this->command(build: false);
 
         $this->assertSame(Command::FAILURE, $tester->execute(['release' => '1.2.0']));
-        $this->assertStringContainsString('is not fetched.', $tester->getDisplay());
+        $this->assertStringContainsString('is not up to date.', $tester->getDisplay());
         $this->assertSame([], $this->store()->index('releases/1.2.0'));
     }
 

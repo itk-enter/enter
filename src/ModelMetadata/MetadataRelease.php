@@ -10,8 +10,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Makes the metadata of the data models part of a release of enter.
  *
- * The release step calls publish() on the branch of the release. It copies
- * the index "unreleased" to models/releases/{release}.json and to
+ * The release step calls publish() on the branch of the release. It checks
+ * the metadata first, which needs the network. Then it copies the index
+ * "unreleased" to models/releases/{release}.json and to
  * models/latest.json, and writes the release to config/packages/release.yaml.
  * The app then links to the files of its release.
  *
