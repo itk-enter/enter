@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\ModelMetadata;
 
 use App\ModelMetadata\MetadataStore;
+use App\ModelMetadata\ModelLocation;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -45,6 +46,18 @@ class MetadataStoreTest extends TestCase
         $store->write('Bench', '0.0.1', []);
 
         $this->assertSame(['Bench' => ['0.0.1'], 'PublicToilet' => ['0.0.10', '0.0.2', '0.0.1']], $store->all());
+    }
+
+    public function testItFindsTheVersionOfTheFileFromALocation(): void
+    {
+        $store = new MetadataStore($this->directory);
+        $source = ['repository' => 'example/data-models', 'path' => 'Bench', 'ref' => 'Bench/v0.0.2'];
+        $store->write('Bench', '0.0.1', ['source' => [...$source, 'ref' => 'Bench/v0.0.1']]);
+        $store->write('Bench', '0.0.2', ['source' => $source]);
+
+        $this->assertSame('0.0.2', $store->versionAt(new ModelLocation('Bench', 'example/data-models', 'Bench', 'Bench/v0.0.2')));
+        $this->assertNull($store->versionAt(new ModelLocation('Bench', 'other/data-models', 'Bench', 'Bench/v0.0.2')));
+        $this->assertNull($store->versionAt(new ModelLocation('Other', 'example/data-models', 'Bench', 'Bench/v0.0.2')));
     }
 
     public function testItRefusesANameThatCanPointOutsideTheDirectory(): void

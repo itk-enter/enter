@@ -17,12 +17,19 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 class MetadataFilesTest extends KernelTestCase
 {
-    public function testEachVersionThatADataSetUsesHasAFile(): void
+    public function testEachDataSetHasALocationOfItsModel(): void
+    {
+        foreach (static::getContainer()->get(ModelUsage::class)->dataSets() as $id => ['problem' => $problem]) {
+            $this->assertNull($problem, \sprintf('%s: %s', $id, $problem));
+        }
+    }
+
+    public function testEachLocationThatADataSetUsesHasAFile(): void
     {
         $store = static::getContainer()->get(MetadataStore::class);
 
-        foreach (static::getContainer()->get(ModelUsage::class)->versions() as $key => ['version' => $version, 'dataSets' => $dataSets]) {
-            $this->assertTrue($store->has($version->model, $version->version), \sprintf('%s has no file in models/, but %s use it. Run bin/console app:model:metadata.', $key, implode(', ', $dataSets)));
+        foreach (static::getContainer()->get(ModelUsage::class)->locations() as $key => ['location' => $location, 'dataSets' => $dataSets]) {
+            $this->assertNotNull($store->versionAt($location), \sprintf('%s has no file in models/, but %s use it. Run bin/console app:model:metadata.', $key, implode(', ', $dataSets)));
         }
     }
 
@@ -54,6 +61,12 @@ class MetadataFilesTest extends KernelTestCase
 
     public function testTheCurrentVersionIsTheNewestThatADataSetUses(): void
     {
-        $this->assertSame(['Bench' => '0.0.1', 'PublicToilet' => '0.0.2'], static::getContainer()->get(ModelUsage::class)->current());
+        $this->assertSame([
+            'Bench' => '0.0.1',
+            'OffStreetParking' => '0.1.3',
+            'OnStreetParking' => '0.1.4',
+            'ParkingSpot' => '0.1.0',
+            'PublicToilet' => '0.0.2',
+        ], static::getContainer()->get(ModelUsage::class)->current());
     }
 }

@@ -4,47 +4,54 @@ declare(strict_types=1);
 
 namespace App\Tests\ModelMetadata;
 
+use App\ModelMetadata\ModelLocation;
 use App\ModelMetadata\ModelRepository;
-use App\ModelMetadata\ModelVersion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 class ModelRepositoryTest extends TestCase
 {
-    public function testItGivesTheVersionsOfTheModelTheNewestFirstFromEachPage(): void
+    public function testItReadsTheVersionFromSchemaJson(): void
     {
-        $pages = [];
-        $firstPage = array_map(static fn (int $n): array => ['name' => 'Other/v0.0.'.$n], range(1, 98));
-        $firstPage[] = ['name' => 'Bench/v0.0.2'];
-        $firstPage[] = ['name' => 'Bench/v0.0.10'];
-        $client = new MockHttpClient(static function (string $method, string $url) use (&$pages, $firstPage): MockResponse {
-            parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
-            $pages[] = $query['page'];
+        $location = self::location();
+        $client = new MockHttpClient(static function (string $method, string $url) use ($location): MockResponse {
+            self::assertSame($location->fileUrl('schema.json'), $url);
 
-            return new MockResponse(json_encode('1' === $query['page'] ? $firstPage : [
-                ['name' => 'Bench/v0.0.1'],
-                ['name' => 'Bench/vnext'],
-                ['name' => 'Bench/v0.0.3-beta'],
-            ], \JSON_THROW_ON_ERROR));
+            return new MockResponse('{"$schemaVersion": "0.1.3", "title": "Bench"}');
         });
 
-        $versions = new ModelRepository($client)->versions(new ModelVersion('Bench', '0.0.1', 'example/data-models', 'dataModel.PointOfInterest'));
+        $this->assertSame('0.1.3', new ModelRepository($client)->version($location));
+    }
 
-        $this->assertSame(['0.0.10', '0.0.2', '0.0.1'], $versions);
-        $this->assertSame(['1', '2'], $pages);
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function schemasWithoutAVersion(): iterable
+    {
+        yield 'no version' => ['{"title": "Bench"}'];
+        yield 'a version that is not "1.2.3"' => ['{"$schemaVersion": "next"}'];
+    }
+
+    #[DataProvider('schemasWithoutAVersion')]
+    public function testItFailsIfSchemaJsonHasNoVersion(string $schema): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+
+        new ModelRepository(new MockHttpClient(new MockResponse($schema)))->version(self::location());
     }
 
     public function testItReadsTheDescriptionOfTheModelFromModelYaml(): void
     {
-        $model = new ModelVersion('Bench', '0.0.1', 'example/data-models', 'dataModel.PointOfInterest');
-        $client = new MockHttpClient(static function (string $method, string $url) use ($model): MockResponse {
-            self::assertSame($model->modelYamlUrl(), $url);
+        $location = self::location();
+        $client = new MockHttpClient(static function (string $method, string $url) use ($location): MockResponse {
+            self::assertSame($location->fileUrl('model.yaml'), $url);
 
             return new MockResponse("Bench:\n  description: A bench\n  properties:\n    name:\n      type: string\n  required: [id]\n");
         });
 
-        $description = new ModelRepository($client)->modelYaml($model);
+        $description = new ModelRepository($client)->modelYaml($location);
 
         $this->assertSame('A bench', $description['description']);
         $this->assertSame(['name' => ['type' => 'string']], $description['properties']);
@@ -56,6 +63,11 @@ class ModelRepositoryTest extends TestCase
 
         $this->expectException(\UnexpectedValueException::class);
 
-        new ModelRepository($client)->modelYaml(new ModelVersion('Bench', '0.0.1', 'example/data-models', 'dataModel.PointOfInterest'));
+        new ModelRepository($client)->modelYaml(self::location());
+    }
+
+    private static function location(): ModelLocation
+    {
+        return new ModelLocation('Bench', 'example/data-models', 'dataModel.PointOfInterest/Bench', 'Bench/v0.0.1');
     }
 }

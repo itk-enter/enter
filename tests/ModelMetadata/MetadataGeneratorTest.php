@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\ModelMetadata;
 
 use App\ModelMetadata\MetadataGenerator;
-use App\ModelMetadata\ModelVersion;
+use App\ModelMetadata\ModelLocation;
 use PHPUnit\Framework\TestCase;
 
 class MetadataGeneratorTest extends TestCase
 {
     public function testItKeepsTheAttributesOfTheModelAndAddsTheAttributesOfEnter(): void
     {
-        $model = new ModelVersion('Bench', '0.0.1', 'example/data-models', 'dataModel.PointOfInterest');
+        $location = new ModelLocation('Bench', 'example/data-models', 'dataModel.PointOfInterest/Bench', 'Bench/v0.0.1');
         $seats = ['type' => 'integer', 'minimum' => 1, 'x-ngsi' => ['type' => 'Property']];
 
-        $metadata = new MetadataGenerator()->generate($model, [
+        $metadata = new MetadataGenerator()->generate($location, '0.0.1', [
             'description' => 'A bench',
             'properties' => ['seats' => $seats],
             'required' => ['id', 'type'],
@@ -24,7 +24,8 @@ class MetadataGeneratorTest extends TestCase
         $this->assertSame('Bench', $metadata['model']);
         $this->assertSame('0.0.1', $metadata['version']);
         $this->assertSame('A bench', $metadata['description']);
-        $this->assertSame($model->modelYamlUrl(), $metadata['generatedFrom']);
+        $this->assertSame(['repository' => 'example/data-models', 'path' => 'dataModel.PointOfInterest/Bench', 'ref' => 'Bench/v0.0.1'], $metadata['source']);
+        $this->assertSame($location->fileUrl('model.yaml'), $metadata['generatedFrom']);
         $this->assertSame(['id', 'type'], $metadata['required']);
         $this->assertSame(['seats', 'sourceId', 'additionalInformation'], array_keys($metadata['attributes']));
         $this->assertSame($seats, $metadata['attributes']['seats']);
@@ -36,7 +37,8 @@ class MetadataGeneratorTest extends TestCase
         $own = ['type' => 'object', 'description' => 'The model has it'];
 
         $metadata = new MetadataGenerator()->generate(
-            new ModelVersion('Bench', '0.0.1', 'example/data-models', 'dataModel.PointOfInterest'),
+            new ModelLocation('Bench', 'example/data-models', 'dataModel.PointOfInterest/Bench', 'Bench/v0.0.1'),
+            '0.0.1',
             ['properties' => ['additionalInformation' => $own]],
         );
 

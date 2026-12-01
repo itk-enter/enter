@@ -7,24 +7,28 @@ namespace App\ModelMetadata;
 use App\DataSetCatalog;
 
 /**
- * Tells which version of which data model each data set uses. A source and a
- * merged data set select the version with their context URL.
+ * Tells which version of which data model each data set uses.
+ *
+ * A source and a merged data set select the version with their context URL.
+ * The URL gives the ref: a tag or a commit. ModelLocator finds the folder of
+ * the model at the ref. The version is in the metadata file that the command
+ * app:model:metadata made from that folder, so this class needs no network.
  */
 final readonly class ModelUsage
 {
     public function __construct(
         private DataSetCatalog $catalog,
+        private ModelLocator $locator,
+        private MetadataStore $store,
     ) {
     }
 
     /**
-     * Gets the model and the context URL of each data set.
+     * Gets the model of each data set, by the id of the data set, with its
+     * folder and its version. "problem" tells why the location is null. The
+     * version is null if no file comes from the location.
      *
-     * @return array<string, array{model: string, contextUrl: string, version: ModelVersion|null}> by the id of the
-     *                                                                                             data set. The version
-     *                                                                                             is null if the context
-     *                                                                                             is not a tag of the
-     *                                                                                             model.
+     * @return array<string, array{model: string, contextUrl: string, location: ModelLocation|null, problem: string|null, version: string|null}>
      */
     public function dataSets(): array
     {
@@ -32,26 +36,48 @@ final readonly class ModelUsage
 
         $dataSets = [];
         foreach ($sources as $source) {
-            $dataSets[$source->definition->id] = self::usage($source->definition->model, $source->definition->contextUrl);
+            $dataSets[$source->definition->id] = $this->usage($source->definition->model, $source->definition->contextUrl);
         }
         foreach ($merged as $dataSet) {
-            $dataSets[$dataSet->id] = self::usage($dataSet->model, $dataSet->contextUrl);
+            $dataSets[$dataSet->id] = $this->usage($dataSet->model, $dataSet->contextUrl);
         }
 
         return $dataSets;
     }
 
     /**
-     * Gets the versions that the data sets use, with the data sets of each one.
+     * Gets each folder and ref that the data sets use, with the data sets of each one.
      *
-     * @return array<string, array{version: ModelVersion, dataSets: list<string>}> by "model@version", sorted
+     * @return array<string, array{location: ModelLocation, dataSets: list<string>}> by "model ref", sorted
+     */
+    public function locations(): array
+    {
+        $locations = [];
+        foreach ($this->dataSets() as $id => ['location' => $location]) {
+            if (null !== $location) {
+                $key = $location->model.' '.$location->ref;
+                $locations[$key]['location'] = $location;
+                $locations[$key]['dataSets'][] = $id;
+            }
+        }
+
+        ksort($locations);
+
+        return $locations;
+    }
+
+    /**
+     * Gets the versions with a file that the data sets use, with the data sets of each one.
+     *
+     * @return array<string, array{model: string, version: string, dataSets: list<string>}> by "model@version", sorted
      */
     public function versions(): array
     {
         $versions = [];
-        foreach ($this->dataSets() as $id => ['version' => $version]) {
+        foreach ($this->dataSets() as $id => ['model' => $model, 'version' => $version]) {
             if (null !== $version) {
-                $key = $version->model.'@'.$version->version;
+                $key = $model.'@'.$version;
+                $versions[$key]['model'] = $model;
                 $versions[$key]['version'] = $version;
                 $versions[$key]['dataSets'][] = $id;
             }
@@ -70,9 +96,9 @@ final readonly class ModelUsage
     public function current(): array
     {
         $current = [];
-        foreach ($this->versions() as ['version' => $version]) {
-            if (!isset($current[$version->model]) || version_compare($version->version, $current[$version->model], '>')) {
-                $current[$version->model] = $version->version;
+        foreach ($this->versions() as ['model' => $model, 'version' => $version]) {
+            if (!isset($current[$model]) || version_compare($version, $current[$model], '>')) {
+                $current[$model] = $version;
             }
         }
 
@@ -80,10 +106,16 @@ final readonly class ModelUsage
     }
 
     /**
-     * @return array{model: string, contextUrl: string, version: ModelVersion|null}
+     * @return array{model: string, contextUrl: string, location: ModelLocation|null, problem: string|null, version: string|null}
      */
-    private static function usage(string $model, string $contextUrl): array
+    private function usage(string $model, string $contextUrl): array
     {
-        return ['model' => $model, 'contextUrl' => $contextUrl, 'version' => ModelVersion::fromContextUrl($model, $contextUrl)];
+        try {
+            $location = $this->locator->locate($model, $contextUrl);
+        } catch (\UnexpectedValueException $exception) {
+            return ['model' => $model, 'contextUrl' => $contextUrl, 'location' => null, 'problem' => $exception->getMessage(), 'version' => null];
+        }
+
+        return ['model' => $model, 'contextUrl' => $contextUrl, 'location' => $location, 'problem' => null, 'version' => $this->store->versionAt($location)];
     }
 }

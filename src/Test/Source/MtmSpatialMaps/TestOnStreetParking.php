@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/geo+json',
     crs: 'EPSG:25832',
     model: self::ON_STREET_PARKING,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/be8db6f7ae5a1e015555b787f9abbb5aefb2633b/context.jsonld',
     omittedFields: [
         'ident' => 'Code of varying shape (single letters, numbers, pairs of numbers); its meaning is not documented and not confirmed by the data owner.',
         'oprettet_af' => 'Directory username of the municipal employee who created the record.',

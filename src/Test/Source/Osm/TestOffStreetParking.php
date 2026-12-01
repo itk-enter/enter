@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: self::OFF_STREET_PARKING,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/be8db6f7ae5a1e015555b787f9abbb5aefb2633b/context.jsonld',
 
     omittedFields: [
         'amenity' => 'Selector that tells a parking space from a parking area; what a record holds decides its model, so the tag adds nothing.',

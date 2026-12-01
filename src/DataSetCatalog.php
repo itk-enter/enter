@@ -8,7 +8,8 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\Io\MergedDataSet;
 use App\Conflation\Io\MergedDataSetFactory;
-use App\ModelMetadata\ModelVersion;
+use App\ModelMetadata\MetadataStore;
+use App\ModelMetadata\ModelLocator;
 use App\Source\SourceInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -25,6 +26,8 @@ final readonly class DataSetCatalog
         private MergedDataSetFactory $mergedDataSets,
         private UrlGeneratorInterface $urlGenerator,
         private TranslatorInterface $translator,
+        private ModelLocator $modelLocator,
+        private MetadataStore $metadataStore,
     ) {
     }
 
@@ -181,19 +184,21 @@ final readonly class DataSetCatalog
 
     /**
      * Gets the version of the data model of a data set, and the URL of its
-     * metadata. Both are null if the context URL has no version of the model.
+     * metadata. Both are null if the model has no metadata file for the ref
+     * in the context URL.
      *
      * @return array{model_version: string|null, metadata_url: string|null}
      */
     private function metadata(string $model, string $contextUrl): array
     {
-        $version = ModelVersion::fromContextUrl($model, $contextUrl);
+        $location = $this->modelLocator->find($model, $contextUrl);
+        $version = null === $location ? null : $this->metadataStore->versionAt($location);
 
         return [
-            'model_version' => $version?->version,
+            'model_version' => $version,
             'metadata_url' => null === $version ? null : $this->urlGenerator->generate('app_model_version', [
-                'model' => $version->model,
-                'version' => $version->version,
+                'model' => $model,
+                'version' => $version,
             ], UrlGeneratorInterface::ABSOLUTE_URL),
         ];
     }

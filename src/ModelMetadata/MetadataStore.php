@@ -85,6 +85,25 @@ final readonly class MetadataStore
     }
 
     /**
+     * Finds the version that has a file made from the folder of a model at
+     * one ref. The context URL of a commit has no version in it, so the app
+     * finds the version of a data set in the files.
+     *
+     * @return string|null the version, or null if no file comes from the folder at the ref
+     */
+    public function versionAt(ModelLocation $location): ?string
+    {
+        $source = ['repository' => $location->repository, 'path' => $location->path, 'ref' => $location->ref];
+        foreach ($this->all()[$location->model] ?? [] as $version) {
+            if ($source === ($this->read($location->model, $version)['source'] ?? null)) {
+                return $version;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The JSON of the metadata, as the file has it.
      *
      * @param array<string, mixed> $metadata
