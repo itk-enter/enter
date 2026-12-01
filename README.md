@@ -166,6 +166,10 @@ file.
 model to a new version, change the ref there, and run the command. A test fails if a data
 set uses a ref without a file. `task models:metadata -- --check` also compares the files with the repositories.
 
+A repository can change a schema and keep its version. If a data set moves to such a ref, the test fails, because the
+version has a file from another ref. Compare the two schemas. Then run `task models:metadata -- --force` to write the
+file again. A recipient then gets other metadata for the same version.
+
 `app.model_metadata` in the same file can change what the endpoints serve: it can omit attributes, and it can give an
 enum to a string or fewer values to an enum. The config is empty by default, so the endpoints serve all the
 attributes.

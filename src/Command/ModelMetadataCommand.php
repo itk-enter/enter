@@ -25,6 +25,13 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * attributes from model.yaml. It writes a file if the version has no file. A
  * file that exists does not change, except with --force.
  *
+ * A repository can change a schema and keep its version, for example to
+ * change the descriptions. Then two refs give one version, and only one ref
+ * can have the file. If a data set moves to the other ref, a test fails,
+ * because no file comes from that ref. Use --force only after you compare
+ * the two schemas. --force writes the file again from the new ref, so a
+ * recipient gets other metadata for a version that it already read.
+ *
  * The command fails if a data set has a model without a location, or a
  * context URL that is not a tag or a commit, for example a branch.
  *
@@ -50,7 +57,7 @@ final readonly class ModelMetadataCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Option(description: 'Write each file again, also if it exists')]
+        #[Option(description: 'Write each file again, also if it exists. The metadata of a published version can change')]
         bool $force = false,
         #[Option(description: 'Write nothing, and fail if a file is missing or not up to date')]
         bool $check = false,
