@@ -2,6 +2,11 @@
     "model": "PublicToilet",
     "version": "0.0.1",
     "description": "A room or small building containing one or more toilets, and possibly urinals, available for use by the general public or by customers of the hosting premises. Extends https://schema.org/PublicToilet. Boolean properties follow a tri-state convention: omitted means unknown, false means known to be absent.",
+    "source": {
+        "repository": "itk-enter/data-models",
+        "path": "dataModel.PointOfInterest/PublicToilet",
+        "ref": "PublicToilet/v0.0.1"
+    },
     "generatedFrom": "https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.1/dataModel.PointOfInterest/PublicToilet/model.yaml",
     "required": [
         "id",
