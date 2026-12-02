@@ -13,8 +13,7 @@ class ModelLocatorTest extends TestCase
     private const array KIOSK = [
         'ref' => 'Kiosk/v1.2.3',
         'context' => 'https://example.com/models/Kiosk/v1.2.3/context.jsonld',
-        'schema' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk/schema.json',
-        'model' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk/model.yaml',
+        'folder' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk',
     ];
 
     public function testItGivesTheFilesOfTheModel(): void
@@ -22,7 +21,12 @@ class ModelLocatorTest extends TestCase
         $location = new ModelLocator(['Kiosk' => self::KIOSK])->locate('Kiosk', self::KIOSK['context']);
 
         $this->assertSame('Kiosk', $location->model);
-        $this->assertSame(self::KIOSK, $location->source());
+        $this->assertSame([
+            'ref' => 'Kiosk/v1.2.3',
+            'context' => 'https://example.com/models/Kiosk/v1.2.3/context.jsonld',
+            'schema' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk/schema.json',
+            'model' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk/model.yaml',
+        ], $location->source());
     }
 
     public function testItRefusesAContextThatIsNotTheContextOfTheModel(): void

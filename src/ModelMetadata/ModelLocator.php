@@ -8,7 +8,8 @@ use App\Source\ModelContext;
 
 /**
  * Finds the files of the data model of a data set, at the version that the
- * data set uses. ModelContext gives the files of each model.
+ * data set uses. ModelContext gives the folder of each model, with
+ * schema.json and model.yaml in it.
  *
  * The context URL of a data set must be the context of its model in
  * ModelContext. Thus all the data sets of a model use one version.
@@ -21,8 +22,8 @@ final readonly class ModelLocator
     private const string FIXED_REF = '/^[0-9a-f]{40}$|\d+\.\d+\.\d+/';
 
     /**
-     * @param array<string, array{ref: string, context: string, schema: string, model: string}> $models the files of
-     *                                                                                                  each model
+     * @param array<string, array{ref: string, context: string, folder: string}> $models the ref, the context and the
+     *                                                                                   folder of each model
      *
      * @throws \InvalidArgumentException if a ref can change, for example a branch
      */
@@ -50,6 +51,6 @@ final readonly class ModelLocator
             throw new \UnexpectedValueException(\sprintf('The context URL of %s is not its context in ModelContext: %s', $model, $contextUrl));
         }
 
-        return new ModelLocation($model, $files['ref'], $files['context'], $files['schema'], $files['model']);
+        return new ModelLocation($model, $files['ref'], $files['context'], $files['folder'].'/schema.json', $files['folder'].'/model.yaml');
     }
 }
