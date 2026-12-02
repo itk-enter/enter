@@ -14,6 +14,10 @@ use App\DataSetCatalog;
  */
 final readonly class ModelUsage
 {
+    /**
+     * Makes the usage with the list of the data sets and the locator of the
+     * models.
+     */
     public function __construct(
         private DataSetCatalog $catalog,
         private ModelLocator $locator,
@@ -79,6 +83,9 @@ final readonly class ModelUsage
     }
 
     /**
+     * Finds the location of the model of one data set, or tells why there is
+     * none.
+     *
      * @return array{model: string, location: ModelLocation|null, problem: string|null}
      */
     private function usage(string $model, string $contextUrl): array

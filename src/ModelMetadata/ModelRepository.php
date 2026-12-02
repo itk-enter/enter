@@ -16,6 +16,10 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final readonly class ModelRepository
 {
+    /**
+     * Makes the repository with the HTTP client that downloads the files of the
+     * models.
+     */
     public function __construct(
         private HttpClientInterface $client,
     ) {

@@ -40,9 +40,15 @@ final readonly class MetadataOverrides
      */
     private array $config;
 
+    /**
+     * The attribute of enter that holds the facts that the model has no
+     * attribute for.
+     */
     private const string ADDITIONAL_INFORMATION = 'additionalInformation';
 
     /**
+     * Reads the parameter app.model_metadata, and checks its structure.
+     *
      * @param array<string, mixed> $config the parameter app.model_metadata
      *
      * @throws \Symfony\Component\Config\Definition\Exception\InvalidConfigurationException if the parameter has the
@@ -58,10 +64,8 @@ final readonly class MetadataOverrides
     }
 
     /**
-     * Gets the errors of the config for the metadata of one version: an
-     * attribute that the version does not have, a required attribute that is
-     * omitted, an enum that the attribute cannot have, or keys for an
-     * additionalInformation that is not the attribute of enter.
+     * Gets the errors of the config for the metadata of a model, for example
+     * an omit of an attribute that the model does not have.
      *
      * @param array<string, mixed> $metadata the metadata from MetadataGenerator
      *

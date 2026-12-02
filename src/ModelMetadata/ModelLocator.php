@@ -22,6 +22,9 @@ final readonly class ModelLocator
     private const string FIXED_REF = '/^[0-9a-f]{40}$|\d+\.\d+\.\d+/';
 
     /**
+     * Makes the locator with the models in ModelContext, and refuses a ref that
+     * can change.
+     *
      * @param array<string, array{ref: string, context: string, folder: string}> $models the ref, the context and the
      *                                                                                   folder of each model
      *
