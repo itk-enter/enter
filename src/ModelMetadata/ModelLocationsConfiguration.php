@@ -9,7 +9,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 /**
  * The structure of the parameter app.model_locations, in
- * config/packages/model_metadata.yaml. See ModelLocator.
+ * config/packages/model_locations.yaml. See ModelLocator.
  *
  * Example:
  *
