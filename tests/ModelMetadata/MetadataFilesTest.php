@@ -8,7 +8,7 @@ use App\Conflation\Io\ConflationFetcher;
 use App\Conflation\Io\MergedEntityFactory;
 use App\ModelMetadata\MetadataGenerator;
 use App\ModelMetadata\MetadataStore;
-use App\ModelMetadata\ModelUsage;
+use App\Source\ModelContext;
 use App\SourceImporter\AbstractSourceImporter;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -19,11 +19,13 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 class MetadataFilesTest extends KernelTestCase
 {
-    public function testTheIndexHasAFileForEachModelThatTheDataSetsUse(): void
+    public function testTheIndexHasAFileForEachModelInModelContext(): void
     {
         $index = static::getContainer()->get(MetadataStore::class)->index(MetadataStore::UNRELEASED);
+        $models = array_keys(ModelContext::MODELS);
+        sort($models);
 
-        $this->assertSame(array_keys(static::getContainer()->get(ModelUsage::class)->locations()), array_keys($index), 'Run bin/console app:model:metadata.');
+        $this->assertSame($models, array_keys($index), 'Run bin/console app:model:metadata.');
     }
 
     public function testEachFileOfAnIndexExistsAndHasTheHashOfItsContent(): void

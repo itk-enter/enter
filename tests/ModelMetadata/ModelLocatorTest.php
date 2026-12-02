@@ -16,33 +16,18 @@ class ModelLocatorTest extends TestCase
         'folder' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk',
     ];
 
-    public function testItGivesTheFilesOfTheModel(): void
+    public function testItGivesTheFilesOfEachModelSortedByModel(): void
     {
-        $location = new ModelLocator(['Kiosk' => self::KIOSK])->locate('Kiosk', self::KIOSK['context']);
+        $locations = new ModelLocator(['Stall' => [...self::KIOSK, 'ref' => 'Stall/v2.0.0'], 'Kiosk' => self::KIOSK])->locations();
 
-        $this->assertSame('Kiosk', $location->model);
+        $this->assertSame(['Kiosk', 'Stall'], array_keys($locations));
+        $this->assertSame('Kiosk', $locations['Kiosk']->model);
         $this->assertSame([
             'ref' => 'Kiosk/v1.2.3',
             'context' => 'https://example.com/models/Kiosk/v1.2.3/context.jsonld',
             'schema' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk/schema.json',
             'model' => 'https://example.com/models/Kiosk/v1.2.3/Kiosk/model.yaml',
-        ], $location->source());
-    }
-
-    public function testItRefusesAContextThatIsNotTheContextOfTheModel(): void
-    {
-        $this->expectException(\UnexpectedValueException::class);
-        $this->expectExceptionMessage('The context URL of Kiosk is not its context in ModelContext: https://example.com/models/Kiosk/v1.0.0/context.jsonld');
-
-        new ModelLocator(['Kiosk' => self::KIOSK])->locate('Kiosk', 'https://example.com/models/Kiosk/v1.0.0/context.jsonld');
-    }
-
-    public function testItRefusesAModelThatIsNotInModelContext(): void
-    {
-        $this->expectException(\UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unknown is not in ModelContext::MODELS.');
-
-        new ModelLocator(['Kiosk' => self::KIOSK])->locate('Unknown', self::KIOSK['context']);
+        ], $locations['Kiosk']->source());
     }
 
     public function testItRefusesARefThatCanChange(): void
@@ -53,12 +38,13 @@ class ModelLocatorTest extends TestCase
         new ModelLocator(['Kiosk' => [...self::KIOSK, 'ref' => 'main']]);
     }
 
-    public function testEachRefInModelContextCannotChange(): void
+    public function testItGivesEachModelInModelContext(): void
     {
-        $locator = new ModelLocator();
+        $locations = new ModelLocator()->locations();
 
         foreach (ModelContext::MODELS as $model => $files) {
-            $this->assertSame($files['ref'], $locator->locate($model, $files['context'])->ref);
+            $this->assertSame($files['ref'], $locations[$model]->ref);
+            $this->assertSame($files['context'], $locations[$model]->contextUrl);
         }
     }
 }
