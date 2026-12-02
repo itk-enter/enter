@@ -26,8 +26,15 @@ final readonly class MetadataRelease
      */
     public const string RELEASE = '/^[0-9A-Za-z][0-9A-Za-z.-]*$/';
 
+    /**
+     * The index of the newest release.
+     */
     public const string LATEST = 'latest';
 
+    /**
+     * Makes the release service with the builder, the store, the release file
+     * and the release of the code.
+     */
     public function __construct(
         private MetadataBuilder $builder,
         private MetadataStore $store,
@@ -48,6 +55,9 @@ final readonly class MetadataRelease
     }
 
     /**
+     * Checks the metadata, copies the index "unreleased" to the index of the
+     * release and to "latest", and writes the release to the config.
+     *
      * @return list<string> the problems, or an empty list if the release has the metadata
      */
     public function publish(string $release, ?LoggerInterface $logger = null): array
