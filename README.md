@@ -148,8 +148,8 @@ for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVers
 and `source` (the ref and the URLs of the files of the model).
 
 `src/Source/ModelContext.php` has the context URL of each model, with a tag or a commit, and the sources use it. A
-branch, for example `master`, can change, so the command refuses it. After a change to a ref, to
-`config/packages/model_metadata.yaml` or to the attributes of enter, run:
+branch, for example `master`, can change, so the command refuses it. After a change to a ref or to one of the config
+files below, run:
 
 ``` shell
 task models:metadata
@@ -182,12 +182,12 @@ task models:release
 The task writes `models/releases/1.2.0.json` and `models/latest.json`, and the release to
 `config/packages/release.yaml`. CI fails on a release or hotfix branch if the task did not run.
 
-`config/packages/model_metadata.yaml` has three parts:
+The config is in three files in `config/packages/`:
 
-- `app.model_locations`: the URLs of the context, `schema.json` and `model.yaml` of each model, with `{ref}` for the
+- `model_locations.yaml`: the URLs of the context, `schema.json` and `model.yaml` of each model, with `{ref}` for the
   ref. Keep this list by hand. Each model that a data set uses must have an entry.
-- `app.enter_attributes`: the attributes that enter puts on each entity, as JSON Schema.
-- `app.model_metadata`: changes to the metadata of a model. It can omit attributes, and it can give an enum to a
+- `enter_attributes.yaml`: the attributes that enter puts on each entity, as JSON Schema.
+- `model_metadata.yaml`: changes to the metadata of a model. It can omit attributes, and it can give an enum to a
   string or fewer values to an enum. It also describes the keys that the sources and the merges of each model put in
   `additionalInformation`, with their type. If you add a key to a source or a merge, describe it there. A test imports
   the test sources from their fixtures, runs the test merges, and fails if a key or its type is missing.
