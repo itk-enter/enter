@@ -147,9 +147,10 @@ Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ng
 for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVersion` (`$schemaVersion` of the model)
 and `source` (the ref and the URLs of the files of the model).
 
-`src/Source/ModelContext.php` has the context URL of each model, with a tag or a commit, and the sources use it. A
-branch, for example `master`, can change, so the command refuses it. After a change to a ref or to one of the config
-files below, run:
+`src/Source/ModelContext.php` is the only place of the version of each model. It has the ref of each model (a tag
+or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. A branch, for
+example `master`, can change, so the app refuses it. After a change to `ModelContext` or to one of the config files
+below, run:
 
 ``` shell
 task models:metadata
@@ -182,10 +183,8 @@ task models:release
 The task writes `models/releases/1.2.0.json` and `models/latest.json`, and the release to
 `config/packages/release.yaml`. CI fails on a release or hotfix branch if the task did not run.
 
-The config is in three files in `config/packages/`:
+The config is in two files in `config/packages/`:
 
-- `model_locations.yaml`: the URLs of the context, `schema.json` and `model.yaml` of each model, with `{ref}` for the
-  ref. Keep this list by hand. Each model that a data set uses must have an entry.
 - `enter_attributes.yaml`: the attributes that enter puts on each entity, as JSON Schema.
 - `model_metadata.yaml`: changes to the metadata of a model. It can omit attributes, and it can give an enum to a
   string or fewer values to an enum. It also describes the keys that the sources and the merges of each model put in
