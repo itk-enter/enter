@@ -13,6 +13,7 @@ use App\ModelMetadata\ModelRepository;
 use App\Ngsi\NgsiEntity;
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 use App\Source\SourceInterface;
 use App\SourceManager;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -140,26 +141,25 @@ class ModelMetadataCommandTest extends KernelTestCase
 
     public function testItWritesTheOtherModelsAndFailsIfADataSetHasNoLocationOrTheConfigDoesNotFit(): void
     {
-        $locations = static::getContainer()->getParameter('app.model_locations');
-        self::assertIsArray($locations);
+        $locations = ModelContext::MODELS;
         unset($locations['PublicToilet']);
 
         $tester = $this->command(new MetadataOverrides(['Bench' => ['omit' => ['missing']]]), new ModelLocator($locations));
 
         $this->assertSame(Command::FAILURE, $tester->execute([]));
         $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertStringContainsString('PublicToilet has no location in app.model_locations. Data sets: findtoilet-public-toilet,', $display);
+        $this->assertStringContainsString('PublicToilet is not in ModelContext::MODELS. Data sets: findtoilet-public-toilet,', $display);
         $this->assertStringContainsString('Bench@0.0.1 has no attribute "missing" to omit.', $display);
         $this->assertSame(['OffStreetParking', 'OnStreetParking', 'ParkingSpot'], array_keys($this->store()->index(MetadataStore::UNRELEASED)));
     }
 
-    public function testItFailsIfTheDataSetsOfAModelUseTwoRefs(): void
+    public function testItFailsIfADataSetDoesNotUseTheContextOfItsModel(): void
     {
-        $context = 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v%s/dataModel.PointOfInterest/context.jsonld';
-        $tester = $this->command(sources: [self::source('bench-a', 'Bench', \sprintf($context, '0.0.1')), self::source('bench-b', 'Bench', \sprintf($context, '0.0.2'))]);
+        $context = 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.2/dataModel.PointOfInterest/context.jsonld';
+        $tester = $this->command(sources: [self::source('bench-a', 'Bench', ModelContext::BENCH), self::source('bench-b', 'Bench', $context)]);
 
         $this->assertSame(Command::FAILURE, $tester->execute(['--check' => true]));
-        $this->assertStringContainsString('The data sets of Bench use 2 refs: Bench/v0.0.1, Bench/v0.0.2. Use one ref. Data sets: bench-a, bench-b.', preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        $this->assertStringContainsString(\sprintf('The context URL of Bench is not its context in ModelContext: %s Data sets: bench-b.', $context), preg_replace('/\s+/', ' ', $tester->getDisplay()));
     }
 
     /**

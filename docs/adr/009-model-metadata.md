@@ -65,9 +65,9 @@ and the indexes as static files.
 A command writes the files and the index `unreleased`. A test fails if they do not match the code. The release step
 copies `unreleased` to the index of the release and to `latest`. Each entity tells the release that made it.
 
-A list in the configuration gives the place of each model, as addresses with the ref as a placeholder. The ref comes
-from the context URL of the data sets, which the code keeps at one place for each model. The command reads the schema
-at that ref. A context URL on a branch is not accepted, because a branch can change.
+The code keeps one list with the ref of each model and the addresses of its context and its schema. This list is the
+only place of the version of a model, and the data sets take their context from it. The command reads the schema at
+that ref. A ref on a branch is not accepted, because a branch can change.
 
 For example, a model "Kiosk" at version 1.2.0 gets a new attribute of the application in release 2.4.0. Release 2.5.0
 changes nothing:
@@ -105,6 +105,6 @@ JSON-LD. They are not kept in the application database, because they depend only
 - The address of a file does not tell the release. The file and the indexes tell it.
 - The release step must write the index. If it does not, the release has no descriptions. A check on the release
   branch prevents this.
-- The places of the models and the keys of `additionalInformation` are kept by hand. A test finds a key that is
+- The list of the models and the keys of `additionalInformation` are kept by hand. A test finds a key that is
   missing from the test data, but not a key that the test data does not have.
 - An environment without a release, for example development, uses `unreleased`.

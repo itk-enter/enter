@@ -9,10 +9,8 @@ use App\DataSetCatalog;
 /**
  * Tells which data model, at which ref, each data set uses.
  *
- * A source and a merged data set select the ref with their context URL.
- * ModelLocator finds the files of the model at the ref. All the data sets of
- * one model must use one ref, because the metadata has one file for each
- * model.
+ * A source and a merged data set give their model and their context URL.
+ * ModelLocator finds the files of the model in ModelContext.
  */
 final readonly class ModelUsage
 {
@@ -63,26 +61,17 @@ final readonly class ModelUsage
     }
 
     /**
-     * Gets the problems of the data sets: a model without a location, a context URL that does not fit, and two refs
-     * for one model.
+     * Gets the problems of the data sets: a model that is not in ModelContext, or a context URL that is not the
+     * context of the model.
      *
      * @return list<string> one problem for each reason, with the data sets
      */
     public function problems(): array
     {
         $problems = [];
-        $refs = [];
-        foreach ($this->dataSets() as $id => ['model' => $model, 'location' => $location, 'problem' => $problem]) {
+        foreach ($this->dataSets() as $id => ['problem' => $problem]) {
             if (null !== $problem) {
                 $problems[$problem][] = $id;
-            } else {
-                $refs[$model][(string) $location?->ref][] = $id;
-            }
-        }
-
-        foreach ($refs as $model => $byRef) {
-            if (\count($byRef) > 1) {
-                $problems[\sprintf('The data sets of %s use %d refs: %s. Use one ref.', $model, \count($byRef), implode(', ', array_keys($byRef)))] = array_merge(...array_values($byRef));
             }
         }
 
