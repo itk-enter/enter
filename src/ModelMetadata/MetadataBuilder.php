@@ -21,6 +21,10 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
  */
 final readonly class MetadataBuilder
 {
+    /**
+     * Makes the builder with the services that find, fetch, make and store the
+     * metadata.
+     */
     public function __construct(
         private ModelUsage $usage,
         private ModelRepository $repository,
@@ -32,6 +36,9 @@ final readonly class MetadataBuilder
     }
 
     /**
+     * Fetches each model that the data sets use, writes its metadata file and
+     * the index "unreleased", and removes the files that no index has.
+     *
      * @return list<string> the problems, or an empty list if the metadata of each model is written
      */
     public function build(?LoggerInterface $logger = null): array
@@ -65,6 +72,9 @@ final readonly class MetadataBuilder
     }
 
     /**
+     * Makes the metadata of each model again, and compares it with the stored
+     * files and the index. It writes nothing.
+     *
      * @return list<string> the differences, or an empty list if the stored metadata fits the code
      */
     public function check(): array

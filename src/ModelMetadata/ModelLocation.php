@@ -16,6 +16,9 @@ namespace App\ModelMetadata;
  */
 final readonly class ModelLocation
 {
+    /**
+     * Makes the location of a model from its ref and the URLs of its files.
+     */
     public function __construct(
         public string $model,
         public string $ref,
