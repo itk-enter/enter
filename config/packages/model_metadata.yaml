@@ -1,15 +1,8 @@
-# The metadata of the data models. The command app:model:metadata writes it to models/. See README.md, "The metadata
-# of the data models".
+# Changes to the metadata of the data models. The command app:model:metadata applies them. See README.md, "The
+# metadata of the data models", and src/ModelMetadata/MetadataOverrides.php.
 #
-# app.model_locations gives the files of each data model, with {ref} for the ref. Keep this list by hand. The ref comes
-# from the context URL of the data sets (src/Source/ModelContext.php): a tag with a version, or a commit. A model that
-# a data set uses must have an entry. See src/ModelMetadata/ModelLocator.php.
-#
-# app.enter_attributes gives the attributes that enter puts on each entity, as JSON Schema. The generator adds them to
-# each model, with "origin": "enter". MetadataFilesTest checks the names against the code.
-#
-# app.model_metadata changes the metadata of a model. By default, the metadata has all the attributes. An entry can
-# omit attributes, and can give an enum to a string or fewer values to an enum. For example:
+# By default, the metadata has all the attributes. An entry can omit attributes, and can give an enum to a string or
+# fewer values to an enum. For example:
 #
 #   app.model_metadata:
 #       SomeModel:
@@ -22,57 +15,6 @@
 # can give. EntitiesFitTheMetadataTest imports the test sources, runs the test merges, and fails if a key or its type
 # is missing here.
 parameters:
-    app.model_locations:
-        Bench:
-            context: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/context.jsonld
-            schema: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/Bench/schema.json
-            model: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/Bench/model.yaml
-        PublicToilet:
-            context: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/context.jsonld
-            schema: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/PublicToilet/schema.json
-            model: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/PublicToilet/model.yaml
-        OffStreetParking:
-            context: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/context.jsonld
-            schema: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OffStreetParking/schema.json
-            model: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OffStreetParking/model.yaml
-        OnStreetParking:
-            context: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/context.jsonld
-            schema: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OnStreetParking/schema.json
-            model: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OnStreetParking/model.yaml
-        ParkingSpot:
-            context: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/context.jsonld
-            schema: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/ParkingSpot/schema.json
-            model: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/ParkingSpot/model.yaml
-
-    app.enter_attributes:
-        sourceId:
-            description: 'The id of the data set in enter that the entity comes from, as in /sources.json.'
-            type: string
-            x-ngsi:
-                type: Property
-        additionalInformation:
-            description: 'Facts from the source that the model has no attribute for. "properties" describes the keys that the data sets of the model give.'
-            type: object
-            properties:
-                conflicts:
-                    description: 'Only on a merged entity. The values that the data sets disagree on, by attribute.'
-                    type: object
-                    additionalProperties:
-                        type: array
-                        items:
-                            type: object
-                            properties:
-                                value:
-                                    description: 'The value that the data set gives.'
-                                dataSet:
-                                    description: 'The id of the data set.'
-                                    type: string
-                                entity:
-                                    description: 'The id of the entity in the data set.'
-                                    type: string
-            x-ngsi:
-                type: Property
-
     app.model_metadata:
         Bench:
             additionalInformation:

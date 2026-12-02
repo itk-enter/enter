@@ -13,9 +13,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * The attributes of the model come from model.yaml as they are. Each one is a
  * JSON Schema, with the NGSI-LD type of the attribute in "x-ngsi". Then the
  * generator adds the attributes that enter puts on each entity, from the
- * parameter app.enter_attributes. These, and the keys in their "properties",
- * get "origin": "enter". An attribute of the model comes before an attribute
- * of enter with the same name.
+ * parameter app.enter_attributes in config/packages/enter_attributes.yaml.
+ * These, and the keys in their "properties", get "origin": "enter". An
+ * attribute of the model comes before an attribute of enter with the same
+ * name.
  *
  * Example of the result:
  *

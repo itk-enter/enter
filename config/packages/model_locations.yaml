@@ -1,0 +1,27 @@
+# The files of each data model, with {ref} for the ref. Keep this list by hand. The command app:model:metadata reads
+# the files to make the metadata of the data models. See README.md, "The metadata of the data models".
+#
+# The ref comes from the context URL of the data sets (src/Source/ModelContext.php): a tag with a version, or a
+# commit. A model that a data set uses must have an entry. See src/ModelMetadata/ModelLocator.php.
+parameters:
+    app.model_locations:
+        Bench:
+            context: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/context.jsonld
+            schema: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/Bench/schema.json
+            model: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/Bench/model.yaml
+        PublicToilet:
+            context: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/context.jsonld
+            schema: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/PublicToilet/schema.json
+            model: https://raw.githubusercontent.com/itk-enter/data-models/{ref}/dataModel.PointOfInterest/PublicToilet/model.yaml
+        OffStreetParking:
+            context: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/context.jsonld
+            schema: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OffStreetParking/schema.json
+            model: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OffStreetParking/model.yaml
+        OnStreetParking:
+            context: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/context.jsonld
+            schema: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OnStreetParking/schema.json
+            model: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/OnStreetParking/model.yaml
+        ParkingSpot:
+            context: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/context.jsonld
+            schema: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/ParkingSpot/schema.json
+            model: https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/{ref}/ParkingSpot/model.yaml
