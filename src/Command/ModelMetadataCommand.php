@@ -14,12 +14,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Writes the metadata of each data model that a data set uses to models/, or
+ * Writes the metadata of each data model in ModelContext to models/, or
  * checks it with --check. See MetadataBuilder.
  */
 #[AsCommand(
     name: 'app:model:metadata',
-    description: 'Write the metadata of the data models that the data sets use',
+    description: 'Write the metadata of the data models in ModelContext',
 )]
 final readonly class ModelMetadataCommand
 {

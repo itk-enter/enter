@@ -8,7 +8,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 /**
- * Writes and checks the metadata of the data models that the data sets use.
+ * Writes and checks the metadata of the data models in ModelContext.
  *
  * build() fetches the version and the description of each model at its ref,
  * makes the metadata with the attributes of enter and the config, stores each
@@ -26,7 +26,7 @@ final readonly class MetadataBuilder
      * metadata.
      */
     public function __construct(
-        private ModelUsage $usage,
+        private ModelLocator $locator,
         private ModelRepository $repository,
         private MetadataGenerator $generator,
         private MetadataOverrides $overrides,
@@ -36,19 +36,19 @@ final readonly class MetadataBuilder
     }
 
     /**
-     * Fetches each model that the data sets use, writes its metadata file and
-     * the index "unreleased", and removes the files that no index has.
+     * Fetches each model in ModelContext, writes its metadata file and the
+     * index "unreleased", and removes the files that no index has.
      *
      * @return list<string> the problems, or an empty list if the metadata of each model is written
      */
     public function build(?LoggerInterface $logger = null): array
     {
         $logger ??= $this->logger;
-        $errors = $this->usage->problems();
+        $errors = [];
         $old = $this->store->index(MetadataStore::UNRELEASED);
         $index = [];
 
-        foreach ($this->usage->locations() as $model => $location) {
+        foreach ($this->locator->locations() as $model => $location) {
             $metadata = $this->metadata($location, $errors);
             if (null === $metadata) {
                 if (isset($old[$model])) {
@@ -79,8 +79,8 @@ final readonly class MetadataBuilder
      */
     public function check(): array
     {
-        $errors = $this->usage->problems();
-        $locations = $this->usage->locations();
+        $errors = [];
+        $locations = $this->locator->locations();
         $index = $this->store->index(MetadataStore::UNRELEASED);
 
         foreach ($locations as $model => $location) {
@@ -96,7 +96,7 @@ final readonly class MetadataBuilder
         }
 
         foreach (array_diff_key($index, $locations) as $model => $file) {
-            $errors[] = \sprintf('The index has %s, but no data set uses it. Run bin/console app:model:metadata.', $model);
+            $errors[] = \sprintf('The index has %s, but ModelContext does not. Run bin/console app:model:metadata.', $model);
         }
 
         return $errors;
