@@ -46,6 +46,10 @@ final readonly class MetadataStore
      */
     public const string UNRELEASED = 'unreleased';
 
+    /**
+     * Makes the store for the files in a directory, with a clock for the date
+     * in the name of a new file.
+     */
     public function __construct(
         #[Autowire('%kernel.project_dir%/models')]
         private string $directory,
@@ -75,6 +79,8 @@ final readonly class MetadataStore
     }
 
     /**
+     * Reads one metadata file by its name.
+     *
      * @return array<string, mixed>|null the metadata in a file, or null if the file does not exist
      *
      * @throws \InvalidArgumentException if the name is not the name of a metadata file
@@ -89,6 +95,8 @@ final readonly class MetadataStore
     }
 
     /**
+     * Reads an index, for example "unreleased".
+     *
      * @return array<string, string> the file of each model in an index, sorted by model
      */
     public function index(string $index): array
@@ -100,6 +108,8 @@ final readonly class MetadataStore
     }
 
     /**
+     * Writes an index, sorted by model.
+     *
      * @param array<string, string> $files the file of each model
      */
     public function writeIndex(string $index, array $files): void
@@ -168,6 +178,8 @@ final readonly class MetadataStore
     }
 
     /**
+     * Gives the path of the file of an index.
+     *
      * @throws \InvalidArgumentException if the name is not an index
      */
     private function indexPath(string $index): string
@@ -180,6 +192,8 @@ final readonly class MetadataStore
     }
 
     /**
+     * Checks that a name is the name of a model, and gives it back.
+     *
      * @throws \InvalidArgumentException if the name of the model can point outside the directory
      */
     private static function model(string $model): string
@@ -192,6 +206,8 @@ final readonly class MetadataStore
     }
 
     /**
+     * Reads a JSON file.
+     *
      * @return array<string, mixed>|null
      */
     private function readJson(string $path): ?array
@@ -207,6 +223,9 @@ final readonly class MetadataStore
     }
 
     /**
+     * Writes a JSON file, and makes its directory if the directory does not
+     * exist.
+     *
      * @param array<string, mixed> $data
      */
     private function writeJson(string $path, array $data): void

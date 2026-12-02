@@ -28,6 +28,10 @@ final class MetadataOverridesConfiguration implements ConfigurationInterface
      */
     public const array TYPES = ['string', 'number', 'integer', 'boolean', 'object', 'array'];
 
+    /**
+     * Gives the structure of the parameter app.model_metadata, with the checks
+     * of each value.
+     */
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('model_metadata');

@@ -34,9 +34,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class MetadataGenerator
 {
+    /**
+     * The value of "origin" on an attribute that enter adds, and that the model
+     * does not have.
+     */
     public const string ORIGIN_ENTER = 'enter';
 
     /**
+     * Makes the generator with the attributes that enter puts on each entity.
+     *
      * @param array<string, array<string, mixed>> $enterAttributes the parameter app.enter_attributes: the JSON
      *                                                             Schema of each attribute that enter adds
      */
@@ -47,6 +53,9 @@ final readonly class MetadataGenerator
     }
 
     /**
+     * Makes the metadata of a model at one ref, from its version and its
+     * description in model.yaml.
+     *
      * @param string               $version   the version of the model, from "$schemaVersion" in schema.json
      * @param array<string, mixed> $modelYaml the description of the model in model.yaml
      *
