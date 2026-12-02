@@ -8,9 +8,9 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\ConflationRunner;
 use App\Conflation\Io\MergedEntityFactory;
+use App\DataSetCatalog;
 use App\Geo\Wgs84Transformer;
 use App\ModelMetadata\MetadataStore;
-use App\ModelMetadata\ModelUsage;
 use App\Source\SourceInterface;
 use App\SourceImporter\AbstractSourceImporter;
 use App\SourceImporter\SourceImporterFactory;
@@ -93,9 +93,9 @@ class EntitiesFitTheMetadataTest extends KernelTestCase
      */
     private function errors(string $dataSet, array $entities): array
     {
-        $usage = static::getContainer()->get(ModelUsage::class)->dataSets()[$dataSet] ?? null;
-        $this->assertNotNull($usage, \sprintf('%s is not a data set.', $dataSet));
-        $model = $usage['model'];
+        $found = static::getContainer()->get(DataSetCatalog::class)->find($dataSet);
+        $this->assertNotNull($found, \sprintf('%s is not a data set.', $dataSet));
+        $model = (string) $found['model'];
         $metadata = static::getContainer()->get(MetadataStore::class)->metadata($model);
         $this->assertNotNull($metadata, \sprintf('%s has no metadata.', $model));
 

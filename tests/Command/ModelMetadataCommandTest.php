@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Command;
 
-use App\Conflation\ConflationManager;
-use App\Geo\Wgs84Transformer;
 use App\ModelMetadata\MetadataOverrides;
 use App\ModelMetadata\MetadataStore;
 use App\ModelMetadata\ModelLocator;
 use App\ModelMetadata\ModelRepository;
-use App\Ngsi\NgsiEntity;
-use App\Source\DataType;
-use App\Source\Definition;
 use App\Source\ModelContext;
-use App\Source\SourceInterface;
-use App\SourceManager;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
@@ -26,13 +19,12 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
- * Tests app:model:metadata with the data sets of the app, a fake GitHub and a
- * temporary directory for the files.
+ * Tests app:model:metadata with the models in ModelContext, a fake GitHub and
+ * a temporary directory for the files.
  *
  * The fake GitHub serves schema.json and model.yaml at each ref, except for
- * the model in $failing. The version
- * in schema.json of a tag is the version in the tag. The version in
- * schema.json at a commit is 0.1.0.
+ * the model in $failing. The version in schema.json of a tag is the version
+ * in the tag. The version in schema.json at a commit is 0.1.0.
  */
 class ModelMetadataCommandTest extends KernelTestCase
 {
@@ -136,36 +128,22 @@ class ModelMetadataCommandTest extends KernelTestCase
         $this->assertStringContainsString('The metadata of Bench is not up to date.', $display);
         $this->assertStringContainsString('Could not read PublicToilet at PublicToilet/v0.0.2:', $display);
         $this->assertStringContainsString('ParkingSpot@0.1.0 has no attribute "missing" to omit.', $display);
-        $this->assertStringContainsString('The index has Kiosk, but no data set uses it.', $display);
+        $this->assertStringContainsString('The index has Kiosk, but ModelContext does not.', $display);
     }
 
-    public function testItWritesTheOtherModelsAndFailsIfADataSetHasNoLocationOrTheConfigDoesNotFit(): void
+    public function testItWritesOnlyTheModelsInModelContextAndFailsIfTheConfigDoesNotFit(): void
     {
-        $locations = ModelContext::MODELS;
-        unset($locations['PublicToilet']);
+        $models = ModelContext::MODELS;
+        unset($models['PublicToilet']);
 
-        $tester = $this->command(new MetadataOverrides(['Bench' => ['omit' => ['missing']]]), new ModelLocator($locations));
+        $tester = $this->command(new MetadataOverrides(['Bench' => ['omit' => ['missing']]]), new ModelLocator($models));
 
         $this->assertSame(Command::FAILURE, $tester->execute([]));
-        $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertStringContainsString('PublicToilet is not in ModelContext::MODELS. Data sets: findtoilet-public-toilet,', $display);
-        $this->assertStringContainsString('Bench@0.0.1 has no attribute "missing" to omit.', $display);
+        $this->assertStringContainsString('Bench@0.0.1 has no attribute "missing" to omit.', preg_replace('/\s+/', ' ', $tester->getDisplay()));
         $this->assertSame(['OffStreetParking', 'OnStreetParking', 'ParkingSpot'], array_keys($this->store()->index(MetadataStore::UNRELEASED)));
     }
 
-    public function testItFailsIfADataSetDoesNotUseTheContextOfItsModel(): void
-    {
-        $context = 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.2/dataModel.PointOfInterest/context.jsonld';
-        $tester = $this->command(sources: [self::source('bench-a', 'Bench', ModelContext::BENCH), self::source('bench-b', 'Bench', $context)]);
-
-        $this->assertSame(Command::FAILURE, $tester->execute(['--check' => true]));
-        $this->assertStringContainsString(\sprintf('The context URL of Bench is not its context in ModelContext: %s Data sets: bench-b.', $context), preg_replace('/\s+/', ' ', $tester->getDisplay()));
-    }
-
-    /**
-     * @param list<SourceInterface>|null $sources the data sets, or null for the data sets of the app
-     */
-    private function command(?MetadataOverrides $overrides = null, ?ModelLocator $locator = null, ?array $sources = null): CommandTester
+    private function command(?MetadataOverrides $overrides = null, ?ModelLocator $locator = null): CommandTester
     {
         self::ensureKernelShutdown();
         $kernel = self::bootKernel();
@@ -177,10 +155,6 @@ class ModelMetadataCommandTest extends KernelTestCase
         }
         if (null !== $locator) {
             $container->set(ModelLocator::class, $locator);
-        }
-        if (null !== $sources) {
-            $container->set(SourceManager::class, new SourceManager($sources));
-            $container->set(ConflationManager::class, new ConflationManager([]));
         }
 
         return new CommandTester(new Application($kernel)->find('app:model:metadata'));
@@ -204,58 +178,5 @@ class ModelMetadataCommandTest extends KernelTestCase
         return new MockResponse('schema.json' === $file
             ? json_encode(['$schemaVersion' => $version], \JSON_THROW_ON_ERROR)
             : \sprintf("%s:\n  description: %s %s\n  properties:\n    name:\n      type: string\n  required: [id]\n", $model, $model, $version));
-    }
-
-    private static function source(string $id, string $model, string $contextUrl): SourceInterface
-    {
-        $definition = new Definition(
-            id: $id,
-            title: $id,
-            description: '',
-            publisher: '',
-            contact: '',
-            landingPage: '',
-            accessUrl: 'https://example.com/'.$id,
-            dataType: DataType::GeoJSON,
-            mediaType: 'application/json',
-            crs: 'EPSG:4326',
-            model: $model,
-            contextUrl: $contextUrl,
-            updateFrequency: '',
-            licence: null,
-            omittedFields: [],
-            dataset: $id,
-            datasetTitle: $id,
-        );
-
-        return new class($definition) implements SourceInterface {
-            public function __construct(
-                public Definition $definition,
-            ) {
-            }
-
-            public function createNgsiEntity(array $data, Wgs84Transformer $transformer): ?NgsiEntity
-            {
-                return null;
-            }
-
-            public function toArray(): array
-            {
-                return $this->definition->toArray();
-            }
-
-            /**
-             * @return array<string, mixed>
-             */
-            public function jsonSerialize(): array
-            {
-                return $this->toArray();
-            }
-
-            public function __toString(): string
-            {
-                return $this->definition->id;
-            }
-        };
     }
 }

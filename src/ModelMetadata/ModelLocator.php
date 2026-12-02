@@ -7,12 +7,9 @@ namespace App\ModelMetadata;
 use App\Source\ModelContext;
 
 /**
- * Finds the files of the data model of a data set, at the version that the
- * data set uses. ModelContext gives the folder of each model, with
+ * Gives the files of each data model in ModelContext, at the version that
+ * the sources use. ModelContext gives the folder of each model, with
  * schema.json and model.yaml in it.
- *
- * The context URL of a data set must be the context of its model in
- * ModelContext. Thus all the data sets of a model use one version.
  */
 final readonly class ModelLocator
 {
@@ -41,19 +38,19 @@ final readonly class ModelLocator
     }
 
     /**
-     * Gets the files of the model of a data set.
+     * Gets the files of each model, by model, sorted.
      *
-     * @throws \UnexpectedValueException if the model is not in ModelContext, or if the context URL is not its context
+     * @return array<string, ModelLocation>
      */
-    public function locate(string $model, string $contextUrl): ModelLocation
+    public function locations(): array
     {
-        $files = $this->models[$model]
-            ?? throw new \UnexpectedValueException(\sprintf('%s is not in ModelContext::MODELS.', $model));
-
-        if ($contextUrl !== $files['context']) {
-            throw new \UnexpectedValueException(\sprintf('The context URL of %s is not its context in ModelContext: %s', $model, $contextUrl));
+        $locations = [];
+        foreach ($this->models as $model => $files) {
+            $locations[$model] = new ModelLocation($model, $files['ref'], $files['context'], $files['folder'].'/schema.json', $files['folder'].'/model.yaml');
         }
 
-        return new ModelLocation($model, $files['ref'], $files['context'], $files['folder'].'/schema.json', $files['folder'].'/model.yaml');
+        ksort($locations);
+
+        return $locations;
     }
 }
