@@ -164,23 +164,26 @@ example `master`, can change, so the app refuses it.
 2. **Run the tests.** `EntitiesFitTheMetadataTest` imports the test sources and runs the test merges. If an entity
    has an attribute or a key that the metadata does not have, the test fails. Describe a new key in
    `model_metadata.yaml`. Then go to step 3.
-3. **Find out if the version is on `develop`.** Run `git ls-tree --name-only origin/develop models/`. If the list has
-   the folder of `APP_MODELS_VERSION`, raise the version in `.env`, for example from `v1` to `v2`. If the folder is
-   only on your branch, keep the version.
-4. **Write the metadata.** Run `task models:metadata`. The command fetches each model at its ref, makes the
+3. **Write the metadata.** Run `task models:metadata`. The command fetches each model at its ref, makes the
    metadata, and writes `models/{version}/`. It tells each file that it wrote. It needs the network.
-5. **Check the result.** Run the tests again. You can also run `task models:metadata -- --check`, which makes the
+4. **Check the result.** Run the tests again. You can also run `task models:metadata -- --check`, which makes the
    metadata again and fails if the files do not fit the code.
-6. **Commit** `.env` and the folder of the version, with your change.
+5. **Commit** the folder of the version, with your change.
 
-CI finds each step that you forgot:
+CI finds each step that you forgot, and a version that must go up:
 
-| Step that you forgot | The check in CI that fails                                       | What to do                    |
-|----------------------|------------------------------------------------------------------|-------------------------------|
-| 2                    | "Run tests": `EntitiesFitTheMetadataTest`                        | Describe the attribute or key |
-| 3                    | "Check that the metadata of a merged version did not change"     | Raise `APP_MODELS_VERSION`    |
-| 4                    | "Check the metadata of the data models": `--check`, with network | Run `task models:metadata`    |
-| 4, for a new model   | "Run tests": `MetadataFilesTest`                                 | Run `task models:metadata`    |
+| Problem                                      | The check in CI that fails                                       |
+|----------------------------------------------|------------------------------------------------------------------|
+| An attribute or a key has no description     | "Run tests": `EntitiesFitTheMetadataTest`                        |
+| You did not run `task models:metadata`       | "Check the metadata of the data models": `--check`, with network |
+| A model in `ModelContext` has no file        | "Run tests": `MetadataFilesTest`                                 |
+| The change edits a folder that `develop` has | "Check that the metadata of a merged version did not change"     |
+
+If the last check fails, the version is on `develop` already:
+
+1. Restore the folder, for example `git checkout origin/develop -- models/v1`.
+2. Raise `APP_MODELS_VERSION` in `.env`, for example to `v2`.
+3. Run `task models:metadata`, and commit `.env` and the new folder.
 
 Nginx serves the metadata as static files:
 
