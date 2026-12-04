@@ -14,7 +14,8 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
  * makes the metadata with the attributes of enter and the config, and writes
  * one file for each model in the folder of APP_MODELS_VERSION. It removes the
  * file of a model that ModelContext does not have. If a model fails, its old
- * file stays. Then it writes index.json, from the files.
+ * file stays. Then it writes index.json of the version, from the files, and
+ * models/index.json, the list of the versions.
  *
  * check() makes the metadata again, and tells each difference from the
  * files. Both need the network. A ref is a tag or a commit, so the fetched
@@ -63,6 +64,9 @@ final readonly class MetadataBuilder
         if ($this->store->writeIndex()) {
             $logger->info('Wrote the index to {version}/index.json.', ['version' => $this->store->version()]);
         }
+        if ($this->store->writeVersions()) {
+            $logger->info('Wrote the list of the versions to index.json.');
+        }
 
         return $errors;
     }
@@ -92,6 +96,9 @@ final readonly class MetadataBuilder
 
         if ($this->store->readIndex() !== $this->store->index()) {
             $errors[] = \sprintf('The index of %s is not up to date. Run bin/console app:model:metadata.', $version);
+        }
+        if ($this->store->readVersions() !== $this->store->versions()) {
+            $errors[] = 'The list of the versions in models/index.json is not up to date. Run bin/console app:model:metadata.';
         }
 
         return $errors;
