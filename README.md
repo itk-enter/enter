@@ -164,9 +164,9 @@ example `master`, can change, so the app refuses it.
 2. **Run the tests.** `EntitiesFitTheMetadataTest` imports the test sources and runs the test merges. If an entity
    has an attribute or a key that the metadata does not have, the test fails. Describe a new key in
    `model_metadata.yaml`. Then go to step 3.
-3. **Write the metadata.** Run `task models:metadata`. The command tells the version and asks to continue. If the
-   folder of the version is on `develop`, answer "no", and see below. The command fetches each model at its ref, makes
-   the metadata, and writes `models/{version}/`. It tells each file that it wrote. It needs the network.
+3. **Write the metadata.** Run `task models:metadata`. The command tells the version and asks to continue. Then it
+   fetches each model at its ref, makes the metadata, and writes `models/{version}/`. It tells each file that it
+   wrote. It needs the network.
 4. **Check the result.** Run the tests again. You can also run `task models:metadata -- --check`, which makes the
    metadata again and fails if the files do not fit the code.
 5. **Commit** the folder of the version, with your change.

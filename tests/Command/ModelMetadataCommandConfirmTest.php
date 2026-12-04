@@ -51,7 +51,7 @@ class ModelMetadataCommandConfirmTest extends KernelTestCase
 
         $tester->execute([], ['interactive' => true]);
 
-        $this->assertStringContainsString('You are about to override the metadata of v7. If v7 is on develop, raise APP_MODELS_VERSION first. Continue?', preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        $this->assertStringContainsString('The current metadata version is v7. You are about to override the metadata of v7. Continue?', preg_replace('/\s+/', ' ', $tester->getDisplay()));
         $this->assertSame(['model' => 'Bench'], $this->store()->metadata('Bench'));
     }
 

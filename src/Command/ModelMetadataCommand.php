@@ -18,8 +18,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * Writes the metadata of each data model in ModelContext to the folder of
  * APP_MODELS_VERSION in models/, or checks it with --check. See MetadataBuilder.
  *
- * Before it writes, the command asks to continue, because a folder that is
- * on develop must not change. Then the version must go up first.
+ * Before it writes, the command tells the version and asks to continue.
  */
 #[AsCommand(
     name: 'app:model:metadata',
@@ -61,7 +60,7 @@ final readonly class ModelMetadataCommand
 
     /**
      * The question before the command writes: it tells the version, and if
-     * the command writes a new folder or changes the files of the folder.
+     * the command writes a new folder or overrides the files of the folder.
      */
     private function question(): string
     {
@@ -69,6 +68,6 @@ final readonly class ModelMetadataCommand
 
         return [] === $this->store->models()
             ? \sprintf('The current metadata version is %s. You are about to write the metadata of %1$s. Continue?', $version)
-            : \sprintf('The current metadata version is %s. You are about to override the metadata of %1$s. If %1$s is on develop, raise APP_MODELS_VERSION first. Continue?', $version);
+            : \sprintf('The current metadata version is %s. You are about to override the metadata of %1$s. Continue?', $version);
     }
 }
