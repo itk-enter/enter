@@ -192,7 +192,10 @@ Nginx serves the metadata as static files:
 
 - `/models/{version}/{model}.json`, for example `/models/v1/Bench.json`. A merged folder never changes, so the file
   can be cached for a long time.
-- `/models/latest/{model}.json` redirects to the version that the code uses.
+- `/models/{version}/index.json`: the type of each model, with the path of its file.
+- `/models/latest/` redirects to the version that the code uses, for example `/models/latest/index.json` to
+  `/models/v1/index.json`.
+- `/models/` lists the versions, and `/models/{version}/` lists the files of a version, as JSON.
 
 Each data set in `/sources.json` has `model_version` and `metadata_url`, in the version that the code uses.
 `/sources` and the page of each data set show the model as, for example, "ParkingSpot 0.1.0 · Dokumentation ·
