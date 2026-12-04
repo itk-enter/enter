@@ -9,6 +9,7 @@ use App\Conflation\Data\MergedEntity;
 use App\Conflation\Data\StatedValue;
 use App\Ngsi\NgsiEntity;
 use App\SourceImporter\AbstractSourceImporter;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Builds the entity that the runner publishes for a merged entity: the
@@ -54,6 +55,16 @@ final readonly class MergedEntityFactory
      */
     public const string PROVENANCE = 'seeAlso';
 
+    /**
+     * @param string|null $metadataVersion the version of the metadata, for example "v1". Each merged entity gets it,
+     *                                     if it is not null
+     */
+    public function __construct(
+        #[Autowire(env: 'APP_MODELS_VERSION')]
+        private ?string $metadataVersion = null,
+    ) {
+    }
+
     public function create(Conflation $conflation, MergedEntity $entity): NgsiEntity
     {
         $prefix = ConflationFetcher::ADDITIONAL_INFORMATION.ConflationFetcher::KEY_SEPARATOR;
@@ -82,11 +93,13 @@ final readonly class MergedEntityFactory
         /** @var array{type: string, coordinates: mixed} $location */
         $location = $entity->location;
 
-        return $result
+        $result
             ->geoProperty('location', $location)
             ->setProperty(AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $conflation->id)
             ->setProperty(self::PROVENANCE, $entity->provenance)
             ->setProperty(ConflationFetcher::ADDITIONAL_INFORMATION, $information);
+
+        return null === $this->metadataVersion ? $result : $result->setProperty(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $this->metadataVersion);
     }
 
     /**

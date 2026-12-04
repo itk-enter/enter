@@ -1394,6 +1394,14 @@
             },
             "origin": "enter"
         },
+        "metadataVersion": {
+            "description": "The version of the metadata when enter made the entity, for example \"v1\". The metadata of the model in /models/{metadataVersion}/ describes the entity.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
         "additionalInformation": {
             "description": "Facts from the source that the model has no attribute for. \"properties\" describes the keys that the data sets of the model give.",
             "type": "object",

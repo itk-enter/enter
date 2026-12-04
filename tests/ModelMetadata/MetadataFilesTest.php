@@ -45,6 +45,7 @@ class MetadataFilesTest extends KernelTestCase
         $attributes = static::getContainer()->get(MetadataGenerator::class)->enterAttributes();
 
         $this->assertArrayHasKey(AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $attributes);
+        $this->assertArrayHasKey(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $attributes);
         $this->assertArrayHasKey(MergedEntityFactory::CONFLICTS, $attributes[ConflationFetcher::ADDITIONAL_INFORMATION]['properties'] ?? []);
     }
 }
