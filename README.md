@@ -153,8 +153,8 @@ metadata changes. A folder that is on `develop` never changes, because entities 
 `APP_MODELS_VERSION` in `.env.local` or on a server.
 
 `src/Source/ModelContext.php` is the only place of the version of each model. It has the ref of each model (a tag
-or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. A branch, for
-example `master`, can change, so the app refuses it.
+or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. Do not use a
+branch, for example `master`, because a branch can change.
 
 #### Change the metadata, step by step
 

@@ -73,7 +73,7 @@ entity tells the version of the descriptions that the application used when it m
 
 The code keeps one list with the ref of each model and the addresses of its context and its schema. This list is the
 only place of the version of a model, and the data sets take their context from it. The command reads the schema at
-that ref. A ref on a branch is not accepted, because a branch can change.
+that ref. The ref is a tag or a commit, not a branch, because a branch can change.
 
 For example, a model "Kiosk" at version 1.2.0 gets a new attribute of the application. The version goes from `v2` to
 `v3`. A later release of the application without changes keeps `v3`:

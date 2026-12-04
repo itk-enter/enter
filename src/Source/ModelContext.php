@@ -13,9 +13,9 @@ final class ModelContext
     /*
      * The ref of a model is a tag with a version, or a commit. To move a model
      * to a new version, change its ref here, and run the command
-     * app:model:metadata. A branch, for example "master", can change, so the
-     * app refuses it. Smart Data Models has no tag for each model, so the
-     * parking models use a commit.
+     * app:model:metadata. Do not use a branch, for example "master",
+     * because a branch can change. Smart Data Models has no tag for each
+     * model, so the parking models use a commit.
      */
 
     private const string BENCH_REF = 'Bench/v0.0.1';
