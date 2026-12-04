@@ -142,6 +142,7 @@ recipient uses it to read the data, for example to select the form element for a
 - `models/{version}/{model}.json`: the metadata of each model, for example `models/v1/Bench.json`.
 - `models/{version}/index.json`: the type of each model, as the broker gives it, with the path of its file and the
   version of the model. To find the metadata of a type from the broker, look up the type in the index.
+- `models/index.json`: each version, with the path of its index.
 - `APP_MODELS_VERSION` in `.env`: the version that the code uses, for example `v1`.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,

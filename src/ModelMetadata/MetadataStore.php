@@ -17,6 +17,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Each folder also has index.json. It maps the type of each model, as the
  * broker gives it, to the file of the model.
  *
+ * models/index.json lists each version, with the path of its index.
+ *
  * Example: the metadata of "Bench" in version v1 is in models/v1/Bench.json,
  * and models/v1/index.json has
  * {"version": "v1", "models": {"https://example.com/Bench": {"model": "Bench",
@@ -121,6 +123,44 @@ final readonly class MetadataStore
     public function writeIndex(): bool
     {
         return $this->writeFile($this->indexPath(), $this->index());
+    }
+
+    /**
+     * Lists each version in the directory, with the path of its index.
+     *
+     * @return array{versions: array<string, string>} the path of the index of each version, sorted by version
+     */
+    public function versions(): array
+    {
+        $versions = [];
+        foreach (glob($this->directory.'/v*', \GLOB_ONLYDIR) ?: [] as $path) {
+            if (1 === preg_match(self::METADATA_VERSION, basename($path))) {
+                $versions[basename($path)] = \sprintf('/models/%s/%s.json', basename($path), self::INDEX);
+            }
+        }
+        uksort($versions, strnatcmp(...));
+
+        return ['versions' => $versions];
+    }
+
+    /**
+     * Reads the list of the versions.
+     *
+     * @return array<string, mixed>|null the list, or null if the directory has no list
+     */
+    public function readVersions(): ?array
+    {
+        return $this->readFile($this->directory.'/'.self::INDEX.'.json');
+    }
+
+    /**
+     * Writes the list of the versions, from the folders.
+     *
+     * @return bool true if the file changed, false if it had the same content
+     */
+    public function writeVersions(): bool
+    {
+        return $this->writeFile($this->directory.'/'.self::INDEX.'.json', $this->versions());
     }
 
     /**
