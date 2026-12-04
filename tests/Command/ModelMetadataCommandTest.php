@@ -21,8 +21,9 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  * Tests app:model:metadata with the models in ModelContext, a fake GitHub and
  * a temporary directory for the files, in the version v7.
  *
- * The fake GitHub serves schema.json and model.yaml at each ref, except for
- * the model in $failing. The version in schema.json of a tag is the version
+ * The fake GitHub serves context.jsonld, schema.json and model.yaml at each
+ * ref, except for the model in $failing. The type of each model in
+ * context.jsonld is https://example.com/{model}. The version in schema.json of a tag is the version
  * in the tag. The version in schema.json at a commit is 0.1.0.
  */
 class ModelMetadataCommandTest extends KernelTestCase
@@ -59,7 +60,7 @@ class ModelMetadataCommandTest extends KernelTestCase
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
 
         $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertCount(10, $this->requests);
+        $this->assertCount(15, $this->requests);
         $this->assertStringContainsString('Wrote the metadata of Bench to v7/Bench.json.', $display);
 
         $store = $this->store();
@@ -168,6 +169,9 @@ class ModelMetadataCommandTest extends KernelTestCase
     private function gitHub(string $method, string $url): MockResponse
     {
         $this->requests[] = $url;
+        if (str_ends_with($url, '/context.jsonld') && (null === $this->failing || !str_contains($url, '/'.$this->failing.'/'))) {
+            return new MockResponse(json_encode(['@context' => array_map(static fn (string $model): string => 'https://example.com/'.$model, array_combine(array_keys(ModelContext::MODELS), array_keys(ModelContext::MODELS)))], \JSON_THROW_ON_ERROR));
+        }
         if ((null !== $this->failing && str_contains($url, '/'.$this->failing.'/')) || 1 !== preg_match('#/(?:\w+/v([\d.]+)|[0-9a-f]{40})/(?:.+/)?(\w+)/(schema\.json|model\.yaml)$#', $url, $matches)) {
             return new MockResponse('', ['http_code' => 404]);
         }

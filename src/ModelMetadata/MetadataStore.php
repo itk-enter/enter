@@ -14,14 +14,26 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * app:model:metadata writes the folder of that version. A folder that is on
  * the base branch never changes. To change the metadata, raise the version.
  *
- * Example: the metadata of "Bench" in version v1 is in models/v1/Bench.json.
+ * Each folder also has index.json. It maps the type of each model, as the
+ * broker gives it, to the file of the model.
+ *
+ * Example: the metadata of "Bench" in version v1 is in models/v1/Bench.json,
+ * and models/v1/index.json has
+ * {"version": "v1", "models": {"https://example.com/Bench": {"model": "Bench",
+ * "path": "/models/v1/Bench.json", "modelVersion": "0.0.1"}}}.
  */
 final readonly class MetadataStore
 {
     /**
-     * The name of a model, for example "PublicToilet".
+     * The name of a model, for example "PublicToilet". It starts with a capital
+     * letter, so a model cannot be the index.
      */
-    public const string MODEL = '/^[A-Za-z][A-Za-z0-9]*$/';
+    public const string MODEL = '/^[A-Z][A-Za-z0-9]*$/';
+
+    /**
+     * The name of the file of the index in each folder, without ".json".
+     */
+    public const string INDEX = 'index';
 
     /**
      * The version of a model, for example "0.0.2".
@@ -67,18 +79,48 @@ final readonly class MetadataStore
      */
     public function write(array $metadata): bool
     {
-        $path = $this->path((string) $metadata['model']);
-        $json = self::encode($metadata);
-        if (is_file($path) && file_get_contents($path) === $json) {
-            return false;
+        return $this->writeFile($this->path((string) $metadata['model']), $metadata);
+    }
+
+    /**
+     * Makes the index of the version from the files of the models.
+     *
+     * @return array{version: string, models: array<string, array{model: string, path: string, modelVersion: mixed}>} the
+     *                                                                                                                file of each type
+     */
+    public function index(): array
+    {
+        $models = [];
+        foreach ($this->models() as $model) {
+            $metadata = $this->metadata($model) ?? [];
+            $models[(string) ($metadata['type'] ?? $model)] = [
+                'model' => $model,
+                'path' => \sprintf('/models/%s/%s.json', $this->version, $model),
+                'modelVersion' => $metadata['modelVersion'] ?? null,
+            ];
         }
 
-        if (!is_dir(\dirname($path))) {
-            mkdir(\dirname($path), recursive: true);
-        }
-        file_put_contents($path, $json);
+        return ['version' => $this->version, 'models' => $models];
+    }
 
-        return true;
+    /**
+     * Reads the index of the version.
+     *
+     * @return array<string, mixed>|null the index, or null if the version has no index
+     */
+    public function readIndex(): ?array
+    {
+        return $this->readFile($this->indexPath());
+    }
+
+    /**
+     * Writes the index of the version, from the files of the models.
+     *
+     * @return bool true if the file changed, false if it had the same content
+     */
+    public function writeIndex(): bool
+    {
+        return $this->writeFile($this->indexPath(), $this->index());
     }
 
     /**
@@ -88,28 +130,21 @@ final readonly class MetadataStore
      */
     public function metadata(string $model): ?array
     {
-        $path = $this->path($model);
-        if (!is_file($path)) {
-            return null;
-        }
-
-        /** @var array<string, mixed> $data */
-        $data = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
-
-        return $data;
+        return $this->readFile($this->path($model));
     }
 
     /**
-     * Gets the models that have a file in the version.
+     * Gets the models that have a file in the version. The index is not a
+     * model.
      *
      * @return list<string> the models, sorted
      */
     public function models(): array
     {
-        $models = array_map(
-            static fn (string $path): string => basename($path, '.json'),
-            glob(\sprintf('%s/%s/*.json', $this->directory, $this->version)) ?: [],
-        );
+        $models = array_values(array_filter(
+            array_map(static fn (string $path): string => basename($path, '.json'), glob(\sprintf('%s/%s/*.json', $this->directory, $this->version)) ?: []),
+            static fn (string $name): bool => 1 === preg_match(self::MODEL, $name),
+        ));
         sort($models);
 
         return $models;
@@ -148,5 +183,52 @@ final readonly class MetadataStore
         }
 
         return \sprintf('%s/%s/%s.json', $this->directory, $this->version, $model);
+    }
+
+    /**
+     * Gives the path of the index of the version.
+     */
+    private function indexPath(): string
+    {
+        return \sprintf('%s/%s/%s.json', $this->directory, $this->version, self::INDEX);
+    }
+
+    /**
+     * Reads a JSON file.
+     *
+     * @return array<string, mixed>|null the data, or null if the file does not exist
+     */
+    private function readFile(string $path): ?array
+    {
+        if (!is_file($path)) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $data */
+        $data = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
+
+        return $data;
+    }
+
+    /**
+     * Writes a JSON file, and makes its folder if the folder does not exist.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return bool true if the file changed, false if it had the same content
+     */
+    private function writeFile(string $path, array $data): bool
+    {
+        $json = self::encode($data);
+        if (is_file($path) && file_get_contents($path) === $json) {
+            return false;
+        }
+
+        if (!is_dir(\dirname($path))) {
+            mkdir(\dirname($path), recursive: true);
+        }
+        file_put_contents($path, $json);
+
+        return true;
     }
 }

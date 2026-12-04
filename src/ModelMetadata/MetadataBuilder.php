@@ -14,7 +14,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
  * makes the metadata with the attributes of enter and the config, and writes
  * one file for each model in the folder of APP_MODELS_VERSION. It removes the
  * file of a model that ModelContext does not have. If a model fails, its old
- * file stays.
+ * file stays. Then it writes index.json, from the files.
  *
  * check() makes the metadata again, and tells each difference from the
  * files. Both need the network. A ref is a tag or a commit, so the fetched
@@ -60,6 +60,10 @@ final readonly class MetadataBuilder
             $logger->info('Removed {version}/{model}.json, because ModelContext does not have {model}.', ['model' => $model, 'version' => $this->store->version()]);
         }
 
+        if ($this->store->writeIndex()) {
+            $logger->info('Wrote the index to {version}/index.json.', ['version' => $this->store->version()]);
+        }
+
         return $errors;
     }
 
@@ -86,11 +90,16 @@ final readonly class MetadataBuilder
             $errors[] = \sprintf('%s has %s, but ModelContext does not. Run bin/console app:model:metadata.', $version, $model);
         }
 
+        if ($this->store->readIndex() !== $this->store->index()) {
+            $errors[] = \sprintf('The index of %s is not up to date. Run bin/console app:model:metadata.', $version);
+        }
+
         return $errors;
     }
 
     /**
-     * Fetches a model and makes its metadata, with the changes of the config.
+     * Fetches a model and makes its metadata, with its type and the changes
+     * of the config.
      *
      * @param list<string> $errors the errors, to add the errors of the fetch and of the config to
      *
@@ -99,6 +108,7 @@ final readonly class MetadataBuilder
     private function metadata(ModelLocation $location, array &$errors): ?array
     {
         try {
+            $type = $this->repository->type($location);
             $metadata = $this->generator->generate($location, $this->repository->version($location), $this->repository->modelYaml($location));
         } catch (\UnexpectedValueException|HttpClientException $exception) {
             $errors[] = \sprintf('Could not read %s at %s: %s', $location->model, $location->ref, $exception->getMessage());
@@ -113,6 +123,6 @@ final readonly class MetadataBuilder
             return null;
         }
 
-        return $this->overrides->apply($metadata);
+        return ['model' => $location->model, 'type' => $type, ...$this->overrides->apply($metadata)];
     }
 }

@@ -140,11 +140,13 @@ recipient uses it to read the data, for example to select the form element for a
 `models/`:
 
 - `models/{version}/{model}.json`: the metadata of each model, for example `models/v1/Bench.json`.
+- `models/{version}/index.json`: the type of each model, as the broker gives it, with the path of its file and the
+  version of the model. To find the metadata of a type from the broker, look up the type in the index.
 - `APP_MODELS_VERSION` in `.env`: the version that the code uses, for example `v1`.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
-for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVersion` (`$schemaVersion` of the model)
-and `source` (the ref and the URLs of the files of the model).
+for example `sourceId`, has `"origin": "enter"`. Each file also tells `type` (the IRI of the model in its context),
+`modelVersion` (`$schemaVersion` of the model) and `source` (the ref and the URLs of the files of the model).
 
 The version of the metadata is not the version of a model, and not the release of enter. It goes up each time the
 metadata changes. A folder that is on `develop` never changes, because entities and readers use it. Do not change

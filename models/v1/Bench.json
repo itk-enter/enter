@@ -1,5 +1,6 @@
 {
     "model": "Bench",
+    "type": "https://itk-enter.github.io/data-models/dataModel.PointOfInterest/Bench",
     "modelVersion": "0.0.1",
     "description": "A long seat for several people, typically outdoors in a park, square, street or along a path, available for use by the general public. Extends the Smart Data Models PointOfInterest. Boolean properties follow a tri-state convention: omitted means unknown, false means known to be absent.",
     "source": {

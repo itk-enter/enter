@@ -1,5 +1,6 @@
 {
     "model": "ParkingSpot",
+    "type": "https://smartdatamodels.org/dataModel.Parking/ParkingSpot",
     "modelVersion": "0.1.0",
     "description": "A parking spot is an area well delimited where one vehicle can be parked.",
     "source": {
