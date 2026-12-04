@@ -14,8 +14,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Writes the metadata of each data model in ModelContext to models/, or
- * checks it with --check. See MetadataBuilder.
+ * Writes the metadata of each data model in ModelContext to the folder of
+ * APP_MODELS_VERSION in models/, or checks it with --check. See MetadataBuilder.
  */
 #[AsCommand(
     name: 'app:model:metadata',
@@ -30,7 +30,7 @@ final readonly class ModelMetadataCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Option(description: 'Write nothing, and fail if the metadata does not fit the code. Needs no network')]
+        #[Option(description: 'Write nothing, and fail if the metadata does not fit the code. Needs the network')]
         bool $check = false,
     ): int {
         $errors = $check

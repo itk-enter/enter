@@ -11,7 +11,6 @@ use App\ModelMetadata\ModelRepository;
 use App\Source\ModelContext;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
@@ -20,7 +19,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
  * Tests app:model:metadata with the models in ModelContext, a fake GitHub and
- * a temporary directory for the files.
+ * a temporary directory for the files, in the version v7.
  *
  * The fake GitHub serves schema.json and model.yaml at each ref, except for
  * the model in $failing. The version in schema.json of a tag is the version
@@ -61,10 +60,10 @@ class ModelMetadataCommandTest extends KernelTestCase
 
         $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
         $this->assertCount(10, $this->requests);
-        $this->assertMatchesRegularExpression('/The metadata of Bench is in Bench-2026-12-01_[0-9a-f]{8}\.json\./', $display);
+        $this->assertStringContainsString('Wrote the metadata of Bench to v7/Bench.json.', $display);
 
         $store = $this->store();
-        $this->assertSame(['Bench', 'OffStreetParking', 'OnStreetParking', 'ParkingSpot', 'PublicToilet'], array_keys($store->index(MetadataStore::UNRELEASED)));
+        $this->assertSame(['Bench', 'OffStreetParking', 'OnStreetParking', 'ParkingSpot', 'PublicToilet'], $store->models());
         $this->assertSame('0.1.0', $store->metadata('ParkingSpot')['modelVersion'] ?? null);
         $this->assertSame('PublicToilet 0.0.2', $store->metadata('PublicToilet')['description'] ?? null);
     }
@@ -72,13 +71,13 @@ class ModelMetadataCommandTest extends KernelTestCase
     public function testASecondRunWritesNothingAndTheCheckPasses(): void
     {
         $this->command()->execute([]);
-        $files = glob($this->directory.'/files/*.json');
+        $files = array_map(md5_file(...), glob($this->directory.'/v7/*.json') ?: []);
 
         $tester = $this->command();
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
 
-        $this->assertSame($files, glob($this->directory.'/files/*.json'));
-        $this->assertStringNotContainsString('The metadata of', $tester->getDisplay());
+        $this->assertSame($files, array_map(md5_file(...), glob($this->directory.'/v7/*.json') ?: []));
+        $this->assertStringNotContainsString('Wrote the metadata of', $tester->getDisplay());
 
         $check = $this->command();
         $this->assertSame(Command::SUCCESS, $check->execute(['--check' => true]));
@@ -88,47 +87,48 @@ class ModelMetadataCommandTest extends KernelTestCase
     public function testAModelThatCannotBeReadKeepsItsOldFile(): void
     {
         $this->command()->execute([]);
-        $old = $this->store()->index(MetadataStore::UNRELEASED)['PublicToilet'];
+        $old = $this->store()->metadata('PublicToilet');
         $this->failing = 'PublicToilet';
 
         $tester = $this->command();
 
         $this->assertSame(Command::FAILURE, $tester->execute([]));
         $this->assertStringContainsString('Could not read PublicToilet at PublicToilet/v0.0.2:', preg_replace('/\s+/', ' ', $tester->getDisplay()));
-        $this->assertSame($old, $this->store()->index(MetadataStore::UNRELEASED)['PublicToilet']);
-        $this->assertNotNull($this->store()->file($old));
+        $this->assertNotNull($old);
+        $this->assertSame($old, $this->store()->metadata('PublicToilet'));
     }
 
-    public function testItRemovesTheFileThatTheIndexNoLongerHasAfterAChange(): void
+    public function testItWritesTheFileAgainAfterAChangeAndRemovesTheFileOfAModelThatIsNotInModelContext(): void
     {
         $this->command()->execute([]);
-        $old = $this->store()->index(MetadataStore::UNRELEASED)['Bench'];
+        $this->store()->write(['model' => 'Kiosk']);
 
         $tester = $this->command(new MetadataOverrides(['Bench' => ['omit' => ['name']]]));
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
 
-        $new = $this->store()->index(MetadataStore::UNRELEASED)['Bench'];
-        $this->assertNotSame($old, $new);
-        $this->assertNull($this->store()->file($old));
-        $this->assertStringContainsString(\sprintf('Removed %s, because no index has it.', $old), preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
+        $this->assertSame(['name'], $this->store()->metadata('Bench')['omitted'] ?? null);
+        $this->assertStringContainsString('Wrote the metadata of Bench to v7/Bench.json.', $display);
+        $this->assertStringContainsString('Removed v7/Kiosk.json, because ModelContext does not have Kiosk.', $display);
+        $this->assertNotContains('Kiosk', $this->store()->models());
     }
 
     public function testTheCheckFailsWhenTheFilesDoNotFitOrAModelCannotBeRead(): void
     {
         $this->command()->execute([]);
         $store = $this->store();
-        $index = $store->index(MetadataStore::UNRELEASED);
-        $store->writeIndex(MetadataStore::UNRELEASED, [...$index, 'Bench' => 'Bench-2026-01-01_00000000.json', 'Kiosk' => 'Kiosk-2026-01-01_00000000.json']);
+        $store->write(['model' => 'Bench']);
+        $store->write(['model' => 'Kiosk']);
         $this->failing = 'PublicToilet';
 
         $tester = $this->command(new MetadataOverrides(['ParkingSpot' => ['omit' => ['missing']]]));
 
         $this->assertSame(Command::FAILURE, $tester->execute(['--check' => true]));
         $display = preg_replace('/\s+/', ' ', $tester->getDisplay());
-        $this->assertStringContainsString('The metadata of Bench is not up to date.', $display);
+        $this->assertStringContainsString('The metadata of Bench in v7 is not up to date.', $display);
         $this->assertStringContainsString('Could not read PublicToilet at PublicToilet/v0.0.2:', $display);
         $this->assertStringContainsString('ParkingSpot@0.1.0 has no attribute "missing" to omit.', $display);
-        $this->assertStringContainsString('The index has Kiosk, but ModelContext does not.', $display);
+        $this->assertStringContainsString('v7 has Kiosk, but ModelContext does not.', $display);
     }
 
     public function testItWritesOnlyTheModelsInModelContextAndFailsIfTheConfigDoesNotFit(): void
@@ -140,7 +140,7 @@ class ModelMetadataCommandTest extends KernelTestCase
 
         $this->assertSame(Command::FAILURE, $tester->execute([]));
         $this->assertStringContainsString('Bench@0.0.1 has no attribute "missing" to omit.', preg_replace('/\s+/', ' ', $tester->getDisplay()));
-        $this->assertSame(['OffStreetParking', 'OnStreetParking', 'ParkingSpot'], array_keys($this->store()->index(MetadataStore::UNRELEASED)));
+        $this->assertSame(['OffStreetParking', 'OnStreetParking', 'ParkingSpot'], $this->store()->models());
     }
 
     private function command(?MetadataOverrides $overrides = null, ?ModelLocator $locator = null): CommandTester
@@ -162,7 +162,7 @@ class ModelMetadataCommandTest extends KernelTestCase
 
     private function store(): MetadataStore
     {
-        return new MetadataStore($this->directory, new MockClock('2026-12-01 12:00'));
+        return new MetadataStore($this->directory, 'v7');
     }
 
     private function gitHub(string $method, string $url): MockResponse

@@ -139,26 +139,33 @@ Enter describes the attributes that the data of each data model can have, with t
 recipient uses it to read the data, for example to select the form element for an attribute. The metadata is in
 `models/`:
 
-- `models/files/{model}-{date}_{hash}.json`: one file for each different metadata. The date is the day (UTC) when the
-  content appeared first, and the hash comes from the content. A file never changes.
-- `models/unreleased.json`: the file of each model, for the code that has no release yet.
+- `models/{version}/{model}.json`: the metadata of each model, for example `models/v1/Bench.json`.
+- `APP_MODELS_VERSION` in `.env`: the version that the code uses, for example `v1`.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
 for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVersion` (`$schemaVersion` of the model)
 and `source` (the ref and the URLs of the files of the model).
 
+The version of the metadata is not the version of a model, and not the release of enter. It goes up each time the
+metadata changes. A folder that is on `develop` never changes, because entities and readers use it. CI fails if a pull
+request changes such a folder. Do not change `APP_MODELS_VERSION` in `.env.local` or on a server.
+
 `src/Source/ModelContext.php` is the only place of the version of each model. It has the ref of each model (a tag
 or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. A branch, for
-example `master`, can change, so the app refuses it. After a change to `ModelContext` or to one of the config files
-below, run:
+example `master`, can change, so the app refuses it.
 
-``` shell
-task models:metadata
-```
+To change the metadata, for example after a change to `ModelContext` or to one of the config files below:
 
-The command fetches each model at its ref, makes the metadata, writes a new file if the content changed, and writes
-`models/unreleased.json`. `task models:metadata -- --check` makes the metadata again and fails if the files do not fit
-the code. Both need the network. CI runs the check.
+1. If the folder of `APP_MODELS_VERSION` is on `develop`, raise the version in `.env`, for example to `v2`.
+2. Run the command:
+
+   ``` shell
+   task models:metadata
+   ```
+
+The command fetches each model at its ref, makes the metadata, and writes the folder of the version.
+`task models:metadata -- --check` makes the metadata again and fails if the files do not fit the code. Both need the
+network. CI runs the check.
 
 The config is in two files in `config/packages/`:
 

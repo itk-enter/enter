@@ -11,13 +11,14 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
  * Writes and checks the metadata of the data models in ModelContext.
  *
  * build() fetches the version and the description of each model at its ref,
- * makes the metadata with the attributes of enter and the config, stores each
- * one as a file, and writes the index "unreleased". It removes the files that
- * no index has. If a model fails, the index keeps its old file.
+ * makes the metadata with the attributes of enter and the config, and writes
+ * one file for each model in the folder of APP_MODELS_VERSION. It removes the
+ * file of a model that ModelContext does not have. If a model fails, its old
+ * file stays.
  *
  * check() makes the metadata again, and tells each difference from the
- * stored files and the index. Both need the network. A ref is a tag or a
- * commit, so the fetched files do not change.
+ * files. Both need the network. A ref is a tag or a commit, so the fetched
+ * files do not change.
  */
 final readonly class MetadataBuilder
 {
@@ -36,8 +37,8 @@ final readonly class MetadataBuilder
     }
 
     /**
-     * Fetches each model in ModelContext, writes its metadata file and the
-     * index "unreleased", and removes the files that no index has.
+     * Fetches each model in ModelContext, and writes its metadata file in the
+     * folder of the version. It removes the files of the other models.
      *
      * @return list<string> the problems, or an empty list if the metadata of each model is written
      */
@@ -45,58 +46,44 @@ final readonly class MetadataBuilder
     {
         $logger ??= $this->logger;
         $errors = [];
-        $old = $this->store->index(MetadataStore::UNRELEASED);
-        $index = [];
+        $locations = $this->locator->locations();
 
-        foreach ($this->locator->locations() as $model => $location) {
+        foreach ($locations as $model => $location) {
             $metadata = $this->metadata($location, $errors);
-            if (null === $metadata) {
-                if (isset($old[$model])) {
-                    $index[$model] = $old[$model];
-                }
-                continue;
-            }
-
-            $index[$model] = $this->store->publish($metadata);
-            if ($index[$model] !== ($old[$model] ?? null)) {
-                $logger->info('The metadata of {model} is in {file}.', ['model' => $model, 'file' => $index[$model]]);
+            if (null !== $metadata && $this->store->write($metadata)) {
+                $logger->info('Wrote the metadata of {model} to {version}/{model}.json.', ['model' => $model, 'version' => $this->store->version()]);
             }
         }
 
-        $this->store->writeIndex(MetadataStore::UNRELEASED, $index);
-        foreach ($this->store->prune() as $file) {
-            $logger->info('Removed {file}, because no index has it.', ['file' => $file]);
+        foreach (array_diff($this->store->models(), array_keys($locations)) as $model) {
+            $this->store->remove($model);
+            $logger->info('Removed {version}/{model}.json, because ModelContext does not have {model}.', ['model' => $model, 'version' => $this->store->version()]);
         }
 
         return $errors;
     }
 
     /**
-     * Makes the metadata of each model again, and compares it with the stored
-     * files and the index. It writes nothing.
+     * Makes the metadata of each model again, and compares it with the files.
+     * It writes nothing.
      *
-     * @return list<string> the differences, or an empty list if the stored metadata fits the code
+     * @return list<string> the differences, or an empty list if the files fit the code
      */
     public function check(): array
     {
         $errors = [];
         $locations = $this->locator->locations();
-        $index = $this->store->index(MetadataStore::UNRELEASED);
+        $version = $this->store->version();
 
         foreach ($locations as $model => $location) {
             $metadata = $this->metadata($location, $errors);
-            if (null === $metadata) {
-                continue;
-            }
-
-            $file = $index[$model] ?? null;
-            if (null === $file || 1 !== preg_match(MetadataStore::FILE, $file, $matches) || $matches[1] !== $model || $matches[2] !== MetadataStore::hashOf($metadata) || $this->store->file($file) !== $metadata) {
-                $errors[] = \sprintf('The metadata of %s is not up to date. Run bin/console app:model:metadata.', $model);
+            if (null !== $metadata && $this->store->metadata($model) !== $metadata) {
+                $errors[] = \sprintf('The metadata of %s in %s is not up to date. Run bin/console app:model:metadata.', $model, $version);
             }
         }
 
-        foreach (array_diff_key($index, $locations) as $model => $file) {
-            $errors[] = \sprintf('The index has %s, but ModelContext does not. Run bin/console app:model:metadata.', $model);
+        foreach (array_diff($this->store->models(), array_keys($locations)) as $model) {
+            $errors[] = \sprintf('%s has %s, but ModelContext does not. Run bin/console app:model:metadata.', $version, $model);
         }
 
         return $errors;

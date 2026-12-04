@@ -1,4 +1,4 @@
-# 009: Metadata of the data models, versioned with the application
+# 009: Metadata of the data models, with a version of its own
 
 | Field              | Value                                                  |
 |--------------------|--------------------------------------------------------|
@@ -30,6 +30,7 @@ gets it.
 - Functional: a description that a recipient read does not change later.
 - Non-functional: no database, no broker and no network when a recipient reads a description.
 - Non-functional: few concepts for the developers who keep it.
+- Non-functional: the number of files grows with the changes, not with the releases.
 
 ### Options Considered
 
@@ -40,44 +41,47 @@ description of old versions, and a repository can change a schema and keep its v
 version of each data set at runtime.
 
 **Version by the release of the application, with a copy for each release.** One description of each model for each
-release, at `/models/{release}/{model}.json`. Each release has a full and fixed set, and the web server serves static
-files. But each release copies each description, also if nothing changed. After many releases, most files are copies.
+release, at `/models/{release}/{model}.json`. Each release has a full and fixed set. But each release copies each
+description, also if nothing changed. After many releases, most files are copies.
 
 **Version by the release of the application, with an index for each release.** Each different description is one
-file. Each release has an index that tells which file describes each model in that release. A release without changes
-adds only a small index. A recipient that starts from a release reads the index first.
+file, named by a hash of its content. Each release has an index that maps each model to its file. A release without
+changes adds only a small index. But the files need hashes, indexes, a release step that writes the index, and a
+removal of the files that no index has. A recipient reads the index first, and a file name does not tell a version.
+
+**A version of its own.** The descriptions have one version, for example `v3`, which goes up each time a description
+changes. All the descriptions of a version are in one folder, at `/models/{version}/{model}.json`. The release of the
+application does not change the version. A folder copies the descriptions that did not change, but only when another
+description changes.
 
 ## Decision
 
-The application versions the descriptions by its release, with an index for each release.
+The descriptions have a version of their own.
 
 Each description is one JSON file. It has each attribute of the model as the repository describes it, the attributes
-that the application adds, and the changes of the configuration. It also tells the version of the model, the tag or
-commit that it comes from, and the release that published it first. It tells what the data is, not how to show it.
-The recipient selects form elements and labels.
+that the application adds, and the changes of the configuration. It also tells the version of the model and the tag or
+commit that it comes from. It tells what the data is, not how to show it. The recipient selects form elements and
+labels.
 
-The name of a file is the model, the date when the content appeared first (UTC), and a hash of the content, for
-example `Kiosk-2026-12-01_398e89f1.json`. If the content exists already, the command uses that file and does not make
-a new one. A file never changes. The index of a release maps each model to its file. `latest` is the index of the
-newest release, and `unreleased` is the index for the code that has no release yet. The web server serves the files
-and the indexes as static files.
+The version is a setting in the committed environment file, for example `v3`. A command writes the folder of that
+version. A test fails if the folder does not match the code. A check on each pull request fails if the change edits
+a folder that the base branch has, so a merged folder never changes. A change to a description thus needs a new
+version. A server does not override the setting, because the code decides the descriptions.
 
-A command writes the files and the index `unreleased`. A test fails if they do not match the code. The release step
-copies `unreleased` to the index of the release and to `latest`. Each entity tells the release that made it.
+The web server serves the folders as static files. `/models/latest/` redirects to the folder of the setting. Each
+entity tells the version of the descriptions that the application used when it made the entity.
 
 The code keeps one list with the ref of each model and the addresses of its context and its schema. This list is the
 only place of the version of a model, and the data sets take their context from it. The command reads the schema at
 that ref. A ref on a branch is not accepted, because a branch can change.
 
-For example, a model "Kiosk" at version 1.2.0 gets a new attribute of the application in release 2.4.0. Release 2.5.0
-changes nothing:
+For example, a model "Kiosk" at version 1.2.0 gets a new attribute of the application. The version goes from `v2` to
+`v3`. A later release of the application without changes keeps `v3`:
 
-| Index          | `Kiosk`                          | Model version | Attribute `openingNote` |
-|----------------|----------------------------------|---------------|-------------------------|
-| `2.3.0`        | `Kiosk-2026-11-02_5c1d7e0a.json` | 1.2.0         | not there               |
-| `2.4.0`        | `Kiosk-2026-12-01_398e89f1.json` | 1.2.0         | there                   |
-| `2.5.0`        | `Kiosk-2026-12-01_398e89f1.json` | 1.2.0         | there                   |
-| `latest`       | `Kiosk-2026-12-01_398e89f1.json` | 1.2.0         | there                   |
+| Folder | Model version of `Kiosk` | Attribute `openingNote` |
+|--------|--------------------------|-------------------------|
+| `v2`   | 1.2.0                    | not there               |
+| `v3`   | 1.2.0                    | there                   |
 
 The configuration can omit attributes, give allowed values to a text attribute or fewer values to an attribute with
 allowed values, and describe the keys of `additionalInformation`. It cannot make a description that the model does
@@ -91,20 +95,21 @@ JSON-LD. They are not kept in the application database, because they depend only
 
 ### Positive
 
-- One version: the release of the application. A recipient does not have to combine a model version and a release.
-- A description never changes. A change to the configuration or to the code comes in a new file and a new release.
-- A release without changes adds only an index. The number of files grows only when a description changes.
+- One version, in one place. A recipient does not have to combine a model version and a release.
+- A description never changes. A change to the configuration or to the code comes in a new version.
+- A release without changes adds nothing. The number of folders grows only when a description changes.
+- The address tells the version, and the files have plain names. There are no hashes, indexes or release step.
 - Each data set must select a tag or a commit. A model cannot change without a change in the code.
 - The web server serves static files. The application has no code for the endpoints, and no lookup at runtime.
-- Each change to a description is a new file, which a review shows.
-- An entity tells its release, so a recipient finds the description of each entity.
+- An entity tells its version, so a recipient finds the description of each entity.
 
 ### Negative / Trade-offs
 
-- A recipient that starts from a release reads the index, then the file. The list of data sets links to the file.
-- The address of a file does not tell the release. The file and the indexes tell it.
-- The release step must write the index. If it does not, the release has no descriptions. A check on the release
-  branch prevents this.
+- A developer must raise the version when a description changes. The check on the pull request tells when.
+- A new version copies the descriptions that did not change.
+- The version does not tell if a change breaks a recipient. If a recipient needs this, the version can get a minor
+  part later, for example `v3.1`.
+- The web server and the application read the setting from the same file. An override for one of them only makes
+  the two disagree.
 - The list of the models and the keys of `additionalInformation` are kept by hand. A test finds a key that is
   missing from the test data, but not a key that the test data does not have.
-- An environment without a release, for example development, uses `unreleased`.
