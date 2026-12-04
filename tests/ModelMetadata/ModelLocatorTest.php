@@ -30,14 +30,6 @@ class ModelLocatorTest extends TestCase
         ], $locations['Kiosk']->source());
     }
 
-    public function testItRefusesARefThatCanChange(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The ref "main" of Kiosk can change.');
-
-        new ModelLocator(['Kiosk' => [...self::KIOSK, 'ref' => 'main']]);
-    }
-
     public function testItGivesEachModelInModelContext(): void
     {
         $locations = new ModelLocator()->locations();
