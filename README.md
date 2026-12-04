@@ -142,6 +142,7 @@ recipient uses it to read the data, for example to select the form element for a
 - `models/{version}/{model}.json`: the metadata of each model, for example `models/v1/Bench.json`.
 - `models/{version}/index.json`: the type of each model, as the broker gives it, with the path of its file and the
   version of the model. To find the metadata of a type from the broker, look up the type in the index.
+- `models/index.json`: each version, with the path of its index.
 - `APP_MODELS_VERSION` in `.env`: the version that the code uses, for example `v1`.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
@@ -193,9 +194,9 @@ Nginx serves the metadata as static files:
 - `/models/{version}/{model}.json`, for example `/models/v1/Bench.json`. A merged folder never changes, so the file
   can be cached for a long time.
 - `/models/{version}/index.json`: the type of each model, with the path of its file.
-- `/models/latest/` redirects to the version that the code uses, for example `/models/latest/index.json` to
+- `/models/latest/{file}` redirects to the version that the code uses, for example `/models/latest/index.json` to
   `/models/v1/index.json`.
-- `/models/` lists the versions, and `/models/{version}/` lists the files of a version, as JSON.
+- `/models/index.json`: each version, with the path of its index.
 
 Each data set in `/sources.json` has `model_version` and `metadata_url`, in the version that the code uses.
 Each entity has `metadataVersion`, the version of the metadata that the app used when it made the entity. A recipient
