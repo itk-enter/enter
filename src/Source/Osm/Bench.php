@@ -6,6 +6,7 @@ namespace App\Source\Osm;
 
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 
 /**
  * Public benches in Aarhus Municipality.
@@ -33,7 +34,7 @@ DATA,
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: 'Bench',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.1/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::BENCH,
     updateFrequency: 'continuous',
     licence: 'https://opendatacommons.org/licenses/odbl/1-0/',
 

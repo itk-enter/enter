@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Test\Source\MtmSpatialMaps;
 
 use App\Source\DataType;
+use App\Source\ModelContext;
 use App\Source\MtmSpatialMaps\AbstractOnStreetParking;
 use App\Test\Source\TestDefinition;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -22,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/geo+json',
     crs: 'EPSG:25832',
     model: self::ON_STREET_PARKING,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: ModelContext::PARKING,
     omittedFields: [
         'ident' => 'Code of varying shape (single letters, numbers, pairs of numbers); its meaning is not documented and not confirmed by the data owner.',
         'oprettet_af' => 'Directory username of the municipal employee who created the record.',

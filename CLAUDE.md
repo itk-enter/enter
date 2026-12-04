@@ -19,7 +19,8 @@ The application does two jobs:
   set. An attribute that no approach settles stays out of the entity. Its values go into
   `additionalInformation.conflicts`. The merges run as a job of their own, with `app:conflation:run`.
 
-The data sets are published on `/sources` and `/sources.json`. The `/test` page shows the test data sets on a map.
+The data sets are published on `/sources` and `/sources.json`. The metadata of the data models is in `models/`. The
+`/test` page shows the test data sets on a map.
 
 ## Tech stack
 
@@ -46,6 +47,7 @@ The data sets are published on `/sources` and `/sources.json`. The `/test` page 
 bin/                  Symfony console entry
 config/               Symfony configuration (packages, routes, services)
 migrations/           Doctrine Migrations, one class for each change of the schema
+models/               The metadata of the data models, one folder for each version. app:model:metadata writes it
 public/               Web root
 src/
   Broker/             NgsiLdBroker: upsert, delete and read entities in the broker
@@ -63,6 +65,7 @@ src/
   Import/             SourcesImporter and the import events
     History/          The import history: Feed, SourceImport, EntityChange and ImportRecorder
   Merge/              The merges that the app publishes
+  ModelMetadata/      The metadata of the data models: locations, generator, builder, store and config
   Ngsi/               NgsiEntity, one entity in normalized NGSI-LD
   Source/             One class per source, with its #[Definition]
   SourceImporter/     Reads a feed and imports it, one importer per feed type
@@ -218,6 +221,13 @@ Give `@param` and `@return` when they tell more than the signature, for example 
 - The id of a test source or a test merge starts with `test:`. A test merge reads only test data sets. A merge
   without the prefix reads only the published data sets. Test classes are in `src/Test/` and are registered only in
   `dev` and `test`.
+- Give the `contextUrl` of a source as a constant of `ModelContext`. The production source and its test source use
+  the same constant. `ModelContext` is the only place of the version of a model. A new model needs an entry in
+  `ModelContext::MODELS`.
+- If a source or a merge puts a new key in `additionalInformation`, describe the key and its type under the model in
+  `config/packages/model_metadata.yaml`. `EntitiesFitTheMetadataTest` fails if a key is missing, or if an entity has
+  an attribute that the model does not have. Give each new source a test source with a fixture, so that the test
+  sees its entities.
 - Do not write an ADR for a new source. Write an ADR only for a decision that applies to more than one source.
 
 ### Pages follow the design system

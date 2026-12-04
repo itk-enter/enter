@@ -6,6 +6,7 @@ namespace App\Source\Osm;
 
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 
 /**
  * Public toilets in Aarhus Municipality.
@@ -33,7 +34,7 @@ DATA,
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: 'PublicToilet',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::PUBLIC_TOILET,
     updateFrequency: 'continuous',
     licence: 'https://opendatacommons.org/licenses/odbl/1-0/',
 

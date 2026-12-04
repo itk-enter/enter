@@ -6,6 +6,7 @@ namespace App\Source\MtmGmPark;
 
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 
 /**
  * Picnic tables with benches in the parks, forests and streets of Aarhus
@@ -24,7 +25,7 @@ use App\Source\Definition;
     mediaType: 'application/geo+json',
     crs: 'EPSG:4326',
     model: 'Bench',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.1/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::BENCH,
     updateFrequency: 'continuous',
 
     licence: null,

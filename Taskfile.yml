@@ -123,6 +123,13 @@ tasks:
       vars:
         TASK_ARGS: app:source:import-all
 
+  models:metadata:
+    desc: 'Write the metadata of the data models to models/{APP_MODELS_VERSION}/. Give `-- --check` to check the files'
+    cmd:
+      task: console
+      vars:
+        TASK_ARGS: app:model:metadata
+
   coding-standards:apply:
     desc: 'Apply coding standards'
     cmds:
