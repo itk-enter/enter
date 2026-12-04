@@ -16,7 +16,7 @@
     {% set definition = source.definition %}
     <p class="page-meta">
         <code>{{ definition.id }}</code> · {{ 'facts.model'|trans }}
-        <twig:Source:ModelLink :model="definition.model" :url="definition.modelUrl" />
+        <twig:Source:ModelLink :model="definition.model" :url="definition.modelUrl" :metadata="metadata" />
     </p>
 
     {% if histories is null %}
