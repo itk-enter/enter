@@ -124,24 +124,11 @@ tasks:
         TASK_ARGS: app:source:import-all
 
   models:metadata:
-    desc: 'Write the metadata of the data models to models/. Give `-- --check` to check the files without the network'
+    desc: 'Write the metadata of the data models to models/{APP_MODELS_VERSION}/. Give `-- --check` to check the files'
     cmd:
       task: console
       vars:
         TASK_ARGS: app:model:metadata
-
-  models:release:
-    desc: 'Make the metadata part of the release of this release or hotfix branch, for example release/1.2.0'
-    vars:
-      RELEASE:
-        sh: git rev-parse --abbrev-ref HEAD | sed -E 's#^(release|hotfix)/##'
-    preconditions:
-      - sh: git rev-parse --abbrev-ref HEAD | grep -Eq '^(release|hotfix)/'
-        msg: 'Run this task on a release or hotfix branch, for example release/1.2.0.'
-    cmd:
-      task: console
-      vars:
-        TASK_ARGS: app:model:release {{.RELEASE}}
 
   coding-standards:apply:
     desc: 'Apply coding standards'

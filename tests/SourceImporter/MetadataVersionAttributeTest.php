@@ -23,22 +23,22 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
- * Tests that each entity tells the release of enter that made it, if the code
- * has a release.
+ * Tests that each entity tells the version of the metadata when the app made
+ * it.
  */
-class ReleaseAttributeTest extends TestCase
+class MetadataVersionAttributeTest extends TestCase
 {
-    public function testTheImportGivesEachEntityTheRelease(): void
+    public function testTheImportGivesEachEntityTheMetadataVersion(): void
     {
-        $this->assertSame(['type' => 'Property', 'value' => '1.2.0'], $this->import('1.2.0')[AbstractSourceImporter::RELEASE_ATTRIBUTE] ?? null);
+        $this->assertSame(['type' => 'Property', 'value' => 'v3'], $this->import('v3')[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null);
     }
 
-    public function testTheImportGivesNoReleaseWithoutARelease(): void
+    public function testTheImportGivesNoMetadataVersionWithoutOne(): void
     {
-        $this->assertArrayNotHasKey(AbstractSourceImporter::RELEASE_ATTRIBUTE, $this->import(null));
+        $this->assertArrayNotHasKey(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $this->import(null));
     }
 
-    public function testAMergeGivesEachMergedEntityTheRelease(): void
+    public function testAMergeGivesEachMergedEntityTheMetadataVersion(): void
     {
         $entity = new MergedEntity('urn:ngsi-ld:PublicToilet:a-1', ['type' => 'Point', 'coordinates' => [10.21, 56.15]], [], ['urn:ngsi-ld:PublicToilet:a-1']);
         $conflation = new Conflation(
@@ -50,13 +50,13 @@ class ReleaseAttributeTest extends TestCase
             mergeByLocation: new OneToOneClosestFirst(radius: 10.0),
         );
 
-        $this->assertSame(['type' => 'Property', 'value' => '1.2.0'], new MergedEntityFactory('1.2.0')->create($conflation, $entity)->toPayload([])[AbstractSourceImporter::RELEASE_ATTRIBUTE] ?? null);
-        $this->assertArrayNotHasKey(AbstractSourceImporter::RELEASE_ATTRIBUTE, new MergedEntityFactory()->create($conflation, $entity)->toPayload([]));
+        $this->assertSame(['type' => 'Property', 'value' => 'v3'], new MergedEntityFactory('v3')->create($conflation, $entity)->toPayload([])[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null);
+        $this->assertArrayNotHasKey(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, new MergedEntityFactory()->create($conflation, $entity)->toPayload([]));
     }
 
-    public function testAMergeDoesNotCompareTheReleasesOfTheRecords(): void
+    public function testAMergeDoesNotCompareTheMetadataVersionsOfTheRecords(): void
     {
-        $this->assertContains(AbstractSourceImporter::RELEASE_ATTRIBUTE, ConflationFetcher::LEFT_OUT);
+        $this->assertContains(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, ConflationFetcher::LEFT_OUT);
     }
 
     /**
@@ -64,7 +64,7 @@ class ReleaseAttributeTest extends TestCase
      *
      * @return array<string, mixed> the upserted entity
      */
-    private function import(?string $release): array
+    private function import(?string $metadataVersion): array
     {
         $upserted = [];
         $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$upserted): MockResponse {
@@ -87,7 +87,7 @@ class ReleaseAttributeTest extends TestCase
             }
         };
 
-        new GetJsonSourceImporter($reader, new NgsiLdBroker($client, 'http://broker.example'), new Wgs84Transformer(), [], new NullLogger(), release: $release)->import(new OnStreetParking());
+        new GetJsonSourceImporter($reader, new NgsiLdBroker($client, 'http://broker.example'), new Wgs84Transformer(), [], new NullLogger(), metadataVersion: $metadataVersion)->import(new OnStreetParking());
 
         self::assertCount(1, $upserted);
 

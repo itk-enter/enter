@@ -50,10 +50,11 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
     public const string SOURCE_ID_ATTRIBUTE = 'sourceId';
 
     /**
-     * The attribute that holds the release of enter that made the entity.
-     * The metadata of the model in that release describes the entity.
+     * The attribute that holds the version of the metadata, for example "v1",
+     * when the app made the entity. The metadata of the model in that version
+     * describes the entity.
      */
-    public const string RELEASE_ATTRIBUTE = 'enterRelease';
+    public const string METADATA_VERSION_ATTRIBUTE = 'metadataVersion';
 
     /**
      * The start of the id of a test source, and of the local part of the id
@@ -69,10 +70,10 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
 
     /**
      * @param list<string> $contextUrls
-     * @param float        $sweepLimit  the largest share of the entities of the source that one import may delete,
-     *                                  from 0 to 1
-     * @param string|null  $release     the release of enter, or null if the code has no release. The import gives
-     *                                  each entity the release, if there is one
+     * @param float        $sweepLimit      the largest share of the entities of the source that one import may delete,
+     *                                      from 0 to 1
+     * @param string|null  $metadataVersion the version of the metadata, for example "v1". The import gives each
+     *                                      entity the version, if it is not null
      */
     public function __construct(
         private readonly SourceReaderInterface $reader,
@@ -83,8 +84,8 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
         LoggerInterface $logger,
         #[Autowire(env: 'float:APP_IMPORT_SWEEP_LIMIT')]
         private readonly float $sweepLimit = 0.2,
-        #[Autowire(param: 'app.release')]
-        private readonly ?string $release = null,
+        #[Autowire(env: 'APP_MODELS_VERSION')]
+        private readonly ?string $metadataVersion = null,
     ) {
         $this->setLogger($logger);
     }
@@ -131,8 +132,8 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
             $this->info('The import adds {entity} to the payload', ['entity' => $entity->id()]);
             $ids[] = $entity->id();
             $entity->setProperty(self::SOURCE_ID_ATTRIBUTE, $source->definition->id);
-            if (null !== $this->release) {
-                $entity->setProperty(self::RELEASE_ATTRIBUTE, $this->release);
+            if (null !== $this->metadataVersion) {
+                $entity->setProperty(self::METADATA_VERSION_ATTRIBUTE, $this->metadataVersion);
             }
             $payload[] = $entity->toPayload($contextUrls);
         }

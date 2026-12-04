@@ -21,13 +21,6 @@ jobs:
             - name: Create docker network
               run: docker network create frontend
 
-            # A release or hotfix branch must have the metadata of its release. ReleaseFilesTest checks the files.
-            - name: Check that the release step ran
-              if: startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/')
-              run: |
-                  grep -qx "    app.release: '${GITHUB_HEAD_REF#*/}'" config/packages/release.yaml \
-                      || { echo "Run task models:release on ${GITHUB_HEAD_REF}."; exit 1; }
-
             - name: Code analysis
               run: task code-analysis
 
@@ -37,6 +30,18 @@ jobs:
             # Fetches the data models, makes the metadata again and compares it with the files in models/.
             - name: Check the metadata of the data models
               run: task models:metadata -- --check
+
+            # A folder of a version in models/ never changes after the merge, because entities and readers use it.
+            # The checkout of a pull request is the merge with the base branch, so the diff shows only this change.
+            - name: Check that the metadata of a merged version did not change
+              if: github.event_name == 'pull_request'
+              run: |
+                  git fetch --depth=1 origin "${{ github.base_ref }}"
+                  changed=$(git diff --name-only --diff-filter=MDR FETCH_HEAD HEAD -- models/)
+                  if [ -n "$changed" ]; then
+                      echo "::error::These files are on ${{ github.base_ref }} already: $changed. Raise APP_MODELS_VERSION in .env and run task models:metadata."
+                      exit 1
+                  fi
 
             # The "Run tests" step started phpfpm with --no-deps. Thus phpfpm runs, but mariadb does not.
             # Start mariadb and wait for its healthcheck before the console connects to the database.

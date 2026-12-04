@@ -4,20 +4,17 @@ declare(strict_types=1);
 
 namespace App\ModelMetadata;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Keeps the metadata of the data models as JSON files in models/.
+ * Keeps the metadata of the data models as JSON files in models/, with one
+ * folder for each version of the metadata.
  *
- * - files/{model}-{date}_{hash}.json: one file for each different metadata.
- *   The date is the day (UTC) when the content appeared first, and the hash
- *   comes from the content. A file never changes. A file that no index has
- *   goes, see prune().
- * - {index}.json, for example unreleased.json: the file of each model.
+ * The version is APP_MODELS_VERSION in .env, for example "v1". The command
+ * app:model:metadata writes the folder of that version. A folder that is on
+ * the base branch never changes. To change the metadata, raise the version.
  *
- * Example: the metadata of "Bench" is in files/Bench-2026-12-01_398e89f1.json,
- * and unreleased.json has {"Bench": "Bench-2026-12-01_398e89f1.json"}.
+ * Example: the metadata of "Bench" in version v1 is in models/v1/Bench.json.
  */
 final readonly class MetadataStore
 {
@@ -27,144 +24,106 @@ final readonly class MetadataStore
     public const string MODEL = '/^[A-Za-z][A-Za-z0-9]*$/';
 
     /**
-     * A version, for example "0.0.2".
+     * The version of a model, for example "0.0.2".
      */
     public const string VERSION = '/^\d+\.\d+\.\d+$/';
 
     /**
-     * The name of a metadata file, for example "Bench-2026-12-01_398e89f1.json".
+     * The version of the metadata, for example "v1".
      */
-    public const string FILE = '/^([A-Za-z][A-Za-z0-9]*)-\d{4}-\d{2}-\d{2}_([0-9a-f]{8})\.json$/';
+    public const string METADATA_VERSION = '/^v\d+$/';
 
     /**
-     * The name of an index, for example "unreleased" or "releases/1.2.0".
-     */
-    public const string INDEX = '#^(unreleased|latest|releases/[0-9A-Za-z.-]+)$#';
-
-    /**
-     * The index of the metadata of the code that has no release yet.
-     */
-    public const string UNRELEASED = 'unreleased';
-
-    /**
-     * Makes the store for the files in a directory, with a clock for the date
-     * in the name of a new file.
+     * Makes the store for the files in a directory, with the version of the
+     * metadata that the code uses.
+     *
+     * @throws \InvalidArgumentException if the version is not of the form "v1"
      */
     public function __construct(
         #[Autowire('%kernel.project_dir%/models')]
         private string $directory,
-        private ClockInterface $clock,
+        #[Autowire(env: 'APP_MODELS_VERSION')]
+        private string $version,
     ) {
+        if (1 !== preg_match(self::METADATA_VERSION, $version)) {
+            throw new \InvalidArgumentException(\sprintf('APP_MODELS_VERSION is "%s", but it must be of the form "v1".', $version));
+        }
     }
 
     /**
-     * Stores the metadata of a model, and gets the name of its file. If a file
-     * has the same content, the store uses that file.
+     * The version of the metadata that the code uses, for example "v1".
+     */
+    public function version(): string
+    {
+        return $this->version;
+    }
+
+    /**
+     * Writes the metadata of a model to the folder of the version.
      *
      * @param array<string, mixed> $metadata the metadata, with "model"
+     *
+     * @return bool true if the file changed, false if it had the same content
      */
-    public function publish(array $metadata): string
+    public function write(array $metadata): bool
     {
-        $model = self::model((string) $metadata['model']);
-        $hash = self::hashOf($metadata);
-        $existing = glob(\sprintf('%s/files/%s-*_%s.json', $this->directory, $model, $hash)) ?: [];
-        if ([] !== $existing) {
-            return basename($existing[0]);
+        $path = $this->path((string) $metadata['model']);
+        $json = self::encode($metadata);
+        if (is_file($path) && file_get_contents($path) === $json) {
+            return false;
         }
 
-        $name = \sprintf('%s-%s_%s.json', $model, $this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d'), $hash);
-        $this->writeJson($this->directory.'/files/'.$name, $metadata);
+        if (!is_dir(\dirname($path))) {
+            mkdir(\dirname($path), recursive: true);
+        }
+        file_put_contents($path, $json);
 
-        return $name;
+        return true;
     }
 
     /**
-     * Reads one metadata file by its name.
+     * Gets the metadata of a model in the version.
      *
-     * @return array<string, mixed>|null the metadata in a file, or null if the file does not exist
-     *
-     * @throws \InvalidArgumentException if the name is not the name of a metadata file
+     * @return array<string, mixed>|null the metadata, or null if the version has no file for the model
      */
-    public function file(string $name): ?array
+    public function metadata(string $model): ?array
     {
-        if (1 !== preg_match(self::FILE, $name)) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is not the name of a metadata file.', $name));
+        $path = $this->path($model);
+        if (!is_file($path)) {
+            return null;
         }
 
-        return $this->readJson($this->directory.'/files/'.$name);
+        /** @var array<string, mixed> $data */
+        $data = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
+
+        return $data;
     }
 
     /**
-     * Reads an index, for example "unreleased".
+     * Gets the models that have a file in the version.
      *
-     * @return array<string, string> the file of each model in an index, sorted by model
+     * @return list<string> the models, sorted
      */
-    public function index(string $index): array
+    public function models(): array
     {
-        /** @var array<string, string> $files */
-        $files = $this->readJson($this->indexPath($index)) ?? [];
+        $models = array_map(
+            static fn (string $path): string => basename($path, '.json'),
+            glob(\sprintf('%s/%s/*.json', $this->directory, $this->version)) ?: [],
+        );
+        sort($models);
 
-        return $files;
+        return $models;
     }
 
     /**
-     * Writes an index, sorted by model.
-     *
-     * @param array<string, string> $files the file of each model
+     * Removes the file of a model from the version.
      */
-    public function writeIndex(string $index, array $files): void
+    public function remove(string $model): void
     {
-        ksort($files);
-        $this->writeJson($this->indexPath($index), $files);
-    }
-
-    /**
-     * Removes the metadata files that no index has. A file of a release
-     * stays, because the index of the release has it. A file that only the
-     * index "unreleased" had, before a change, goes.
-     *
-     * @return list<string> the names of the removed files
-     */
-    public function prune(): array
-    {
-        $kept = [];
-        foreach (['unreleased.json', 'latest.json', 'releases/*.json'] as $pattern) {
-            foreach (glob($this->directory.'/'.$pattern) ?: [] as $path) {
-                $kept = [...$kept, ...array_values($this->index(substr($path, \strlen($this->directory) + 1, -\strlen('.json'))))];
-            }
+        $path = $this->path($model);
+        if (is_file($path)) {
+            unlink($path);
         }
-
-        $removed = [];
-        foreach (glob($this->directory.'/files/*.json') ?: [] as $path) {
-            if (!\in_array(basename($path), $kept, true)) {
-                unlink($path);
-                $removed[] = basename($path);
-            }
-        }
-
-        return $removed;
-    }
-
-    /**
-     * Gets the metadata of a model in an index.
-     *
-     * @return array<string, mixed>|null the metadata, or null if the index has no file for the model
-     */
-    public function metadata(string $model, string $index = self::UNRELEASED): ?array
-    {
-        $name = $this->index($index)[$model] ?? null;
-
-        return null === $name ? null : $this->file($name);
-    }
-
-    /**
-     * The hash in the name of a metadata file: the first 8 characters of the SHA-256 of the JSON.
-     *
-     * @param array<string, mixed> $metadata
-     */
-    public static function hashOf(array $metadata): string
-    {
-        return substr(hash('sha256', self::encode($metadata)), 0, 8);
     }
 
     /**
@@ -178,62 +137,16 @@ final readonly class MetadataStore
     }
 
     /**
-     * Gives the path of the file of an index.
-     *
-     * @throws \InvalidArgumentException if the name is not an index
-     */
-    private function indexPath(string $index): string
-    {
-        if (1 !== preg_match(self::INDEX, $index)) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is not an index.', $index));
-        }
-
-        return \sprintf('%s/%s.json', $this->directory, $index);
-    }
-
-    /**
-     * Checks that a name is the name of a model, and gives it back.
+     * Gives the path of the file of a model in the version.
      *
      * @throws \InvalidArgumentException if the name of the model can point outside the directory
      */
-    private static function model(string $model): string
+    private function path(string $model): string
     {
         if (1 !== preg_match(self::MODEL, $model)) {
             throw new \InvalidArgumentException(\sprintf('"%s" is not a model.', $model));
         }
 
-        return $model;
-    }
-
-    /**
-     * Reads a JSON file.
-     *
-     * @return array<string, mixed>|null
-     */
-    private function readJson(string $path): ?array
-    {
-        if (!is_file($path)) {
-            return null;
-        }
-
-        /** @var array<string, mixed> $data */
-        $data = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
-
-        return $data;
-    }
-
-    /**
-     * Writes a JSON file, and makes its directory if the directory does not
-     * exist.
-     *
-     * @param array<string, mixed> $data
-     */
-    private function writeJson(string $path, array $data): void
-    {
-        if (!is_dir(\dirname($path))) {
-            mkdir(\dirname($path), recursive: true);
-        }
-
-        file_put_contents($path, self::encode($data));
+        return \sprintf('%s/%s/%s.json', $this->directory, $this->version, $model);
     }
 }

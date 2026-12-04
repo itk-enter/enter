@@ -6,19 +6,15 @@ namespace App\Tests\ModelMetadata;
 
 use App\ModelMetadata\MetadataStore;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
 
 class MetadataStoreTest extends TestCase
 {
     private string $directory;
 
-    private MockClock $clock;
-
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir().'/model-metadata-'.bin2hex(random_bytes(4));
-        $this->clock = new MockClock('2026-12-01 23:30', 'Europe/Copenhagen');
     }
 
     protected function tearDown(): void
@@ -26,84 +22,60 @@ class MetadataStoreTest extends TestCase
         new Filesystem()->remove($this->directory);
     }
 
-    public function testItNamesAFileByTheModelTheDateInUtcAndTheHash(): void
+    public function testItWritesTheFileOfAModelInTheFolderOfTheVersion(): void
     {
         $store = $this->store();
         $metadata = ['model' => 'Kiosk', 'url' => 'https://example.com/ø'];
 
-        $name = $store->publish($metadata);
+        $this->assertTrue($store->write($metadata));
 
-        $this->assertSame('Kiosk-2026-12-01_'.MetadataStore::hashOf($metadata).'.json', $name);
-        $this->assertSame($metadata, $store->file($name));
-        $this->assertStringEqualsFile($this->directory.'/files/'.$name, "{\n    \"model\": \"Kiosk\",\n    \"url\": \"https://example.com/ø\"\n}\n");
+        $this->assertSame('v2', $store->version());
+        $this->assertSame($metadata, $store->metadata('Kiosk'));
+        $this->assertStringEqualsFile($this->directory.'/v2/Kiosk.json', "{\n    \"model\": \"Kiosk\",\n    \"url\": \"https://example.com/ø\"\n}\n");
     }
 
-    public function testItKeepsTheFirstFileOfTheSameContent(): void
+    public function testItTellsIfTheFileChanged(): void
     {
         $store = $this->store();
-        $first = $store->publish(['model' => 'Kiosk', 'n' => 1]);
+        $store->write(['model' => 'Kiosk', 'n' => 1]);
 
-        $this->clock->modify('+3 days');
-
-        $this->assertSame($first, $store->publish(['model' => 'Kiosk', 'n' => 1]));
-        $this->assertStringStartsWith('Kiosk-2026-12-04_', $store->publish(['model' => 'Kiosk', 'n' => 2]));
+        $this->assertFalse($store->write(['model' => 'Kiosk', 'n' => 1]));
+        $this->assertTrue($store->write(['model' => 'Kiosk', 'n' => 2]));
     }
 
-    public function testItWritesAndReadsAnIndexAndTheMetadataOfAModel(): void
+    public function testItListsAndRemovesTheModelsOfTheVersionOnly(): void
     {
         $store = $this->store();
-        $name = $store->publish(['model' => 'Kiosk']);
+        $store->write(['model' => 'Stall']);
+        $store->write(['model' => 'Kiosk']);
+        new MetadataStore($this->directory, 'v1')->write(['model' => 'Booth']);
 
-        $this->assertSame([], $store->index(MetadataStore::UNRELEASED));
-        $this->assertNull($store->metadata('Kiosk'));
+        $this->assertSame(['Kiosk', 'Stall'], $store->models());
 
-        $store->writeIndex('releases/1.2.0', ['Stall' => 'Stall-2026-01-01_00000000.json', 'Kiosk' => $name]);
+        $store->remove('Stall');
+        $store->remove('Stall');
 
-        $this->assertSame(['Kiosk', 'Stall'], array_keys($store->index('releases/1.2.0')));
-        $this->assertSame(['model' => 'Kiosk'], $store->metadata('Kiosk', 'releases/1.2.0'));
-        $this->assertNull($store->file('Stall-2026-01-01_00000000.json'));
+        $this->assertSame(['Kiosk'], $store->models());
+        $this->assertNull($store->metadata('Stall'));
+        $this->assertSame(['Booth'], new MetadataStore($this->directory, 'v1')->models());
     }
 
-    public function testItRemovesTheFilesThatNoIndexHas(): void
-    {
-        $store = $this->store();
-        $released = $store->publish(['model' => 'Kiosk', 'n' => 1]);
-        $latest = $store->publish(['model' => 'Kiosk', 'n' => 2]);
-        $unreleased = $store->publish(['model' => 'Kiosk', 'n' => 3]);
-        $old = $store->publish(['model' => 'Kiosk', 'n' => 4]);
-        $store->writeIndex('releases/1.0.0', ['Kiosk' => $released]);
-        $store->writeIndex('latest', ['Kiosk' => $latest]);
-        $store->writeIndex(MetadataStore::UNRELEASED, ['Kiosk' => $unreleased]);
-
-        $this->assertSame([$old], $store->prune());
-        $this->assertNull($store->file($old));
-        $this->assertNotNull($store->file($released));
-        $this->assertSame([], $store->prune());
-    }
-
-    public function testItRefusesANameThatCanPointOutsideTheDirectory(): void
+    public function testItRefusesAVersionThatIsNotOfTheFormV1(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        $this->store()->file('../Kiosk-2026-12-01_00000000.json');
-    }
-
-    public function testItRefusesAnIndexThatIsNotAnIndex(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-
-        $this->store()->index('../secrets');
+        new MetadataStore($this->directory, '1.2.0');
     }
 
     public function testItRefusesAModelThatCanPointOutsideTheDirectory(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        $this->store()->publish(['model' => '../Kiosk']);
+        $this->store()->write(['model' => '../Kiosk']);
     }
 
     private function store(): MetadataStore
     {
-        return new MetadataStore($this->directory, $this->clock);
+        return new MetadataStore($this->directory, 'v2');
     }
 }

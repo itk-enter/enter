@@ -6,7 +6,6 @@ namespace App\Tests\Controller;
 
 use App\ModelMetadata\MetadataStore;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -31,7 +30,7 @@ class SourcesModelVersionTest extends WebTestCase
     public function testADataSetWithoutMetadataHasNoVersion(): void
     {
         $client = static::createClient();
-        static::getContainer()->set(MetadataStore::class, new MetadataStore(sys_get_temp_dir().'/no-metadata-'.bin2hex(random_bytes(4)), new MockClock()));
+        static::getContainer()->set(MetadataStore::class, new MetadataStore(sys_get_temp_dir().'/no-metadata-'.bin2hex(random_bytes(4)), 'v1'));
         $client->request(Request::METHOD_GET, '/sources.json');
         $dataSets = array_column(json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR), null, 'id');
 
@@ -49,12 +48,10 @@ class SourcesModelVersionTest extends WebTestCase
     }
 
     /**
-     * The URL of the metadata file of a model in models/unreleased.json.
+     * The URL of the metadata file of a model, in the version that the code uses.
      */
     private static function url(string $model): string
     {
-        $index = json_decode((string) file_get_contents(\dirname(__DIR__, 2).'/models/unreleased.json'), true, flags: \JSON_THROW_ON_ERROR);
-
-        return 'http://localhost/models/files/'.$index[$model];
+        return \sprintf('http://localhost/models/%s/%s.json', $_SERVER['APP_MODELS_VERSION'] ?? $_ENV['APP_MODELS_VERSION'], $model);
     }
 }

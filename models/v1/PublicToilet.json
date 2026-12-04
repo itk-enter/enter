@@ -1235,8 +1235,8 @@
             },
             "origin": "enter"
         },
-        "enterRelease": {
-            "description": "The release of enter that made the entity, for example \"1.2.0\". The metadata of the model in /models/releases/{release}.json describes the entity. An entity that enter made before a release has no value.",
+        "metadataVersion": {
+            "description": "The version of the metadata when enter made the entity, for example \"v1\". The metadata of the model in /models/{metadataVersion}/ describes the entity.",
             "type": "string",
             "x-ngsi": {
                 "type": "Property"

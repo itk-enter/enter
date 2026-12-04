@@ -47,7 +47,7 @@ Nginx serves it on `/models/`. The `/test` page shows the test data sets on a ma
 bin/                  Symfony console entry
 config/               Symfony configuration (packages, routes, services)
 migrations/           Doctrine Migrations, one class for each change of the schema
-models/               The metadata of the data models: files and indexes. app:model:metadata writes it
+models/               The metadata of the data models, one folder for each version. app:model:metadata writes it
 public/               Web root
 src/
   Broker/             NgsiLdBroker: upsert, delete and read entities in the broker

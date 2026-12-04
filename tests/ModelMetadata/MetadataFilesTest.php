@@ -19,29 +19,24 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 class MetadataFilesTest extends KernelTestCase
 {
-    public function testTheIndexHasAFileForEachModelInModelContext(): void
+    public function testTheVersionHasAFileForEachModelInModelContext(): void
     {
-        $index = static::getContainer()->get(MetadataStore::class)->index(MetadataStore::UNRELEASED);
+        $store = static::getContainer()->get(MetadataStore::class);
         $models = array_keys(ModelContext::MODELS);
         sort($models);
 
-        $this->assertSame($models, array_keys($index), 'Run bin/console app:model:metadata.');
+        $this->assertSame($models, $store->models(), 'Run bin/console app:model:metadata.');
     }
 
-    public function testEachFileOfAnIndexExistsAndHasTheHashOfItsContent(): void
+    public function testEachFileHasTheMetadataOfTheModelInItsName(): void
     {
         $directory = static::getContainer()->getParameter('kernel.project_dir').'/models';
-        $store = static::getContainer()->get(MetadataStore::class);
 
-        foreach (glob($directory.'/{unreleased,latest,releases/*}.json', \GLOB_BRACE) ?: [] as $path) {
-            foreach ((array) json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR) as $model => $file) {
-                $this->assertMatchesRegularExpression(MetadataStore::FILE, (string) $file);
-                preg_match(MetadataStore::FILE, (string) $file, $matches);
-                $metadata = $store->file((string) $file);
+        foreach (glob($directory.'/*/*.json') ?: [] as $path) {
+            $this->assertMatchesRegularExpression(MetadataStore::METADATA_VERSION, basename(\dirname($path)));
+            $metadata = (array) json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
 
-                $this->assertNotNull($metadata, \sprintf('%s has %s, but the file does not exist.', basename($path), $file));
-                $this->assertSame([$model, MetadataStore::hashOf($metadata)], [$matches[1], $matches[2]], \sprintf('%s does not fit its content.', $file));
-            }
+            $this->assertSame(basename($path, '.json'), $metadata['model'] ?? null, \sprintf('%s does not fit its content.', $path));
         }
     }
 
@@ -50,7 +45,7 @@ class MetadataFilesTest extends KernelTestCase
         $attributes = static::getContainer()->get(MetadataGenerator::class)->enterAttributes();
 
         $this->assertArrayHasKey(AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $attributes);
-        $this->assertArrayHasKey(AbstractSourceImporter::RELEASE_ATTRIBUTE, $attributes);
+        $this->assertArrayHasKey(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $attributes);
         $this->assertArrayHasKey(MergedEntityFactory::CONFLICTS, $attributes[ConflationFetcher::ADDITIONAL_INFORMATION]['properties'] ?? []);
     }
 }

@@ -56,12 +56,12 @@ final readonly class MergedEntityFactory
     public const string PROVENANCE = 'seeAlso';
 
     /**
-     * @param string|null $release the release of enter, or null if the code has no release. Each merged entity gets
-     *                             the release, if there is one
+     * @param string|null $metadataVersion the version of the metadata, for example "v1". Each merged entity gets it,
+     *                                     if it is not null
      */
     public function __construct(
-        #[Autowire(param: 'app.release')]
-        private ?string $release = null,
+        #[Autowire(env: 'APP_MODELS_VERSION')]
+        private ?string $metadataVersion = null,
     ) {
     }
 
@@ -99,7 +99,7 @@ final readonly class MergedEntityFactory
             ->setProperty(self::PROVENANCE, $entity->provenance)
             ->setProperty(ConflationFetcher::ADDITIONAL_INFORMATION, $information);
 
-        return null === $this->release ? $result : $result->setProperty(AbstractSourceImporter::RELEASE_ATTRIBUTE, $this->release);
+        return null === $this->metadataVersion ? $result : $result->setProperty(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $this->metadataVersion);
     }
 
     /**
