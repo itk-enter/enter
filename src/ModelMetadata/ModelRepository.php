@@ -8,8 +8,10 @@ use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Reads the version and the description of a data model from its files.
+ * Reads the type, the version and the description of a data model from its
+ * files.
  *
+ * The type is the IRI of the model in context.jsonld, as the broker gives it.
  * The version is "$schemaVersion" in schema.json. The description is
  * model.yaml. The repository generates model.yaml from schema.json, and it
  * has the attributes of the common schemas in it already.
@@ -23,6 +25,25 @@ final readonly class ModelRepository
     public function __construct(
         private HttpClientInterface $client,
     ) {
+    }
+
+    /**
+     * Gets the type of the model: its IRI in context.jsonld, for example
+     * "https://smartdatamodels.org/dataModel.Parking/ParkingSpot".
+     *
+     * @throws \UnexpectedValueException if context.jsonld has no IRI for the model
+     */
+    public function type(ModelLocation $location): string
+    {
+        $context = $this->client->request('GET', $location->contextUrl)->toArray()['@context'] ?? null;
+        $term = \is_array($context) ? ($context[$location->model] ?? null) : null;
+        $type = \is_array($term) ? ($term['@id'] ?? null) : $term;
+
+        if (!\is_string($type) || !str_contains($type, ':')) {
+            throw new \UnexpectedValueException(\sprintf('%s has no IRI for %s.', $location->contextUrl, $location->model));
+        }
+
+        return $type;
     }
 
     /**

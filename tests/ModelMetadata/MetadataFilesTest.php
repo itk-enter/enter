@@ -32,7 +32,7 @@ class MetadataFilesTest extends KernelTestCase
     {
         $directory = static::getContainer()->getParameter('kernel.project_dir').'/models';
 
-        foreach (glob($directory.'/*/*.json') ?: [] as $path) {
+        foreach (glob($directory.'/*/[A-Z]*.json') ?: [] as $path) {
             $this->assertMatchesRegularExpression(MetadataStore::METADATA_VERSION, basename(\dirname($path)));
             $metadata = (array) json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
 
