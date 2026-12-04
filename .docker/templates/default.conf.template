@@ -61,10 +61,17 @@ server {
 
     # The folder of the version that the code uses (APP_MODELS_VERSION). The version changes, so the redirect is not
     # permanent.
-    location ~ ^/models/latest/([A-Za-z][A-Za-z0-9]*\.json)$ {
+    location ~ ^/models/latest/((?:[A-Za-z][A-Za-z0-9]*\.json)?)$ {
         # A relative Location, so that the redirect does not tell the port of Nginx behind Traefik.
         absolute_redirect off;
         return 302 /models/${NGINX_MODELS_VERSION}/$1;
+    }
+
+    # The list of the versions, and the list of the files of a version, as JSON.
+    location ~ ^/models/(v\d+/)?$ {
+        alias ${NGINX_WEB_ROOT}/../models/$1;
+        autoindex on;
+        autoindex_format json;
     }
 
     # Nothing else in models/ is public.

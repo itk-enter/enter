@@ -13,6 +13,46 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 class ModelRepositoryTest extends TestCase
 {
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function contextsWithTheType(): iterable
+    {
+        yield 'an IRI' => ['{"@context": {"Kiosk": "https://example.com/Kiosk", "name": "https://schema.org/name"}}'];
+        yield 'a term with @id' => ['{"@context": {"Kiosk": {"@id": "https://example.com/Kiosk"}}}'];
+    }
+
+    #[DataProvider('contextsWithTheType')]
+    public function testItReadsTheTypeFromContextJsonld(string $context): void
+    {
+        $location = self::location();
+        $client = new MockHttpClient(static function (string $method, string $url) use ($location, $context): MockResponse {
+            self::assertSame($location->contextUrl, $url);
+
+            return new MockResponse($context);
+        });
+
+        $this->assertSame('https://example.com/Kiosk', new ModelRepository($client)->type($location));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function contextsWithoutTheType(): iterable
+    {
+        yield 'no term' => ['{"@context": {"Other": "https://example.com/Other"}}'];
+        yield 'no IRI' => ['{"@context": {"Kiosk": "Kiosk"}}'];
+        yield 'no @context' => ['{"Kiosk": "https://example.com/Kiosk"}'];
+    }
+
+    #[DataProvider('contextsWithoutTheType')]
+    public function testItFailsIfContextJsonldHasNoType(string $context): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+
+        new ModelRepository(new MockHttpClient(new MockResponse($context)))->type(self::location());
+    }
+
     public function testItReadsTheVersionFromSchemaJson(): void
     {
         $location = self::location();
