@@ -147,25 +147,40 @@ for example `sourceId`, has `"origin": "enter"`. Each file also tells `modelVers
 and `source` (the ref and the URLs of the files of the model).
 
 The version of the metadata is not the version of a model, and not the release of enter. It goes up each time the
-metadata changes. A folder that is on `develop` never changes, because entities and readers use it. CI fails if a pull
-request changes such a folder. Do not change `APP_MODELS_VERSION` in `.env.local` or on a server.
+metadata changes. A folder that is on `develop` never changes, because entities and readers use it. Do not change
+`APP_MODELS_VERSION` in `.env.local` or on a server.
 
 `src/Source/ModelContext.php` is the only place of the version of each model. It has the ref of each model (a tag
 or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. A branch, for
 example `master`, can change, so the app refuses it.
 
-To change the metadata, for example after a change to `ModelContext` or to one of the config files below:
+#### Change the metadata, step by step
 
-1. If the folder of `APP_MODELS_VERSION` is on `develop`, raise the version in `.env`, for example to `v2`.
-2. Run the command:
+1. **You change something that changes the metadata.** For example:
+   - a ref or a URL in `ModelContext`, or a new model in `ModelContext::MODELS`;
+   - an attribute in `config/packages/enter_attributes.yaml`;
+   - an omit, an enum or a key of `additionalInformation` in `config/packages/model_metadata.yaml`;
+   - a source or a merge that puts a new attribute or a new key of `additionalInformation` on its entities.
+2. **Run the tests.** `EntitiesFitTheMetadataTest` imports the test sources and runs the test merges. If an entity
+   has an attribute or a key that the metadata does not have, the test fails. Describe a new key in
+   `model_metadata.yaml`. Then go to step 3.
+3. **Find out if the version is on `develop`.** Run `git ls-tree --name-only origin/develop models/`. If the list has
+   the folder of `APP_MODELS_VERSION`, raise the version in `.env`, for example from `v1` to `v2`. If the folder is
+   only on your branch, keep the version.
+4. **Write the metadata.** Run `task models:metadata`. The command fetches each model at its ref, makes the
+   metadata, and writes `models/{version}/`. It tells each file that it wrote. It needs the network.
+5. **Check the result.** Run the tests again. You can also run `task models:metadata -- --check`, which makes the
+   metadata again and fails if the files do not fit the code.
+6. **Commit** `.env` and the folder of the version, with your change.
 
-   ``` shell
-   task models:metadata
-   ```
+CI finds each step that you forgot:
 
-The command fetches each model at its ref, makes the metadata, and writes the folder of the version.
-`task models:metadata -- --check` makes the metadata again and fails if the files do not fit the code. Both need the
-network. CI runs the check.
+| Step that you forgot | The check in CI that fails                                       | What to do                    |
+|----------------------|------------------------------------------------------------------|-------------------------------|
+| 2                    | "Run tests": `EntitiesFitTheMetadataTest`                        | Describe the attribute or key |
+| 3                    | "Check that the metadata of a merged version did not change"     | Raise `APP_MODELS_VERSION`    |
+| 4                    | "Check the metadata of the data models": `--check`, with network | Run `task models:metadata`    |
+| 4, for a new model   | "Run tests": `MetadataFilesTest`                                 | Run `task models:metadata`    |
 
 Nginx serves the metadata as static files:
 
