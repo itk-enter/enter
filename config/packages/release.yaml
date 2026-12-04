@@ -1,4 +1,0 @@
-# The release of enter that this code is. The release step (task models:release) writes this file. Null before the
-# first release: the links to the metadata of the data models then go to models/unreleased.json.
-parameters:
-    app.release: ~

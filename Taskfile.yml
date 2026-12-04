@@ -130,19 +130,6 @@ tasks:
       vars:
         TASK_ARGS: app:model:metadata
 
-  models:release:
-    desc: 'Make the metadata part of the release of this release or hotfix branch, for example release/1.2.0'
-    vars:
-      RELEASE:
-        sh: git rev-parse --abbrev-ref HEAD | sed -E 's#^(release|hotfix)/##'
-    preconditions:
-      - sh: git rev-parse --abbrev-ref HEAD | grep -Eq '^(release|hotfix)/'
-        msg: 'Run this task on a release or hotfix branch, for example release/1.2.0.'
-    cmd:
-      task: console
-      vars:
-        TASK_ARGS: app:model:release {{.RELEASE}}
-
   coding-standards:apply:
     desc: 'Apply coding standards'
     cmds:

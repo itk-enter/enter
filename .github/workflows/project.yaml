@@ -21,13 +21,6 @@ jobs:
             - name: Create docker network
               run: docker network create frontend
 
-            # A release or hotfix branch must have the metadata of its release. ReleaseFilesTest checks the files.
-            - name: Check that the release step ran
-              if: startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/')
-              run: |
-                  grep -qx "    app.release: '${GITHUB_HEAD_REF#*/}'" config/packages/release.yaml \
-                      || { echo "Run task models:release on ${GITHUB_HEAD_REF}."; exit 1; }
-
             - name: Code analysis
               run: task code-analysis
 

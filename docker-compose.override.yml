@@ -68,3 +68,6 @@ services:
     nginx:
         volumes:
             - ./.docker/nginx.htpasswd:/etc/nginx/auth/.htpasswd
+        environment:
+            # /models/latest/ redirects to the folder of this version. Compose reads it from .env.
+            NGINX_MODELS_VERSION: ${APP_MODELS_VERSION:?}

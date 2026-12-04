@@ -8,10 +8,8 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\Io\MergedDataSet;
 use App\Conflation\Io\MergedDataSetFactory;
-use App\ModelMetadata\MetadataRelease;
 use App\ModelMetadata\MetadataStore;
 use App\Source\SourceInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -33,8 +31,6 @@ final readonly class DataSetCatalog
         private UrlGeneratorInterface $urlGenerator,
         private TranslatorInterface $translator,
         private MetadataStore $metadataStore,
-        #[Autowire(param: 'app.release')]
-        private ?string $release,
     ) {
     }
 
@@ -148,19 +144,18 @@ final readonly class DataSetCatalog
     }
 
     /**
-     * Gets the version and the URL of the metadata of each model in the index
-     * of the release of the code, or in the index "unreleased" before the
-     * first release.
+     * Gets the version and the URL of the metadata of each model, in the
+     * version of the metadata that the code uses.
      *
      * @return array<string, array{model_version: string|null, metadata_url: string|null}> by model
      */
     private function metadataByModel(): array
     {
         $metadata = [];
-        foreach ($this->metadataStore->index(MetadataRelease::indexOf($this->release)) as $model => $file) {
+        foreach ($this->metadataStore->models() as $model) {
             $metadata[$model] = [
-                'model_version' => \is_string($version = $this->metadataStore->file($file)['modelVersion'] ?? null) ? $version : null,
-                'metadata_url' => $this->urlGenerator->generate('app_model_file', ['file' => $file], UrlGeneratorInterface::ABSOLUTE_URL),
+                'model_version' => \is_string($version = $this->metadataStore->metadata($model)['modelVersion'] ?? null) ? $version : null,
+                'metadata_url' => $this->urlGenerator->generate('app_model_file', ['version' => $this->metadataStore->version(), 'model' => $model], UrlGeneratorInterface::ABSOLUTE_URL),
             ];
         }
 
