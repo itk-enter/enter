@@ -25,7 +25,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
  * Checks the entities that the app publishes against the metadata of their
- * model in models/, in the folder of APP_MODELS_VERSION.
+ * model in models/, in the newest version.
  *
  * The test imports each test source from its fixture in tests/resources,
  * with the importer of the source and a fake broker. Then it runs each test

@@ -142,16 +142,15 @@ recipient uses it to read the data, for example to select the form element for a
 - `models/{version}/{model}.json`: the metadata of each model, for example `models/v1/Bench.json`.
 - `models/{version}/index.json`: the type of each model, as the broker gives it, with the path of its file and the
   version of the model. To find the metadata of a type from the broker, look up the type in the index.
-- `models/index.json`: each version, with the path of its index.
-- `APP_MODELS_VERSION` in `.env`: the version that the code uses, for example `v1`.
+- `models/index.json`: the index of the newest version in `latest`, and each version with the path of its index.
 
 Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
 for example `sourceId`, has `"origin": "enter"`. Each file also tells `type` (the IRI of the model in its context),
 `modelVersion` (`$schemaVersion` of the model) and `source` (the ref and the URLs of the files of the model).
 
-The version of the metadata is not the version of a model, and not the release of enter. It goes up each time the
-metadata changes. A folder that is on `develop` never changes, because entities and readers use it. Do not change
-`APP_MODELS_VERSION` in `.env.local` or on a server.
+The version of the metadata is not the version of a model, and not the release of enter. The newest version is the
+folder with the highest number, and the code uses it. The command writes a new version each time the metadata
+changes. A folder that is on `develop` never changes, because entities and readers use it.
 
 `src/Source/ModelContext.php` is the only place of the version of each model. It has the ref of each model (a tag
 or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. Do not use a
@@ -167,14 +166,16 @@ branch, for example `master`, because a branch can change.
 2. **Run the tests.** `EntitiesFitTheMetadataTest` imports the test sources and runs the test merges. If an entity
    has an attribute or a key that the metadata does not have, the test fails. Describe a new key in
    `model_metadata.yaml`. Then go to step 3.
-3. **Write the metadata.** Run `task models:metadata`. The command tells the version and asks to continue. Then it
-   fetches each model at its ref, makes the metadata, and writes `models/{version}/`. It tells each file that it
-   wrote. It needs the network.
+3. **Write the metadata.** Run `task models:metadata`. It needs the network. The command fetches each model at its
+   ref, and makes the metadata. If the metadata is the same as in the newest version, it tells "No changes". If not,
+   it tells the next version, for example `v2`, and asks to continue. Then it writes the folder of that version.
+   - If you run the command again in the same branch, it writes one more version. To write your new version again,
+     give `--replace`: `task models:metadata -- --replace`. Use it only for a version that is not on `develop`.
 4. **Check the result.** Run the tests again. You can also run `task models:metadata -- --check`, which makes the
    metadata again and fails if the files do not fit the code.
-5. **Commit** the folder of the version, with your change.
+5. **Commit** the folder of the version and `models/index.json`, with your change.
 
-CI finds each step that you forgot, and a version that must go up:
+CI finds each step that you forgot, and a change to a version that is on `develop`:
 
 | Problem                                      | The check in CI that fails                                       |
 |----------------------------------------------|------------------------------------------------------------------|
@@ -183,11 +184,10 @@ CI finds each step that you forgot, and a version that must go up:
 | A model in `ModelContext` has no file        | "Run tests": `MetadataFilesTest`                                 |
 | The change edits a folder that `develop` has | "Check that the metadata of a merged version did not change"     |
 
-If the last check fails, the version is on `develop` already:
+If the last check fails, for example after `--replace` on a version that is on `develop`:
 
 1. Restore the folder, for example `git checkout origin/develop -- models/v1`.
-2. Raise `APP_MODELS_VERSION` in `.env`, for example to `v2`.
-3. Run `task models:metadata`, and commit `.env` and the new folder.
+2. Run `task models:metadata` without `--replace`, and commit the new folder.
 
 Nginx serves the metadata as static files:
 

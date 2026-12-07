@@ -40,7 +40,7 @@ jobs:
                   git fetch --depth=1 origin "${{ github.base_ref }}"
                   changed=$(git diff --name-only --diff-filter=MDR FETCH_HEAD HEAD -- models/ ':!models/index.json')
                   if [ -n "$changed" ]; then
-                      echo "::error::These files are on ${{ github.base_ref }} already: $changed. Raise APP_MODELS_VERSION in .env and run task models:metadata."
+                      echo "::error::These files are on ${{ github.base_ref }} already: $changed. Restore them, and run task models:metadata without --replace to write a new version."
                       exit 1
                   fi
 

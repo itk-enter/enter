@@ -8,16 +8,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Keeps the metadata of the data models as JSON files in models/, with one
- * folder for each version of the metadata.
+ * folder for each version of the metadata, for example "v1".
  *
- * The version is APP_MODELS_VERSION in .env, for example "v1". The command
- * app:model:metadata writes the folder of that version. A folder that is on
- * the base branch never changes. To change the metadata, raise the version.
+ * The highest folder is the newest version. The code uses it. The command
+ * app:model:metadata writes a new version when the metadata changes. A folder
+ * that is on the base branch never changes.
  *
  * Each folder also has index.json. It maps the type of each model, as the
- * broker gives it, to the file of the model.
- *
- * models/index.json lists each version, with the path of its index.
+ * broker gives it, to the file of the model. models/index.json gives the
+ * newest version, and lists each version with the path of its index.
  *
  * Example: the metadata of "Bench" in version v1 is in models/v1/Bench.json,
  * and models/v1/index.json has
@@ -48,141 +47,92 @@ final readonly class MetadataStore
     public const string METADATA_VERSION = '/^v\d+$/';
 
     /**
-     * Makes the store for the files in a directory, with the version of the
-     * metadata that the code uses.
-     *
-     * @throws \InvalidArgumentException if the version is not of the form "v1"
+     * Makes the store for the files in a directory.
      */
     public function __construct(
         #[Autowire('%kernel.project_dir%/models')]
         private string $directory,
-        #[Autowire(env: 'APP_MODELS_VERSION')]
-        private string $version,
     ) {
-        if (1 !== preg_match(self::METADATA_VERSION, $version)) {
-            throw new \InvalidArgumentException(\sprintf('APP_MODELS_VERSION is "%s", but it must be of the form "v1".', $version));
-        }
     }
 
     /**
-     * The version of the metadata that the code uses, for example "v1".
+     * Gets each version that has a folder.
+     *
+     * @return list<string> the versions, in the order of their number
      */
-    public function version(): string
+    public function versions(): array
     {
-        return $this->version;
+        $versions = array_values(array_filter(
+            array_map(basename(...), glob($this->directory.'/v*', \GLOB_ONLYDIR) ?: []),
+            static fn (string $name): bool => 1 === preg_match(self::METADATA_VERSION, $name),
+        ));
+        usort($versions, strnatcmp(...));
+
+        return $versions;
     }
 
     /**
-     * Writes the metadata of a model to the folder of the version.
+     * The newest version: the version with the highest number.
+     *
+     * @return string|null the version, or null if there is no version
+     */
+    public function latest(): ?string
+    {
+        $versions = $this->versions();
+
+        return [] === $versions ? null : $versions[\count($versions) - 1];
+    }
+
+    /**
+     * The version after the newest version, or "v1" if there is no version.
+     */
+    public function next(): string
+    {
+        return 'v'.((int) substr($this->latest() ?? 'v0', 1) + 1);
+    }
+
+    /**
+     * Writes the metadata of a model to the folder of a version.
      *
      * @param array<string, mixed> $metadata the metadata, with "model"
      *
      * @return bool true if the file changed, false if it had the same content
      */
-    public function write(array $metadata): bool
+    public function write(string $version, array $metadata): bool
     {
-        return $this->writeFile($this->path((string) $metadata['model']), $metadata);
+        return $this->writeFile($this->path($version, (string) $metadata['model']), $metadata);
     }
 
     /**
-     * Makes the index of the version from the files of the models.
+     * Gets the metadata of a model in a version.
      *
-     * @return array{version: string, models: array<string, array{model: string, path: string, modelVersion: mixed}>} the
-     *                                                                                                                file of each type
-     */
-    public function index(): array
-    {
-        $models = [];
-        foreach ($this->models() as $model) {
-            $metadata = $this->metadata($model) ?? [];
-            $models[(string) ($metadata['type'] ?? $model)] = [
-                'model' => $model,
-                'path' => \sprintf('/models/%s/%s.json', $this->version, $model),
-                'modelVersion' => $metadata['modelVersion'] ?? null,
-            ];
-        }
-
-        return ['version' => $this->version, 'models' => $models];
-    }
-
-    /**
-     * Reads the index of the version.
-     *
-     * @return array<string, mixed>|null the index, or null if the version has no index
-     */
-    public function readIndex(): ?array
-    {
-        return $this->readFile($this->indexPath());
-    }
-
-    /**
-     * Writes the index of the version, from the files of the models.
-     *
-     * @return bool true if the file changed, false if it had the same content
-     */
-    public function writeIndex(): bool
-    {
-        return $this->writeFile($this->indexPath(), $this->index());
-    }
-
-    /**
-     * Lists each version in the directory, with the path of its index.
-     *
-     * @return array{versions: array<string, string>} the path of the index of each version, sorted by version
-     */
-    public function versions(): array
-    {
-        $versions = [];
-        foreach (glob($this->directory.'/v*', \GLOB_ONLYDIR) ?: [] as $path) {
-            if (1 === preg_match(self::METADATA_VERSION, basename($path))) {
-                $versions[basename($path)] = \sprintf('/models/%s/%s.json', basename($path), self::INDEX);
-            }
-        }
-        uksort($versions, strnatcmp(...));
-
-        return ['versions' => $versions];
-    }
-
-    /**
-     * Reads the list of the versions.
-     *
-     * @return array<string, mixed>|null the list, or null if the directory has no list
-     */
-    public function readVersions(): ?array
-    {
-        return $this->readFile($this->directory.'/'.self::INDEX.'.json');
-    }
-
-    /**
-     * Writes the list of the versions, from the folders.
-     *
-     * @return bool true if the file changed, false if it had the same content
-     */
-    public function writeVersions(): bool
-    {
-        return $this->writeFile($this->directory.'/'.self::INDEX.'.json', $this->versions());
-    }
-
-    /**
-     * Gets the metadata of a model in the version.
+     * @param string|null $version the version, or null for the newest version
      *
      * @return array<string, mixed>|null the metadata, or null if the version has no file for the model
      */
-    public function metadata(string $model): ?array
+    public function metadata(string $model, ?string $version = null): ?array
     {
-        return $this->readFile($this->path($model));
+        $version ??= $this->latest();
+
+        return null === $version ? null : $this->readFile($this->path($version, $model));
     }
 
     /**
-     * Gets the models that have a file in the version. The index is not a
-     * model.
+     * Gets the models that have a file in a version. The index is not a model.
+     *
+     * @param string|null $version the version, or null for the newest version
      *
      * @return list<string> the models, sorted
      */
-    public function models(): array
+    public function models(?string $version = null): array
     {
+        $version ??= $this->latest();
+        if (null === $version) {
+            return [];
+        }
+
         $models = array_values(array_filter(
-            array_map(static fn (string $path): string => basename($path, '.json'), glob(\sprintf('%s/%s/*.json', $this->directory, $this->version)) ?: []),
+            array_map(static fn (string $path): string => basename($path, '.json'), glob(\dirname($this->path($version, self::INDEX)).'/*.json') ?: []),
             static fn (string $name): bool => 1 === preg_match(self::MODEL, $name),
         ));
         sort($models);
@@ -191,14 +141,92 @@ final readonly class MetadataStore
     }
 
     /**
-     * Removes the file of a model from the version.
+     * Removes the file of a model from a version.
      */
-    public function remove(string $model): void
+    public function remove(string $version, string $model): void
     {
-        $path = $this->path($model);
+        $path = $this->path($version, $model);
         if (is_file($path)) {
             unlink($path);
         }
+    }
+
+    /**
+     * Makes the index of a version from the files of the models.
+     *
+     * @return array{version: string, models: array<string, array{model: string, path: string, modelVersion: mixed}>} the
+     *                                                                                                                file of each type
+     */
+    public function index(string $version): array
+    {
+        $models = [];
+        foreach ($this->models($version) as $model) {
+            $metadata = $this->metadata($model, $version) ?? [];
+            $models[(string) ($metadata['type'] ?? $model)] = [
+                'model' => $model,
+                'path' => \sprintf('/models/%s/%s.json', $version, $model),
+                'modelVersion' => $metadata['modelVersion'] ?? null,
+            ];
+        }
+
+        return ['version' => $version, 'models' => $models];
+    }
+
+    /**
+     * Reads the index of a version.
+     *
+     * @return array<string, mixed>|null the index, or null if the version has no index
+     */
+    public function readIndex(string $version): ?array
+    {
+        return $this->readFile($this->path($version, self::INDEX));
+    }
+
+    /**
+     * Writes the index of a version, from the files of the models.
+     *
+     * @return bool true if the file changed, false if it had the same content
+     */
+    public function writeIndex(string $version): bool
+    {
+        return $this->writeFile($this->path($version, self::INDEX), $this->index($version));
+    }
+
+    /**
+     * Makes the list of the versions: the index of the newest version, and
+     * the index of each version.
+     *
+     * @return array{latest: string|null, versions: array<string, string>}
+     */
+    public function listing(): array
+    {
+        $indexes = [];
+        foreach ($this->versions() as $version) {
+            $indexes[$version] = \sprintf('/models/%s/%s.json', $version, self::INDEX);
+        }
+        $latest = $this->latest();
+
+        return ['latest' => null === $latest ? null : $indexes[$latest], 'versions' => $indexes];
+    }
+
+    /**
+     * Reads the list of the versions in models/index.json.
+     *
+     * @return array<string, mixed>|null the list, or null if the directory has no list
+     */
+    public function readListing(): ?array
+    {
+        return $this->readFile($this->directory.'/'.self::INDEX.'.json');
+    }
+
+    /**
+     * Writes the list of the versions to models/index.json, from the folders.
+     *
+     * @return bool true if the file changed, false if it had the same content
+     */
+    public function writeListing(): bool
+    {
+        return $this->writeFile($this->directory.'/'.self::INDEX.'.json', $this->listing());
     }
 
     /**
@@ -212,25 +240,21 @@ final readonly class MetadataStore
     }
 
     /**
-     * Gives the path of the file of a model in the version.
+     * Gives the path of a file in the folder of a version: a model, or the
+     * index.
      *
-     * @throws \InvalidArgumentException if the name of the model can point outside the directory
+     * @throws \InvalidArgumentException if the version or the name can point outside the directory
      */
-    private function path(string $model): string
+    private function path(string $version, string $name): string
     {
-        if (1 !== preg_match(self::MODEL, $model)) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is not a model.', $model));
+        if (1 !== preg_match(self::METADATA_VERSION, $version)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not a version of the metadata.', $version));
+        }
+        if (self::INDEX !== $name && 1 !== preg_match(self::MODEL, $name)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not a model.', $name));
         }
 
-        return \sprintf('%s/%s/%s.json', $this->directory, $this->version, $model);
-    }
-
-    /**
-     * Gives the path of the index of the version.
-     */
-    private function indexPath(): string
-    {
-        return \sprintf('%s/%s/%s.json', $this->directory, $this->version, self::INDEX);
+        return \sprintf('%s/%s/%s.json', $this->directory, $version, $name);
     }
 
     /**
