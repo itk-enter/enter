@@ -6,6 +6,7 @@ namespace App\Source\MtmSpatialMaps;
 
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 
 /**
  * Public toilets outside the city-kiosk network in Aarhus Municipality.
@@ -23,7 +24,7 @@ use App\Source\Definition;
     mediaType: 'application/geo+json',
     crs: 'EPSG:25832',
     model: 'PublicToilet',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::PUBLIC_TOILET,
     updateFrequency: 'continuous',
 
     licence: null,

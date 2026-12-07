@@ -1,0 +1,30 @@
+{
+    "version": "v1",
+    "models": {
+        "https://itk-enter.github.io/data-models/dataModel.PointOfInterest/Bench": {
+            "model": "Bench",
+            "path": "/models/v1/Bench.json",
+            "modelVersion": "0.0.1"
+        },
+        "https://smartdatamodels.org/dataModel.Parking/OffStreetParking": {
+            "model": "OffStreetParking",
+            "path": "/models/v1/OffStreetParking.json",
+            "modelVersion": "0.1.3"
+        },
+        "https://smartdatamodels.org/dataModel.Parking/OnStreetParking": {
+            "model": "OnStreetParking",
+            "path": "/models/v1/OnStreetParking.json",
+            "modelVersion": "0.1.4"
+        },
+        "https://smartdatamodels.org/dataModel.Parking/ParkingSpot": {
+            "model": "ParkingSpot",
+            "path": "/models/v1/ParkingSpot.json",
+            "modelVersion": "0.1.0"
+        },
+        "https://itk-enter.github.io/data-models/dataModel.PointOfInterest/PublicToilet": {
+            "model": "PublicToilet",
+            "path": "/models/v1/PublicToilet.json",
+            "modelVersion": "0.0.2"
+        }
+    }
+}

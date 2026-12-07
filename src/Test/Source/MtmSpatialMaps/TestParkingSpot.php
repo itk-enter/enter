@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Test\Source\MtmSpatialMaps;
 
 use App\Source\DataType;
+use App\Source\ModelContext;
 use App\Source\MtmSpatialMaps\AbstractParkingSpot;
 use App\Test\Source\TestDefinition;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -22,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/geo+json',
     crs: 'EPSG:25832',
     model: self::PARKING_SPOT,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: ModelContext::PARKING,
     omittedFields: [
         'ident' => 'Code of varying shape (single letters, numbers, pairs of numbers); its meaning is not documented and not confirmed by the data owner.',
         'invalidepladser' => 'Decides whether a record is a single bay; for one it is the one bay, and the model counts none.',

@@ -6,6 +6,7 @@ namespace App\Test\Source\FindToilet;
 
 use App\Source\DataType;
 use App\Source\FindToilet\AbstractPublicToilet;
+use App\Source\ModelContext;
 use App\Test\Source\TestDefinition;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
@@ -22,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: 'PublicToilet',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::PUBLIC_TOILET,
     omittedFields: [
         'region' => 'Constant for this municipality-scoped feed; the data set\'s own scope.',
         'kontakttitle' => 'The label the site shows for kontakt; constant and identical to it throughout the feed.',

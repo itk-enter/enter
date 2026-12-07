@@ -133,6 +133,70 @@ with the attribute names the source declared. The broker returns at most 1000 en
 total in the `NGSILD-Results-Count` response header and points to the next page in its own `Link` response
 header.
 
+### The metadata of the data models
+
+Enter describes the attributes that the data of each data model can have, with their types and allowed values. A
+recipient uses it to read the data, for example to select the form element for an attribute. The metadata is in
+`models/`:
+
+- `models/{version}/{model}.json`: the metadata of each model, for example `models/v1/Bench.json`.
+- `models/{version}/index.json`: the type of each model, as the broker gives it, with the path of its file and the
+  version of the model. To find the metadata of a type from the broker, look up the type in the index.
+- `models/index.json`: the index of the newest version in `latest`, and each version with the path of its index.
+
+Each attribute is the JSON Schema from the model, with the NGSI-LD type in `x-ngsi`. An attribute that enter adds,
+for example `sourceId`, has `"origin": "enter"`. Each file also tells `type` (the IRI of the model in its context),
+`modelVersion` (`$schemaVersion` of the model) and `source` (the ref and the URLs of the files of the model).
+
+The version of the metadata is not the version of a model, and not the release of enter. The newest version is the
+folder with the highest number, and the code uses it. The command writes a new version each time the metadata
+changes. A folder that is on `develop` never changes, because entities and readers use it.
+
+`src/Source/ModelContext.php` is the only place of the version of each model. It has the ref of each model (a tag
+or a commit), the context URL that the sources use, and the URLs of `schema.json` and `model.yaml`. Do not use a
+branch, for example `master`, because a branch can change.
+
+#### Change the metadata, step by step
+
+1. **You change something that changes the metadata.** For example:
+   - a ref or a URL in `ModelContext`, or a new model in `ModelContext::MODELS`;
+   - an attribute in `config/packages/enter_attributes.yaml`;
+   - an omit, an enum or a key of `additionalInformation` in `config/packages/model_metadata.yaml`;
+   - a source or a merge that puts a new attribute or a new key of `additionalInformation` on its entities.
+2. **Run the tests.** `EntitiesFitTheMetadataTest` imports the test sources and runs the test merges. If an entity
+   has an attribute or a key that the metadata does not have, the test fails. Describe a new key in
+   `model_metadata.yaml`. Then go to step 3.
+3. **Write the metadata.** Run `task models:metadata`. It needs the network. The command fetches each model at its
+   ref, and makes the metadata. If the metadata is the same as in the newest version, it tells "No changes". If not,
+   it tells the next version, for example `v2`, and asks to continue. Then it writes the folder of that version.
+   - If you run the command again in the same branch, it writes one more version. To write your new version again,
+     give `--replace`: `task models:metadata -- --replace`. Use it only for a version that is not on `develop`.
+4. **Check the result.** Run the tests again. You can also run `task models:metadata -- --check`, which makes the
+   metadata again and fails if the files do not fit the code.
+5. **Commit** the folder of the version and `models/index.json`, with your change.
+
+CI finds each step that you forgot, and a change to a version that is on `develop`:
+
+| Problem                                      | The check in CI that fails                                       |
+|----------------------------------------------|------------------------------------------------------------------|
+| An attribute or a key has no description     | "Run tests": `EntitiesFitTheMetadataTest`                        |
+| You did not run `task models:metadata`       | "Check the metadata of the data models": `--check`, with network |
+| A model in `ModelContext` has no file        | "Run tests": `MetadataFilesTest`                                 |
+| The change edits a folder that `develop` has | "Check that the metadata of a merged version did not change"     |
+
+If the last check fails, for example after `--replace` on a version that is on `develop`:
+
+1. Restore the folder, for example `git checkout origin/develop -- models/v1`.
+2. Run `task models:metadata` without `--replace`, and commit the new folder.
+
+The config is in two files in `config/packages/`:
+
+- `enter_attributes.yaml`: the attributes that enter puts on each entity, as JSON Schema.
+- `model_metadata.yaml`: changes to the metadata of a model. It can omit attributes, and it can give an enum to a
+  string or fewer values to an enum. It also describes the keys that the sources and the merges of each model put in
+  `additionalInformation`, with their type. If you add a key to a source or a merge, describe it there. A test imports
+  the test sources from their fixtures, runs the test merges, and fails if a key or its type is missing.
+
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
 [NGSI-LD]: https://www.etsi.org/committee/cim

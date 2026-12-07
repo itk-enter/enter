@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Test\Source\Osm;
 
 use App\Source\DataType;
+use App\Source\ModelContext;
 use App\Source\Osm\AbstractBench;
 use App\Test\Source\TestDefinition;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -22,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: 'Bench',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.1/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::BENCH,
     omittedFields: [
         'amenity' => 'Selector; every record is published under the one model this source names.',
         ...self::OMITTED_FIELDS,
