@@ -59,14 +59,6 @@ server {
         add_header Cache-Control "public, max-age=31536000, immutable";
     }
 
-    # The folder of the version that the code uses (APP_MODELS_VERSION). The version changes, so the redirect is not
-    # permanent.
-    location ~ ^/models/latest/([A-Za-z][A-Za-z0-9]*\.json)$ {
-        # A relative Location, so that the redirect does not tell the port of Nginx behind Traefik.
-        absolute_redirect off;
-        return 302 /models/${NGINX_MODELS_VERSION}/$1;
-    }
-
     # The list of the versions, with the path of the index of each version. It changes with each new version.
     location = /models/index.json {
         alias ${NGINX_WEB_ROOT}/../models/index.json;

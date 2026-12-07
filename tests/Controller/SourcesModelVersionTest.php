@@ -30,7 +30,7 @@ class SourcesModelVersionTest extends WebTestCase
     public function testADataSetWithoutMetadataHasNoVersion(): void
     {
         $client = static::createClient();
-        static::getContainer()->set(MetadataStore::class, new MetadataStore(sys_get_temp_dir().'/no-metadata-'.bin2hex(random_bytes(4)), 'v1'));
+        static::getContainer()->set(MetadataStore::class, new MetadataStore(sys_get_temp_dir().'/no-metadata-'.bin2hex(random_bytes(4))));
         $client->request(Request::METHOD_GET, '/sources.json');
         $dataSets = array_column(json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR), null, 'id');
 
@@ -48,10 +48,10 @@ class SourcesModelVersionTest extends WebTestCase
     }
 
     /**
-     * The URL of the metadata file of a model, in the version that the code uses.
+     * The URL of the metadata file of a model, in the newest version.
      */
     private static function url(string $model): string
     {
-        return \sprintf('http://localhost/models/%s/%s.json', $_SERVER['APP_MODELS_VERSION'] ?? $_ENV['APP_MODELS_VERSION'], $model);
+        return \sprintf('http://localhost/models/%s/%s.json', static::getContainer()->get(MetadataStore::class)->latest(), $model);
     }
 }

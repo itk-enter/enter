@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * [PR-209](https://github.com/itk-enter/enter/pull/209)
   Gave each entity the version of the metadata of its model, in `metadataVersion`
 * [PR-208](https://github.com/itk-enter/enter/pull/208)
-  Served the metadata of the data models on `/models`, with `/models/latest`, and linked it on `/sources`
+  Served the metadata of the data models on `/models`, with a list of the versions, and linked it on `/sources`
 * [PR-207](https://github.com/itk-enter/enter/pull/207)
   Added the metadata of the data models in `models/`, and the command `app:model:metadata`
 * [PR-206](https://github.com/itk-enter/enter/pull/206)

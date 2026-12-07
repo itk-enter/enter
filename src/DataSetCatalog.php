@@ -145,17 +145,22 @@ final readonly class DataSetCatalog
 
     /**
      * Gets the version and the URL of the metadata of each model, in the
-     * version of the metadata that the code uses.
+     * newest version of the metadata.
      *
      * @return array<string, array{model_version: string|null, metadata_url: string|null}> by model
      */
     private function metadataByModel(): array
     {
         $metadata = [];
-        foreach ($this->metadataStore->models() as $model) {
+        $version = $this->metadataStore->latest();
+        if (null === $version) {
+            return [];
+        }
+
+        foreach ($this->metadataStore->models($version) as $model) {
             $metadata[$model] = [
-                'model_version' => \is_string($version = $this->metadataStore->metadata($model)['modelVersion'] ?? null) ? $version : null,
-                'metadata_url' => $this->urlGenerator->generate('app_model_file', ['version' => $this->metadataStore->version(), 'model' => $model], UrlGeneratorInterface::ABSOLUTE_URL),
+                'model_version' => \is_string($modelVersion = $this->metadataStore->metadata($model, $version)['modelVersion'] ?? null) ? $modelVersion : null,
+                'metadata_url' => $this->urlGenerator->generate('app_model_file', ['version' => $version, 'model' => $model], UrlGeneratorInterface::ABSOLUTE_URL),
             ];
         }
 

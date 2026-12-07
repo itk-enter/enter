@@ -11,7 +11,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Tests models/index.json: each version, with the path of its index.
+ * Tests models/index.json: the index of the newest version, and each version
+ * with the path of its index.
  */
 class MetadataVersionsTest extends KernelTestCase
 {
@@ -30,40 +31,47 @@ class MetadataVersionsTest extends KernelTestCase
 
     public function testItListsEachVersionInTheOrderOfTheNumber(): void
     {
+        $store = new MetadataStore($this->directory);
+        $this->assertSame(['latest' => null, 'versions' => []], $store->listing());
+
         foreach (['v10', 'v2', 'v1'] as $version) {
-            new MetadataStore($this->directory, $version)->write(['model' => 'Kiosk']);
+            $store->write($version, ['model' => 'Kiosk']);
         }
         mkdir($this->directory.'/vnext');
-        $store = new MetadataStore($this->directory, 'v10');
 
-        $this->assertNull($store->readVersions());
-        $this->assertTrue($store->writeVersions());
-        $this->assertFalse($store->writeVersions());
+        $this->assertNull($store->readListing());
+        $this->assertTrue($store->writeListing());
+        $this->assertFalse($store->writeListing());
 
         $this->assertSame(
-            ['versions' => ['v1' => '/models/v1/index.json', 'v2' => '/models/v2/index.json', 'v10' => '/models/v10/index.json']],
-            $store->readVersions(),
+            ['latest' => '/models/v10/index.json', 'versions' => ['v1' => '/models/v1/index.json', 'v2' => '/models/v2/index.json', 'v10' => '/models/v10/index.json']],
+            $store->readListing(),
         );
     }
 
     public function testTheCheckFailsIfTheListIsNotUpToDate(): void
     {
-        $store = new MetadataStore($this->directory, 'v1');
-        $store->write(['model' => 'Kiosk']);
+        $store = new MetadataStore($this->directory);
         static::getContainer()->set(MetadataStore::class, $store);
         static::getContainer()->set(ModelLocator::class, new ModelLocator([]));
+        $builder = static::getContainer()->get(MetadataBuilder::class);
 
-        $this->assertContains(
+        $this->assertSame(['models/ has no version. Run bin/console app:model:metadata.'], $builder->check());
+
+        $store->write('v1', ['model' => 'Kiosk']);
+
+        $this->assertSame([
+            'v1 has Kiosk, but ModelContext does not. Run bin/console app:model:metadata.',
+            'The index of v1 is not up to date. Run bin/console app:model:metadata.',
             'The list of the versions in models/index.json is not up to date. Run bin/console app:model:metadata.',
-            static::getContainer()->get(MetadataBuilder::class)->check(),
-        );
+        ], $builder->check());
     }
 
     public function testTheListInModelsFitsTheFolders(): void
     {
         $store = static::getContainer()->get(MetadataStore::class);
 
-        $this->assertSame($store->versions(), $store->readVersions(), 'Run bin/console app:model:metadata.');
-        $this->assertArrayHasKey($store->version(), $store->versions()['versions']);
+        $this->assertSame($store->listing(), $store->readListing(), 'Run bin/console app:model:metadata.');
+        $this->assertNotNull($store->latest());
     }
 }

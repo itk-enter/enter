@@ -32,7 +32,7 @@ class SourcesMetadataLinkTest extends WebTestCase
     public function testACardWithoutMetadataSaysSo(): void
     {
         $client = static::createClient();
-        static::getContainer()->set(MetadataStore::class, new MetadataStore(sys_get_temp_dir().'/no-metadata-'.bin2hex(random_bytes(4)), 'v1'));
+        static::getContainer()->set(MetadataStore::class, new MetadataStore(sys_get_temp_dir().'/no-metadata-'.bin2hex(random_bytes(4))));
         $crawler = $client->request(Request::METHOD_GET, '/sources');
 
         $this->assertStringContainsString('Ingen attributter for denne version', $crawler->filter('#osm-bench')->text());
@@ -58,10 +58,10 @@ class SourcesMetadataLinkTest extends WebTestCase
     }
 
     /**
-     * The URL of the metadata file of a model, in the version that the code uses.
+     * The URL of the metadata file of a model, in the newest version.
      */
     private static function url(string $model): string
     {
-        return \sprintf('http://localhost/models/%s/%s.json', $_SERVER['APP_MODELS_VERSION'] ?? $_ENV['APP_MODELS_VERSION'], $model);
+        return \sprintf('http://localhost/models/%s/%s.json', static::getContainer()->get(MetadataStore::class)->latest(), $model);
     }
 }

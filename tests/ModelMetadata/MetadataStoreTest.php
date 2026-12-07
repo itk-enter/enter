@@ -22,14 +22,14 @@ class MetadataStoreTest extends TestCase
         new Filesystem()->remove($this->directory);
     }
 
-    public function testItWritesTheFileOfAModelInTheFolderOfTheVersion(): void
+    public function testItWritesTheFileOfAModelInTheFolderOfAVersion(): void
     {
         $store = $this->store();
         $metadata = ['model' => 'Kiosk', 'url' => 'https://example.com/ø'];
 
-        $this->assertTrue($store->write($metadata));
+        $this->assertTrue($store->write('v2', $metadata));
 
-        $this->assertSame('v2', $store->version());
+        $this->assertSame($metadata, $store->metadata('Kiosk', 'v2'));
         $this->assertSame($metadata, $store->metadata('Kiosk'));
         $this->assertStringEqualsFile($this->directory.'/v2/Kiosk.json', "{\n    \"model\": \"Kiosk\",\n    \"url\": \"https://example.com/ø\"\n}\n");
     }
@@ -37,45 +37,65 @@ class MetadataStoreTest extends TestCase
     public function testItTellsIfTheFileChanged(): void
     {
         $store = $this->store();
-        $store->write(['model' => 'Kiosk', 'n' => 1]);
+        $store->write('v1', ['model' => 'Kiosk', 'n' => 1]);
 
-        $this->assertFalse($store->write(['model' => 'Kiosk', 'n' => 1]));
-        $this->assertTrue($store->write(['model' => 'Kiosk', 'n' => 2]));
+        $this->assertFalse($store->write('v1', ['model' => 'Kiosk', 'n' => 1]));
+        $this->assertTrue($store->write('v1', ['model' => 'Kiosk', 'n' => 2]));
     }
 
-    public function testItListsAndRemovesTheModelsOfTheVersionOnly(): void
+    public function testTheNewestVersionIsTheHighestNumber(): void
     {
         $store = $this->store();
-        $store->write(['model' => 'Stall']);
-        $store->write(['model' => 'Kiosk']);
-        new MetadataStore($this->directory, 'v1')->write(['model' => 'Booth']);
+
+        $this->assertNull($store->latest());
+        $this->assertSame('v1', $store->next());
+        $this->assertNull($store->metadata('Kiosk'));
+        $this->assertSame([], $store->models());
+
+        foreach (['v9', 'v10', 'v2'] as $version) {
+            $store->write($version, ['model' => 'Kiosk']);
+        }
+        mkdir($this->directory.'/vnext');
+
+        $this->assertSame(['v2', 'v9', 'v10'], $store->versions());
+        $this->assertSame('v10', $store->latest());
+        $this->assertSame('v11', $store->next());
+    }
+
+    public function testItListsAndRemovesTheModelsOfAVersionOnly(): void
+    {
+        $store = $this->store();
+        $store->write('v2', ['model' => 'Stall']);
+        $store->write('v2', ['model' => 'Kiosk']);
+        $store->write('v1', ['model' => 'Booth']);
+        $store->writeIndex('v2');
 
         $this->assertSame(['Kiosk', 'Stall'], $store->models());
 
-        $store->remove('Stall');
-        $store->remove('Stall');
+        $store->remove('v2', 'Stall');
+        $store->remove('v2', 'Stall');
 
-        $this->assertSame(['Kiosk'], $store->models());
-        $this->assertNull($store->metadata('Stall'));
-        $this->assertSame(['Booth'], new MetadataStore($this->directory, 'v1')->models());
+        $this->assertSame(['Kiosk'], $store->models('v2'));
+        $this->assertNull($store->metadata('Stall', 'v2'));
+        $this->assertSame(['Booth'], $store->models('v1'));
     }
 
     public function testItRefusesAVersionThatIsNotOfTheFormV1(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new MetadataStore($this->directory, '1.2.0');
+        $this->store()->write('1.2.0', ['model' => 'Kiosk']);
     }
 
     public function testItRefusesAModelThatCanPointOutsideTheDirectory(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        $this->store()->write(['model' => '../Kiosk']);
+        $this->store()->write('v1', ['model' => '../Kiosk']);
     }
 
     private function store(): MetadataStore
     {
-        return new MetadataStore($this->directory, 'v2');
+        return new MetadataStore($this->directory);
     }
 }
