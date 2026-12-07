@@ -13,6 +13,7 @@ home:
     sources: Data sets, sources and import history
     api: Example requests to the NGSI-LD API
     test_map: View data sets on a map
+    models: The attributes, types and allowed values of the data models in each version
 
 duration:
     seconds: "%count% s"
@@ -26,12 +27,34 @@ model:
     ParkingSpot: Parking spaces
     PublicToilet: Public toilets
 
+models:
+    title: Data models
+    intro: Enter describes the attributes of each data model in a JSON file. A new version of the metadata gets a new folder, and an old version does not change.
+    no_versions: The metadata has no version.
+    versions: Versions
+    models: Models
+    latest: Newest
+    version_title: Metadata %version%
+    version_latest: This is the newest version of the metadata.
+    version_old: This is an old version. The newest version is
+    listing_html: The list is also available as JSON in <a href="/models/index.json">/models/index.json</a>. <code>/models/latest/{model}.json</code> always goes to the newest version of a model.
+    table:
+        version: Version
+        models: Models
+        index: Index
+        model: Model
+        model_version: Version of the model
+        type: Type in the broker
+        file: File
+
 model_link:
     documentation: Documentation
     documentation_title: The description of the model by its authors
     attributes: Attributes (JSON)
     attributes_title: The attributes, types and allowed values of the version that the data set uses
     no_attributes: No attributes for this version
+    metadata_version: metadata %version%
+    metadata_version_title: All the models in this version of the metadata
 
 facts:
     id: Id
@@ -64,6 +87,8 @@ sources:
     data_sets: "%count% data set|%count% data sets"
     merged: Merged data set|Merged data sets
     sources: Source|Sources
+    latest_attributes: Newest attributes (JSON)
+    latest_attributes_title: The attributes in the newest version of the metadata. The link does not change
 
 source:
     card:

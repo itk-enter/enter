@@ -2,7 +2,8 @@
 {# The data model of a data set, with the version that the data set uses and two links. "Documentation" goes to #}
 {# `url`, the description of the model by its authors. "Attributes (JSON)" goes to the metadata file in /models/: #}
 {# the attributes, types and allowed values of the model, in the version of the metadata that enter uses. #}
-{# `metadata` is the {model_version, metadata_url} of the data set, or null to show the model only. #}
+{# After the link is the version of the metadata, which links to the page of that version. #}
+{# `metadata` is the {model_version, metadata_url, metadata_version} of the data set, or null to show the model only. #}
 <code>{{ model }}</code>
 {%- if metadata and metadata.model_version %} {{ metadata.model_version }}{% endif %}
 {% if url %}
@@ -10,7 +11,8 @@
 {% endif %}
 {% if metadata %}
     {% if metadata.metadata_url %}
-        · <a href="{{ metadata.metadata_url }}" title="{{ 'model_link.attributes_title'|trans }}">{{ 'model_link.attributes'|trans }}</a>
+        · <a href="{{ metadata.metadata_url }}" title="{{ 'model_link.attributes_title'|trans }}">{{ 'model_link.attributes'|trans }}</a>,
+        <a href="{{ path('app_model_version', {version: metadata.metadata_version}) }}" title="{{ 'model_link.metadata_version_title'|trans }}">{{ 'model_link.metadata_version'|trans({'%version%': metadata.metadata_version}) }}</a>
     {% else %}
         · <span class="text-body-secondary">{{ 'model_link.no_attributes'|trans }}</span>
     {% endif %}

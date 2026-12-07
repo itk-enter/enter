@@ -22,7 +22,7 @@ final readonly class DataSetCatalog
     /**
      * The metadata of a data set whose model has no metadata.
      */
-    private const array NO_METADATA = ['model_version' => null, 'metadata_url' => null];
+    private const array NO_METADATA = ['model_version' => null, 'metadata_url' => null, 'metadata_version' => null];
 
     public function __construct(
         private SourceManager $sources,
@@ -48,9 +48,9 @@ final readonly class DataSetCatalog
      * @return array{
      *     sources: list<SourceInterface>,
      *     merged: list<MergedDataSet>,
-     *     groups: list<array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}>,
+     *     groups: list<array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>}>,
      *     entitiesUrls: array<string, string>,
-     *     metadata: array<string, array{model_version: string|null, metadata_url: string|null}>,
+     *     metadata: array<string, array{model_version: string|null, metadata_url: string|null, metadata_version: string|null}>,
      * }
      */
     public function all(): array
@@ -73,7 +73,7 @@ final readonly class DataSetCatalog
         return [
             'sources' => $sources,
             'merged' => $merged,
-            'groups' => $this->groups($sources, $merged),
+            'groups' => $this->groups($sources, $merged, $byModel),
             'entitiesUrls' => $entitiesUrls,
             'metadata' => $metadata,
         ];
@@ -147,7 +147,7 @@ final readonly class DataSetCatalog
      * Gets the version and the URL of the metadata of each model, in the
      * newest version of the metadata.
      *
-     * @return array<string, array{model_version: string|null, metadata_url: string|null}> by model
+     * @return array<string, array{model_version: string|null, metadata_url: string|null, metadata_version: string|null}> by model
      */
     private function metadataByModel(): array
     {
@@ -161,6 +161,7 @@ final readonly class DataSetCatalog
             $metadata[$model] = [
                 'model_version' => \is_string($modelVersion = $this->metadataStore->metadata($model, $version)['modelVersion'] ?? null) ? $modelVersion : null,
                 'metadata_url' => $this->urlGenerator->generate('app_model_file', ['version' => $version, 'model' => $model], UrlGeneratorInterface::ABSOLUTE_URL),
+                'metadata_version' => $version,
             ];
         }
 
@@ -173,17 +174,22 @@ final readonly class DataSetCatalog
      * is in the group of the first merge only, because the page shows each
      * data set one time.
      *
-     * @param list<SourceInterface> $sources
-     * @param list<MergedDataSet>   $merged
+     * Each group has the URL of the metadata of its model in the newest
+     * version, under "latest_url". The URL does not change when a new version
+     * comes. It is null if the newest version does not have the model.
      *
-     * @return list<array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}>
+     * @param list<SourceInterface>               $sources
+     * @param list<MergedDataSet>                 $merged
+     * @param array<string, array<string, mixed>> $byModel the metadata of each model, from metadataByModel()
+     *
+     * @return list<array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>}>
      */
-    private function groups(array $sources, array $merged): array
+    private function groups(array $sources, array $merged, array $byModel): array
     {
         $groups = [];
         $modelOfInput = [];
         foreach ($merged as $dataSet) {
-            $groups[$dataSet->model] ??= $this->group($dataSet->model);
+            $groups[$dataSet->model] ??= $this->group($dataSet->model, $byModel);
             $groups[$dataSet->model]['merged'][] = $dataSet;
             foreach ($dataSet->inputs as $id) {
                 $modelOfInput[$id] ??= $dataSet->model;
@@ -192,7 +198,7 @@ final readonly class DataSetCatalog
 
         foreach ($sources as $source) {
             $model = $modelOfInput[$source->definition->id] ?? $source->definition->model;
-            $groups[$model] ??= $this->group($model);
+            $groups[$model] ??= $this->group($model, $byModel);
             $groups[$model]['sources'][] = $source;
         }
 
@@ -204,15 +210,23 @@ final readonly class DataSetCatalog
     /**
      * An empty group of the data sets of a model.
      *
-     * @return array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}
+     * @param array<string, array<string, mixed>> $byModel the metadata of each model, from metadataByModel()
+     *
+     * @return array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>}
      */
-    private function group(string $model): array
+    private function group(string $model, array $byModel): array
     {
         // The translator gives the key back if the model has no translation.
         $key = 'model.'.$model;
         $title = $this->translator->trans($key);
 
-        return ['model' => $model, 'title' => $key === $title ? $model : $title, 'merged' => [], 'sources' => []];
+        return [
+            'model' => $model,
+            'title' => $key === $title ? $model : $title,
+            'latest_url' => isset($byModel[$model]) ? $this->urlGenerator->generate('app_model_latest', ['model' => $model], UrlGeneratorInterface::ABSOLUTE_URL) : null,
+            'merged' => [],
+            'sources' => [],
+        ];
     }
 
     /**
