@@ -26,6 +26,9 @@
             <twig:Heading level="2" class="source-group-title">
                 {{ group.title }}
                 <span class="source-group-count">{{ 'sources.data_sets'|trans({'%count%': count}) }}</span>
+                {% if group.latest_url %}
+                    <a class="source-group-link" href="{{ group.latest_url }}" title="{{ 'sources.latest_attributes_title'|trans }}">{{ 'sources.latest_attributes'|trans }}</a>
+                {% endif %}
             </twig:Heading>
 
             {% if group.merged %}
