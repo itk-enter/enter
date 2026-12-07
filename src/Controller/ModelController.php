@@ -51,11 +51,6 @@ final class ModelController extends AbstractController
         ]);
     }
 
-/**
- * Sends /models/latest/{model}.json to the file of the model in the newest version of the metadata.
- */
-final class ModelController extends AbstractController
-{
     #[Route('/models/latest/{model}.json', name: 'app_model_latest', requirements: ['model' => '[A-Z][A-Za-z0-9]*'], methods: [Request::METHOD_GET])]
     public function latest(string $model, MetadataStore $store): RedirectResponse
     {
@@ -72,7 +67,6 @@ final class ModelController extends AbstractController
      */
     private function cached(RedirectResponse $response): RedirectResponse
     {
-        $response = $this->redirectToRoute('app_model_file', ['version' => $version, 'model' => $model]);
         $response->setPublic();
         $response->setMaxAge(300);
 
