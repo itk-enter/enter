@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-211](https://github.com/itk-enter/enter/pull/211)
+  Added `/models/latest/{model}.json`, which redirects to the newest version of the metadata of the model
 * [PR-209](https://github.com/itk-enter/enter/pull/209)
   Gave each entity the version of the metadata of its model, in `metadataVersion`
 * [PR-208](https://github.com/itk-enter/enter/pull/208)
