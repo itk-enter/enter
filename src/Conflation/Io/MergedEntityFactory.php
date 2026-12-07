@@ -7,6 +7,7 @@ namespace App\Conflation\Io;
 use App\Conflation\Conflation;
 use App\Conflation\Data\MergedEntity;
 use App\Conflation\Data\StatedValue;
+use App\ModelMetadata\MetadataStore;
 use App\Ngsi\NgsiEntity;
 use App\SourceImporter\AbstractSourceImporter;
 
@@ -54,6 +55,15 @@ final readonly class MergedEntityFactory
      */
     public const string PROVENANCE = 'seeAlso';
 
+    /**
+     * @param MetadataStore|null $metadataStore the metadata. Each merged entity gets its newest version, for example
+     *                                          "v1", if there is a store with a version
+     */
+    public function __construct(
+        private ?MetadataStore $metadataStore = null,
+    ) {
+    }
+
     public function create(Conflation $conflation, MergedEntity $entity): NgsiEntity
     {
         $prefix = ConflationFetcher::ADDITIONAL_INFORMATION.ConflationFetcher::KEY_SEPARATOR;
@@ -82,11 +92,15 @@ final readonly class MergedEntityFactory
         /** @var array{type: string, coordinates: mixed} $location */
         $location = $entity->location;
 
-        return $result
+        $result
             ->geoProperty('location', $location)
             ->setProperty(AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $conflation->id)
             ->setProperty(self::PROVENANCE, $entity->provenance)
             ->setProperty(ConflationFetcher::ADDITIONAL_INFORMATION, $information);
+
+        $metadataVersion = $this->metadataStore?->latest();
+
+        return null === $metadataVersion ? $result : $result->setProperty(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $metadataVersion);
     }
 
     /**

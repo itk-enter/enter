@@ -8,8 +8,10 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\Io\MergedDataSet;
 use App\Conflation\Io\MergedDataSetFactory;
+use App\ModelMetadata\MetadataStore;
 use App\Source\SourceInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Lists the data sets that the app publishes: first the sources, then the
@@ -18,38 +20,37 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 final readonly class DataSetCatalog
 {
     /**
-     * The English name of each data model, for the headings on /sources. A
-     * model that is not in the list uses its own name.
+     * The metadata of a data set whose model has no metadata.
      */
-    private const array MODEL_TITLES = [
-        'Bench' => 'Benches and picnic tables',
-        'OffStreetParking' => 'Off-street parking',
-        'ParkingSpot' => 'Parking spaces',
-        'PublicToilet' => 'Public toilets',
-    ];
+    private const array NO_METADATA = ['model_version' => null, 'metadata_url' => null];
 
     public function __construct(
         private SourceManager $sources,
         private ConflationManager $conflations,
         private MergedDataSetFactory $mergedDataSets,
         private UrlGeneratorInterface $urlGenerator,
+        private TranslatorInterface $translator,
+        private MetadataStore $metadataStore,
     ) {
     }
 
     /**
      * Gets the data sets for the /sources page. The key of each item in
-     * entitiesUrls is the ID of a data set.
+     * entitiesUrls and metadata is the ID of a data set.
      *
      * The groups hold the same data sets, grouped by model. A source that a
      * merge reads is in the group of the merged data set, because the merged
-     * data set is the result that a reader uses. Each group has the English
-     * name of its model as title, and the groups are sorted by title.
+     * data set is the result that a reader uses. Each group has the name of
+     * its model in the language of the request as title, from the translation
+     * key "model.<model>". A model without a translation uses its own name.
+     * The groups are sorted by title.
      *
      * @return array{
      *     sources: list<SourceInterface>,
      *     merged: list<MergedDataSet>,
      *     groups: list<array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}>,
      *     entitiesUrls: array<string, string>,
+     *     metadata: array<string, array{model_version: string|null, metadata_url: string|null}>,
      * }
      */
     public function all(): array
@@ -57,19 +58,24 @@ final readonly class DataSetCatalog
         $sources = array_values($this->sources->getSources());
         $merged = array_map($this->mergedDataSets->create(...), array_values($this->conflations->getConflations()));
 
+        $byModel = $this->metadataByModel();
         $entitiesUrls = [];
+        $metadata = [];
         foreach ($sources as $source) {
             $entitiesUrls[$source->definition->id] = $this->entitiesUrl($source->definition->id);
+            $metadata[$source->definition->id] = $byModel[$source->definition->model] ?? self::NO_METADATA;
         }
         foreach ($merged as $dataSet) {
             $entitiesUrls[$dataSet->id] = $this->entitiesUrl($dataSet->id);
+            $metadata[$dataSet->id] = $byModel[$dataSet->model] ?? self::NO_METADATA;
         }
 
         return [
             'sources' => $sources,
             'merged' => $merged,
-            'groups' => self::groups($sources, $merged),
+            'groups' => $this->groups($sources, $merged),
             'entitiesUrls' => $entitiesUrls,
+            'metadata' => $metadata,
         ];
     }
 
@@ -87,17 +93,19 @@ final readonly class DataSetCatalog
      * Gets the data sets for /sources.json.
      *
      * @return list<array<string, mixed>> one item for each data set, with
-     *                                    the key entities_url
+     *                                    the keys entities_url, model_version
+     *                                    and metadata_url
      */
     public function toArray(): array
     {
-        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls] = $this->all();
+        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls, 'metadata' => $metadata] = $this->all();
 
         return [
             ...array_map(
                 static fn (SourceInterface $source): array => [
                     ...$source->toArray(),
                     'entities_url' => $entitiesUrls[$source->definition->id],
+                    ...$metadata[$source->definition->id],
                 ],
                 $sources,
             ),
@@ -105,6 +113,7 @@ final readonly class DataSetCatalog
                 static fn (MergedDataSet $dataSet): array => [
                     ...$dataSet->toArray(),
                     'entities_url' => $entitiesUrls[$dataSet->id],
+                    ...$metadata[$dataSet->id],
                 ],
                 $merged,
             ),
@@ -127,7 +136,35 @@ final readonly class DataSetCatalog
             default => null,
         };
 
-        return null === $dataSet ? null : [...$dataSet, 'entities_url' => $this->entitiesUrl($id)];
+        return null === $dataSet ? null : [
+            ...$dataSet,
+            'entities_url' => $this->entitiesUrl($id),
+            ...($this->metadataByModel()[(string) $dataSet['model']] ?? self::NO_METADATA),
+        ];
+    }
+
+    /**
+     * Gets the version and the URL of the metadata of each model, in the
+     * newest version of the metadata.
+     *
+     * @return array<string, array{model_version: string|null, metadata_url: string|null}> by model
+     */
+    private function metadataByModel(): array
+    {
+        $metadata = [];
+        $version = $this->metadataStore->latest();
+        if (null === $version) {
+            return [];
+        }
+
+        foreach ($this->metadataStore->models($version) as $model) {
+            $metadata[$model] = [
+                'model_version' => \is_string($modelVersion = $this->metadataStore->metadata($model, $version)['modelVersion'] ?? null) ? $modelVersion : null,
+                'metadata_url' => $this->urlGenerator->generate('app_model_file', ['version' => $version, 'model' => $model], UrlGeneratorInterface::ABSOLUTE_URL),
+            ];
+        }
+
+        return $metadata;
     }
 
     /**
@@ -141,12 +178,12 @@ final readonly class DataSetCatalog
      *
      * @return list<array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}>
      */
-    private static function groups(array $sources, array $merged): array
+    private function groups(array $sources, array $merged): array
     {
         $groups = [];
         $modelOfInput = [];
         foreach ($merged as $dataSet) {
-            $groups[$dataSet->model] ??= self::group($dataSet->model);
+            $groups[$dataSet->model] ??= $this->group($dataSet->model);
             $groups[$dataSet->model]['merged'][] = $dataSet;
             foreach ($dataSet->inputs as $id) {
                 $modelOfInput[$id] ??= $dataSet->model;
@@ -155,7 +192,7 @@ final readonly class DataSetCatalog
 
         foreach ($sources as $source) {
             $model = $modelOfInput[$source->definition->id] ?? $source->definition->model;
-            $groups[$model] ??= self::group($model);
+            $groups[$model] ??= $this->group($model);
             $groups[$model]['sources'][] = $source;
         }
 
@@ -169,9 +206,13 @@ final readonly class DataSetCatalog
      *
      * @return array{model: string, title: string, merged: list<MergedDataSet>, sources: list<SourceInterface>}
      */
-    private static function group(string $model): array
+    private function group(string $model): array
     {
-        return ['model' => $model, 'title' => self::MODEL_TITLES[$model] ?? $model, 'merged' => [], 'sources' => []];
+        // The translator gives the key back if the model has no translation.
+        $key = 'model.'.$model;
+        $title = $this->translator->trans($key);
+
+        return ['model' => $model, 'title' => $key === $title ? $model : $title, 'merged' => [], 'sources' => []];
     }
 
     /**

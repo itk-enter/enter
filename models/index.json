@@ -1,0 +1,6 @@
+{
+    "latest": "/models/v1/index.json",
+    "versions": {
+        "v1": "/models/v1/index.json"
+    }
+}

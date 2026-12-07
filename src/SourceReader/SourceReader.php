@@ -9,11 +9,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[AsAlias(SourceReaderInterface::class)]
-final class SourceReader implements SourceReaderInterface
+final readonly class SourceReader implements SourceReaderInterface
 {
     public function __construct(
         #[Autowire(service: FixedLifetimeCachingHttpClient::class)]
-        private readonly HttpClientInterface $client,
+        private HttpClientInterface $client,
     ) {
     }
 

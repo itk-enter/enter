@@ -19,7 +19,8 @@ The application does two jobs:
   set. An attribute that no approach settles stays out of the entity. Its values go into
   `additionalInformation.conflicts`. The merges run as a job of their own, with `app:conflation:run`.
 
-The data sets are published on `/sources` and `/sources.json`. The `/test` page shows the test data sets on a map.
+The data sets are published on `/sources` and `/sources.json`. The metadata of the data models is in `models/`, and
+Nginx serves it on `/models/`. The `/test` page shows the test data sets on a map.
 
 ## Tech stack
 
@@ -46,6 +47,7 @@ The data sets are published on `/sources` and `/sources.json`. The `/test` page 
 bin/                  Symfony console entry
 config/               Symfony configuration (packages, routes, services)
 migrations/           Doctrine Migrations, one class for each change of the schema
+models/               The metadata of the data models, one folder for each version. app:model:metadata writes it
 public/               Web root
 src/
   Broker/             NgsiLdBroker: upsert, delete and read entities in the broker
@@ -63,14 +65,18 @@ src/
   Import/             SourcesImporter and the import events
     History/          The import history: Feed, SourceImport, EntityChange and ImportRecorder
   Merge/              The merges that the app publishes
+  ModelMetadata/      The metadata of the data models: locations, generator, builder, store and config
   Ngsi/               NgsiEntity, one entity in normalized NGSI-LD
   Source/             One class per source, with its #[Definition]
   SourceImporter/     Reads a feed and imports it, one importer per feed type
   SourceReader/       Reads the feeds over HTTP and keeps them in a cache
   Test/               Test sources, test merges and test:* commands (dev only)
+  Twig/               Twig extensions, for example the filter "duration"
 tests/                PHPUnit tests, mirrors src/
 assets/               Stimulus controllers and styles
 templates/            Twig templates
+  components/         Twig components, for example <twig:Heading> and <twig:Source:Card>
+translations/         The texts of the pages, in Danish and English
 docs/                 Notes on NGSI-LD, Scorpio, tests and conflation
 docs/adr/             Architecture Decision Records. Read docs/adr/CLAUDE.md before you write one
 .docker/              Nginx configuration and templates
@@ -215,6 +221,13 @@ Give `@param` and `@return` when they tell more than the signature, for example 
 - The id of a test source or a test merge starts with `test:`. A test merge reads only test data sets. A merge
   without the prefix reads only the published data sets. Test classes are in `src/Test/` and are registered only in
   `dev` and `test`.
+- Give the `contextUrl` of a source as a constant of `ModelContext`. The production source and its test source use
+  the same constant. `ModelContext` is the only place of the version of a model. A new model needs an entry in
+  `ModelContext::MODELS`.
+- If a source or a merge puts a new key in `additionalInformation`, describe the key and its type under the model in
+  `config/packages/model_metadata.yaml`. `EntitiesFitTheMetadataTest` fails if a key is missing, or if an entity has
+  an attribute that the model does not have. Give each new source a test source with a fixture, so that the test
+  sees its entities.
 - Do not write an ADR for a new source. Write an ADR only for a decision that applies to more than one source.
 
 ### Pages follow the design system
@@ -225,7 +238,58 @@ The pages follow the [ITK Aarhus design system](https://itk-dev.github.io/itkaar
 - Use the `--itkaarhus-*` tokens for colours, type sizes, spacing, radii and shadows. Do not write a hex colour in CSS.
 - Use an `.itkaarhus-*` component class, for example a tag, a button or a card, before you write new CSS.
 - `assets/styles/app.css` sets the Bootstrap variables to the tokens. Thus the Bootstrap classes match the tokens.
-- Give each page the shared header `_page_header.html.twig`, with breadcrumbs from "Home".
+- Give each page the shared header `<twig:Layout:PageHeader>`, with breadcrumbs from "Home".
+
+### Twig components
+
+The pages use [Symfony UX Twig Components](https://symfony.com/bundles/ux-twig-component/current/index.html).
+A component is an anonymous template in `templates/components/`. `<twig:Source:Card>` is
+`templates/components/Source/Card.html.twig`.
+
+- Before you write HTML for a common shape, look in `templates/components/`. Use `<twig:…>`.
+- If a call site needs more, add a prop, a variant or `attributes` to the component.
+- Start a component with `{% props %}` and a comment that tells what it shows and what each prop holds.
+- Give a variant as a map of complete class names, for example `success: 'itkaarhus-tag--success'`.
+- Use the `.itkaarhus-*` classes of the design system in the components, not in the pages.
+- Use a filter for a value that is only text, for example `{{ seconds|duration }}`.
+
+Outside `templates/components/`, `RawElementsTest` refuses a raw `<button>`, `<h1>` to `<h6>`, `<label>`, `<input>`,
+`<select>`, `<textarea>` and `role="alert"`. It also refuses the classes `itkaarhus-btn` and `itkaarhus-tag`. If an
+element must stay raw, put `{# raw: <reason> #}` on the same line or on the line above.
+
+### Texts on the pages
+
+The pages are in Danish. Danish is the default locale, and English is the second language.
+
+- Text that people read goes through `|trans`, with a key, in `translations/messages.da.yaml` and `messages.en.yaml`.
+  Add each key to both files.
+- Write a singular and a plural form as `'%count% data set|%count% data sets'`. Give the number as `%count%`. Give a
+  number that `number_format` changed as `%number%`, because `%count%` must be a number.
+- If a text must have HTML, for example `<code>`, give it a key that ends in `_html`, and show it with `|trans|raw`.
+  Do not put data in such a text. `RawElementsTest` refuses `|raw` in other places.
+- Data, for example the title of a source, is not translated.
+- Run `bin/console debug:translation da --only-missing` to find a key without a text.
+
+ASD-STE100 applies to the English texts in `messages.en.yaml`.
+
+### Migrations use the Schema API
+
+Write each migration with the Schema API of Doctrine: `$schema->createTable()`, `addColumn()`, `addIndex()` and
+`addForeignKeyConstraint()`. Then Doctrine writes the SQL. PHPStan refuses `addSql()` and SQL through the connection in
+`migrations/`.
+
+1. Change the entity.
+2. Run `bin/console doctrine:migrations:diff`. It writes a migration with `addSql()`.
+3. Write the same change again with the Schema API, and remove the `addSql()` calls.
+4. Run `bin/console doctrine:migrations:migrate --dry-run --write-sql=var/migration.sql`. Make sure that the SQL is the
+   same as the SQL of the `addSql()` calls.
+5. Run the migration. Then `bin/console doctrine:schema:update --dump-sql` must tell "Nothing to update".
+
+Use the `columnDefinition` option only for a column that the Schema API cannot make, for example a `COMPRESSED` column
+of MariaDB.
+
+DBAL 4.5 marks these methods as deprecated. Their replacement makes a new `Schema` object, and Doctrine Migrations
+cannot use it yet. Keep these methods until Doctrine Migrations supports the replacement.
 
 ## Branching and PRs
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Test\Source\Osm;
 
 use App\Source\DataType;
+use App\Source\ModelContext;
 use App\Source\Osm\AbstractOffStreetParking;
 use App\Test\Source\TestDefinition;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -22,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: self::OFF_STREET_PARKING,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: ModelContext::PARKING,
 
     omittedFields: [
         'amenity' => 'Selector that tells a parking space from a parking area; what a record holds decides its model, so the tag adds nothing.',

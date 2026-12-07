@@ -6,6 +6,7 @@ namespace App\Source\MtmSpatialMaps;
 
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 
 /**
  * Locations with more than one disabled parking bay in Aarhus Municipality.
@@ -22,7 +23,7 @@ use App\Source\Definition;
     mediaType: 'application/geo+json',
     crs: 'EPSG:25832',
     model: self::ON_STREET_PARKING,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: ModelContext::PARKING,
     updateFrequency: 'continuous',
 
     licence: null,

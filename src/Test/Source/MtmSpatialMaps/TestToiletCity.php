@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Test\Source\MtmSpatialMaps;
 
 use App\Source\DataType;
+use App\Source\ModelContext;
 use App\Source\MtmSpatialMaps\AbstractToiletCity;
 use App\Test\Source\TestDefinition;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -22,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
     mediaType: 'application/geo+json',
     crs: 'EPSG:25832',
     model: 'PublicToilet',
-    contextUrl: 'https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/context.jsonld',
+    contextUrl: ModelContext::PUBLIC_TOILET,
     omittedFields: [
         'familie' => 'Category designation; constant "Toilet" throughout the export, redundant with the model every entity is published under.',
         'subfamilie' => 'Product designation; constant "TOI Cox" throughout the export.',

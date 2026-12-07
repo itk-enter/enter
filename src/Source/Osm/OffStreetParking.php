@@ -6,6 +6,7 @@ namespace App\Source\Osm;
 
 use App\Source\DataType;
 use App\Source\Definition;
+use App\Source\ModelContext;
 
 /**
  * Off-street parking facilities with disabled bays in Aarhus Municipality.
@@ -35,7 +36,7 @@ DATA,
     mediaType: 'application/json',
     crs: 'EPSG:4326',
     model: self::OFF_STREET_PARKING,
-    contextUrl: 'https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/master/context.jsonld',
+    contextUrl: ModelContext::PARKING,
     updateFrequency: 'continuous',
     licence: 'https://opendatacommons.org/licenses/odbl/1-0/',
 
