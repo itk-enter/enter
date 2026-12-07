@@ -9,6 +9,7 @@ use App\Import\Exception\SweepLimitException;
 use App\Import\Exception\UpsertFailedException;
 use App\Import\ImportResult;
 use App\Import\PayloadHash;
+use App\ModelMetadata\MetadataStore;
 use App\Ngsi\NgsiEntity;
 use App\Ngsi\ReservedNameException;
 use App\Source\SourceInterface;
@@ -69,11 +70,11 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
     public const int SWEEP_FLOOR = 10;
 
     /**
-     * @param list<string> $contextUrls
-     * @param float        $sweepLimit      the largest share of the entities of the source that one import may delete,
-     *                                      from 0 to 1
-     * @param string|null  $metadataVersion the version of the metadata, for example "v1". The import gives each
-     *                                      entity the version, if it is not null
+     * @param list<string>       $contextUrls
+     * @param float              $sweepLimit    the largest share of the entities of the source that one import may delete,
+     *                                          from 0 to 1
+     * @param MetadataStore|null $metadataStore the metadata. The import gives each entity its newest version, for
+     *                                          example "v1", if there is a store with a version
      */
     public function __construct(
         private readonly SourceReaderInterface $reader,
@@ -84,8 +85,7 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
         LoggerInterface $logger,
         #[Autowire(env: 'float:APP_IMPORT_SWEEP_LIMIT')]
         private readonly float $sweepLimit = 0.2,
-        #[Autowire(env: 'APP_MODELS_VERSION')]
-        private readonly ?string $metadataVersion = null,
+        private readonly ?MetadataStore $metadataStore = null,
     ) {
         $this->setLogger($logger);
     }
@@ -118,6 +118,7 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
         $this->info('The import reads source {source}', ['source' => $source->__toString()]);
 
         $contextUrls = array_merge([$source->definition->contextUrl], $this->contextUrls);
+        $metadataVersion = $this->metadataStore?->latest();
         $payload = [];
         $ids = [];
         foreach ($this->read($source) as $entity) {
@@ -132,8 +133,8 @@ abstract class AbstractSourceImporter implements SourceImporterInterface
             $this->info('The import adds {entity} to the payload', ['entity' => $entity->id()]);
             $ids[] = $entity->id();
             $entity->setProperty(self::SOURCE_ID_ATTRIBUTE, $source->definition->id);
-            if (null !== $this->metadataVersion) {
-                $entity->setProperty(self::METADATA_VERSION_ATTRIBUTE, $this->metadataVersion);
+            if (null !== $metadataVersion) {
+                $entity->setProperty(self::METADATA_VERSION_ATTRIBUTE, $metadataVersion);
             }
             $payload[] = $entity->toPayload($contextUrls);
         }

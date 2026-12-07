@@ -11,6 +11,7 @@ use App\Conflation\Io\ConflationFetcher;
 use App\Conflation\Io\MergedEntityFactory;
 use App\Conflation\MergeByLocation\OneToOneClosestFirst;
 use App\Geo\Wgs84Transformer;
+use App\ModelMetadata\MetadataStore;
 use App\Source\MtmSpatialMaps\OnStreetParking;
 use App\Source\SourceInterface;
 use App\SourceImporter\AbstractSourceImporter;
@@ -19,18 +20,34 @@ use App\SourceReader\FeedResponse;
 use App\SourceReader\SourceReaderInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
- * Tests that each entity tells the version of the metadata when the app made
- * it.
+ * Tests that each entity tells the newest version of the metadata when the
+ * app made it. The store has the versions v1 and v3 in a temporary directory.
  */
 class MetadataVersionAttributeTest extends TestCase
 {
+    private string $directory;
+
+    protected function setUp(): void
+    {
+        $this->directory = sys_get_temp_dir().'/metadata-version-'.bin2hex(random_bytes(4));
+        $store = new MetadataStore($this->directory);
+        $store->write('v1', ['model' => 'Kiosk']);
+        $store->write('v3', ['model' => 'Kiosk']);
+    }
+
+    protected function tearDown(): void
+    {
+        new Filesystem()->remove($this->directory);
+    }
+
     public function testTheImportGivesEachEntityTheMetadataVersion(): void
     {
-        $this->assertSame(['type' => 'Property', 'value' => 'v3'], $this->import('v3')[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null);
+        $this->assertSame(['type' => 'Property', 'value' => 'v3'], $this->import(new MetadataStore($this->directory))[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null);
     }
 
     public function testTheImportGivesNoMetadataVersionWithoutOne(): void
@@ -50,7 +67,7 @@ class MetadataVersionAttributeTest extends TestCase
             mergeByLocation: new OneToOneClosestFirst(radius: 10.0),
         );
 
-        $this->assertSame(['type' => 'Property', 'value' => 'v3'], new MergedEntityFactory('v3')->create($conflation, $entity)->toPayload([])[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null);
+        $this->assertSame(['type' => 'Property', 'value' => 'v3'], new MergedEntityFactory(new MetadataStore($this->directory))->create($conflation, $entity)->toPayload([])[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null);
         $this->assertArrayNotHasKey(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, new MergedEntityFactory()->create($conflation, $entity)->toPayload([]));
     }
 
@@ -64,7 +81,7 @@ class MetadataVersionAttributeTest extends TestCase
      *
      * @return array<string, mixed> the upserted entity
      */
-    private function import(?string $metadataVersion): array
+    private function import(?MetadataStore $metadataStore): array
     {
         $upserted = [];
         $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$upserted): MockResponse {
@@ -87,7 +104,7 @@ class MetadataVersionAttributeTest extends TestCase
             }
         };
 
-        new GetJsonSourceImporter($reader, new NgsiLdBroker($client, 'http://broker.example'), new Wgs84Transformer(), [], new NullLogger(), metadataVersion: $metadataVersion)->import(new OnStreetParking());
+        new GetJsonSourceImporter($reader, new NgsiLdBroker($client, 'http://broker.example'), new Wgs84Transformer(), [], new NullLogger(), metadataStore: $metadataStore)->import(new OnStreetParking());
 
         self::assertCount(1, $upserted);
 

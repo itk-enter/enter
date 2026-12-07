@@ -7,9 +7,9 @@ namespace App\Conflation\Io;
 use App\Conflation\Conflation;
 use App\Conflation\Data\MergedEntity;
 use App\Conflation\Data\StatedValue;
+use App\ModelMetadata\MetadataStore;
 use App\Ngsi\NgsiEntity;
 use App\SourceImporter\AbstractSourceImporter;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Builds the entity that the runner publishes for a merged entity: the
@@ -56,12 +56,11 @@ final readonly class MergedEntityFactory
     public const string PROVENANCE = 'seeAlso';
 
     /**
-     * @param string|null $metadataVersion the version of the metadata, for example "v1". Each merged entity gets it,
-     *                                     if it is not null
+     * @param MetadataStore|null $metadataStore the metadata. Each merged entity gets its newest version, for example
+     *                                          "v1", if there is a store with a version
      */
     public function __construct(
-        #[Autowire(env: 'APP_MODELS_VERSION')]
-        private ?string $metadataVersion = null,
+        private ?MetadataStore $metadataStore = null,
     ) {
     }
 
@@ -99,7 +98,9 @@ final readonly class MergedEntityFactory
             ->setProperty(self::PROVENANCE, $entity->provenance)
             ->setProperty(ConflationFetcher::ADDITIONAL_INFORMATION, $information);
 
-        return null === $this->metadataVersion ? $result : $result->setProperty(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $this->metadataVersion);
+        $metadataVersion = $this->metadataStore?->latest();
+
+        return null === $metadataVersion ? $result : $result->setProperty(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $metadataVersion);
     }
 
     /**
