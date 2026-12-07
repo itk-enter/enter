@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{#
+    The models in one version of the metadata, with the type that the broker gives each model and a link to its file.
+    Variables: version, latest (the newest version) and index (the index of the version, from MetadataStore::index()).
+#}
+
+{% block title %}{{ 'models.version_title'|trans({'%version%': version}) }}{% endblock %}
+
+{% block header %}
+    {% set title = block('title') %}
+    <twig:Layout:PageHeader :current="title" :breadcrumbs="[
+        {label: 'layout.home'|trans, url: path('app_default')},
+        {label: 'models.title'|trans, url: path('app_models')},
+    ]" />
+{% endblock %}
+
+{% block content %}
+    <p class="page-intro">
+        {% if version == latest %}
+            <twig:Tag variant="success">{{ 'models.latest'|trans }}</twig:Tag>
+            {{ 'models.version_latest'|trans }}
+        {% else %}
+            {{ 'models.version_old'|trans }} <a href="{{ path('app_model_version', {version: latest}) }}">{{ latest }}</a>.
+        {% endif %}
+        <a href="{{ path('app_model_file', {version: version, model: 'index'}) }}">index.json</a>
+    </p>
+
+    <twig:Heading level="2" size="md" id="model-files">{{ 'models.models'|trans }}</twig:Heading>
+    <twig:Table labelledby="model-files">
+        <thead>
+            <tr>
+                <th scope="col">{{ 'models.table.model'|trans }}</th>
+                <th scope="col">{{ 'models.table.model_version'|trans }}</th>
+                <th scope="col">{{ 'models.table.type'|trans }}</th>
+                <th scope="col">{{ 'models.table.file'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for type, file in index.models %}
+                <tr>
+                    <td>
+                        {% set title = ('model.' ~ file.model)|trans %}
+                        {% if title != 'model.' ~ file.model %}{{ title }}<br>{% endif %}
+                        <code>{{ file.model }}</code>
+                    </td>
+                    <td>{{ file.modelVersion }}</td>
+                    <td><code>{{ type }}</code></td>
+                    <td><a href="{{ path('app_model_file', {version: version, model: file.model}) }}">{{ file.model }}.json</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </twig:Table>
+{% endblock %}

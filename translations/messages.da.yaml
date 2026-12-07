@@ -13,6 +13,7 @@ home:
     sources: Datasæt, kilder og importhistorik
     api: Eksempler på forespørgsler til NGSI-LD-API'et
     test_map: Se datasæt på et kort
+    models: Datamodellernes attributter, typer og tilladte værdier i hver version
 
 duration:
     seconds: "%count% s"
@@ -26,12 +27,34 @@ model:
     ParkingSpot: Parkeringspladser
     PublicToilet: Offentlige toiletter
 
+models:
+    title: Datamodeller
+    intro: Enter beskriver attributterne i hver datamodel i en JSON-fil. En ny version af metadataene får en ny mappe, og en gammel version ændrer sig ikke.
+    no_versions: Der er ingen version af metadataene.
+    versions: Versioner
+    models: Modeller
+    latest: Nyeste
+    version_title: Metadata %version%
+    version_latest: Dette er den nyeste version af metadataene.
+    version_old: Dette er en gammel version. Den nyeste version er
+    listing_html: Listen findes også som JSON i <a href="/models/index.json">/models/index.json</a>. <code>/models/latest/{model}.json</code> går altid til den nyeste version af en model.
+    table:
+        version: Version
+        models: Modeller
+        index: Indeks
+        model: Model
+        model_version: Modellens version
+        type: Type i brokeren
+        file: Fil
+
 model_link:
     documentation: Dokumentation
     documentation_title: Modellens beskrivelse fra dem, der har lavet den
     attributes: Attributter (JSON)
     attributes_title: Attributterne, typerne og de tilladte værdier i den version, som datasættet bruger
     no_attributes: Ingen attributter for denne version
+    metadata_version: metadata %version%
+    metadata_version_title: Alle modellerne i denne version af metadataene
 
 facts:
     id: Id
@@ -64,6 +87,8 @@ sources:
     data_sets: "%count% datasæt|%count% datasæt"
     merged: Samlet datasæt|Samlede datasæt
     sources: Kilde|Kilder
+    latest_attributes: Nyeste attributter (JSON)
+    latest_attributes_title: Attributterne i den nyeste version af metadataene. Linket ændrer sig ikke
 
 source:
     card:

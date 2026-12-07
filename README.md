@@ -199,7 +199,14 @@ Nginx serves the metadata as static files:
 The app sends `/models/latest/{model}.json` to the file of the model in the newest version, for example
 `/models/v1/Bench.json`. The redirect can be cached for 5 minutes.
 
-Each data set in `/sources.json` has `model_version` and `metadata_url`, in the version that the code uses.
+The app also shows the metadata as pages. The front page links to `/models`:
+
+- `/models`: each version, the newest first, with the number of models and a link to the index.
+- `/models/{version}`: each model in the version, with its type in the broker and a link to its file.
+- `/models/latest`: redirects to the page of the newest version.
+
+Each data set in `/sources.json` has `model_version`, `metadata_url` and `metadata_version`, in the version that the
+code uses.
 Each entity has `metadataVersion`, the newest version of the metadata when the app made the entity. A recipient
 finds the metadata of an entity in `/models/{metadataVersion}/index.json`, under the type of the entity.
 `/sources` and the page of each data set show the model as, for example, "ParkingSpot 0.1.0 · Dokumentation ·
