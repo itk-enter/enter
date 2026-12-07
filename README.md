@@ -189,6 +189,17 @@ If the last check fails, for example after `--replace` on a version that is on `
 1. Restore the folder, for example `git checkout origin/develop -- models/v1`.
 2. Run `task models:metadata` without `--replace`, and commit the new folder.
 
+Nginx serves the metadata as static files:
+
+- `/models/{version}/{model}.json`, for example `/models/v1/Bench.json`. A merged folder never changes, so the file
+  can be cached for a long time.
+- `/models/{version}/index.json`: the type of each model, with the path of its file.
+- `/models/index.json`: the index of the newest version in `latest`, and each version with the path of its index.
+
+Each data set in `/sources.json` has `model_version` and `metadata_url`, in the version that the code uses.
+`/sources` and the page of each data set show the model as, for example, "ParkingSpot 0.1.0 · Dokumentation ·
+Attributter (JSON)".
+
 The config is in two files in `config/packages/`:
 
 - `enter_attributes.yaml`: the attributes that enter puts on each entity, as JSON Schema.
