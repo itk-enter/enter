@@ -29,32 +29,34 @@ class MetadataIndexTest extends KernelTestCase
 
     public function testTheIndexMapsTheTypeOfEachModelToItsFile(): void
     {
-        $store = new MetadataStore($this->directory, 'v2');
-        $store->write(['model' => 'Kiosk', 'type' => 'https://example.com/Kiosk', 'modelVersion' => '1.2.0']);
+        $store = new MetadataStore($this->directory);
+        $store->write('v2', ['model' => 'Kiosk', 'type' => 'https://example.com/Kiosk', 'modelVersion' => '1.2.0']);
 
-        $this->assertNull($store->readIndex());
-        $this->assertTrue($store->writeIndex());
-        $this->assertFalse($store->writeIndex());
+        $this->assertNull($store->readIndex('v2'));
+        $this->assertTrue($store->writeIndex('v2'));
+        $this->assertFalse($store->writeIndex('v2'));
 
         $this->assertSame(
             ['version' => 'v2', 'models' => ['https://example.com/Kiosk' => ['model' => 'Kiosk', 'path' => '/models/v2/Kiosk.json', 'modelVersion' => '1.2.0']]],
-            $store->readIndex(),
+            $store->readIndex('v2'),
         );
-        $this->assertSame(['Kiosk'], $store->models());
+        $this->assertSame(['Kiosk'], $store->models('v2'));
     }
 
-    public function testTheIndexInModelsFitsTheFilesOfTheVersion(): void
+    public function testTheIndexOfEachVersionInModelsFitsItsFiles(): void
     {
         $store = static::getContainer()->get(MetadataStore::class);
 
-        $this->assertSame($store->index(), $store->readIndex(), 'Run bin/console app:model:metadata.');
+        foreach ($store->versions() as $version) {
+            $this->assertSame($store->index($version), $store->readIndex($version), 'Run bin/console app:model:metadata.');
+        }
     }
 
     public function testEachModelInTheIndexHasItsTypeInItsFile(): void
     {
         $store = static::getContainer()->get(MetadataStore::class);
 
-        foreach ($store->index()['models'] as $type => ['model' => $model]) {
+        foreach ($store->index((string) $store->latest())['models'] as $type => ['model' => $model]) {
             $this->assertSame($type, $store->metadata($model)['type'] ?? null);
         }
     }

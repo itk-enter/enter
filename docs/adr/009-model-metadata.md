@@ -63,13 +63,14 @@ that the application adds, and the changes of the configuration. It also tells t
 commit that it comes from. It tells what the data is, not how to show it. The recipient selects form elements and
 labels.
 
-The version is a setting in the committed environment file, for example `v3`. A command writes the folder of that
-version. A test fails if the folder does not match the code. A check on each pull request fails if the change edits
-a folder that the base branch has, so a merged folder never changes. A change to a description thus needs a new
-version. A server does not override the setting, because the code decides the descriptions.
+The newest version is the folder with the highest number. The application uses it. A command makes the descriptions
+and compares them with the newest version. If they changed, it writes the next version. If not, it writes nothing. A
+test fails if the newest folder does not match the code. A check on each pull request fails if the change edits a
+folder that the base branch has, so a merged folder never changes.
 
-The web server serves the folders as static files. `/models/latest/` redirects to the folder of the setting. Each
-entity tells the version of the descriptions that the application used when it made the entity.
+Each folder has an index that maps the type of each model, as the broker gives it, to its description. A list of the
+versions gives the index of each version and of the newest version. The web server serves the folders and the list as
+static files. Each entity tells the version of the descriptions that the application used when it made the entity.
 
 The code keeps one list with the ref of each model and the addresses of its context and its schema. This list is the
 only place of the version of a model, and the data sets take their context from it. The command reads the schema at
@@ -105,11 +106,10 @@ JSON-LD. They are not kept in the application database, because they depend only
 
 ### Negative / Trade-offs
 
-- A developer must raise the version when a description changes. The check on the pull request tells when.
+- A second run of the command in one branch writes one more version. An option writes the newest version again, and
+  the check on the pull request finds a wrong use of it.
 - A new version copies the descriptions that did not change.
 - The version does not tell if a change breaks a recipient. If a recipient needs this, the version can get a minor
   part later, for example `v3.1`.
-- The web server and the application read the setting from the same file. An override for one of them only makes
-  the two disagree.
 - The list of the models and the keys of `additionalInformation` are kept by hand. A test finds a key that is
   missing from the test data, but not a key that the test data does not have.

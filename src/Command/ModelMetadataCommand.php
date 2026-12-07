@@ -15,10 +15,13 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Writes the metadata of each data model in ModelContext to the folder of
- * APP_MODELS_VERSION in models/, or checks it with --check. See MetadataBuilder.
+ * Writes the metadata of each data model in ModelContext to models/, or
+ * checks it with --check. See MetadataBuilder.
  *
- * Before it writes, the command tells the version and asks to continue.
+ * If the metadata is the same as in the newest version, the command writes
+ * nothing. Otherwise it writes the next version, or the newest version again
+ * with --replace. Before it writes, it tells the version and asks to
+ * continue.
  */
 #[AsCommand(
     name: 'app:model:metadata',
@@ -36,38 +39,58 @@ final readonly class ModelMetadataCommand
         SymfonyStyle $io,
         #[Option(description: 'Write nothing, and fail if the metadata does not fit the code. Needs the network')]
         bool $check = false,
+        #[Option(description: 'Write the newest version again, in place of a new version. Only for a version that is not on develop')]
+        bool $replace = false,
     ): int {
-        if (!$check && !$io->confirm($this->question(), true)) {
+        if ($check) {
+            return $this->result($io, $this->builder->check(), 'The metadata fits the code.');
+        }
+
+        ['errors' => $errors, 'metadata' => $metadata] = $this->builder->make();
+        if ([] !== $errors) {
+            return $this->result($io, $errors, '');
+        }
+
+        $latest = $this->store->latest();
+        $version = $this->builder->target($metadata, $replace);
+        $logger = new ConsoleLogger($io, [LogLevel::INFO => OutputInterface::VERBOSITY_NORMAL]);
+        if (null === $version) {
+            // The files are the same, so this only writes the index and the list of the versions again.
+            $this->builder->write($metadata, (string) $latest, $logger);
+            $io->success(\sprintf('No changes. The metadata is the same as in %s.', $latest));
+
+            return Command::SUCCESS;
+        }
+
+        $question = $version === $latest
+            ? \sprintf('You are about to override the metadata of %s. Continue?', $version)
+            : \sprintf('The newest version is %s. You are about to write the metadata of %s. Continue?', $latest ?? 'none', $version);
+        if (!$io->confirm($question, true)) {
             $io->note('The command wrote nothing.');
 
             return Command::SUCCESS;
         }
 
-        $errors = $check
-            ? $this->builder->check()
-            : $this->builder->build(new ConsoleLogger($io, [LogLevel::INFO => OutputInterface::VERBOSITY_NORMAL]));
+        $this->builder->write($metadata, $version, $logger);
 
+        return $this->result($io, [], \sprintf('The metadata is in %s.', $version));
+    }
+
+    /**
+     * Shows the errors, or the success message.
+     *
+     * @param list<string> $errors
+     */
+    private function result(SymfonyStyle $io, array $errors, string $success): int
+    {
         if ([] !== $errors) {
             $io->error($errors);
 
             return Command::FAILURE;
         }
 
-        $io->success($check ? 'The metadata fits the code.' : 'The metadata is up to date.');
+        $io->success($success);
 
         return Command::SUCCESS;
-    }
-
-    /**
-     * The question before the command writes: it tells the version, and if
-     * the command writes a new folder or overrides the files of the folder.
-     */
-    private function question(): string
-    {
-        $version = $this->store->version();
-
-        return [] === $this->store->models()
-            ? \sprintf('The current metadata version is %s. You are about to write the metadata of %1$s. Continue?', $version)
-            : \sprintf('The current metadata version is %s. You are about to override the metadata of %1$s. Continue?', $version);
     }
 }
