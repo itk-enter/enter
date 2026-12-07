@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{#
+    The versions of the metadata of the data models, the newest first.
+    Variables: versions (the number of models in each version, by version) and latest (the newest version, or null).
+#}
+
+{% block title %}{{ 'models.title'|trans }}{% endblock %}
+
+{% block header %}
+    {% set title = block('title') %}
+    <twig:Layout:PageHeader :current="title" :breadcrumbs="[{label: 'layout.home'|trans, url: path('app_default')}]" />
+{% endblock %}
+
+{% block content %}
+    <p class="page-intro">{{ 'models.intro'|trans }}</p>
+
+    {% if versions is empty %}
+        <p class="text-body-secondary">{{ 'models.no_versions'|trans }}</p>
+    {% else %}
+        <twig:Heading level="2" size="md" id="model-versions">{{ 'models.versions'|trans }}</twig:Heading>
+        <twig:Table labelledby="model-versions">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'models.table.version'|trans }}</th>
+                    <th scope="col" class="text-end">{{ 'models.table.models'|trans }}</th>
+                    <th scope="col">{{ 'models.table.index'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for version, count in versions %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('app_model_version', {version: version}) }}">{{ version }}</a>
+                            {% if version == latest %}<twig:Tag variant="success">{{ 'models.latest'|trans }}</twig:Tag>{% endif %}
+                        </td>
+                        <td class="text-end">{{ count }}</td>
+                        <td><a href="{{ path('app_model_file', {version: version, model: 'index'}) }}">index.json</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </twig:Table>
+    {% endif %}
+
+    <p>{{ 'models.listing_html'|trans|raw }}</p>
+{% endblock %}

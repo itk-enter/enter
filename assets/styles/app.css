@@ -623,6 +623,12 @@ h6,
     font-weight: 400;
 }
 
+.source-group-link {
+    margin-left: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
 .fold-card {
     margin-bottom: 0.375rem;
 }
