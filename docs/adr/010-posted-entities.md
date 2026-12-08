@@ -15,8 +15,8 @@ that no register has. The app is a client of the application, and it must add th
 
 The metadata of each model has a version of its own (009). A client builds its forms against one version. When a new
 version comes, not all clients update at the same time. The entity must tell which client and which person added it,
-so that the person can find their entities again. The client does not store data about the person. It logs the person
-in with OpenID Connect and gets the same user id at each login.
+so that the person can find their entities again. The application must not depend on data that a client keeps about
+the person. A client logs the person in with OpenID Connect and gets the same user id at each login.
 
 This ADR serves to decide how a client adds entities, which rules an entity must fit, and how an entity tells who
 added it.
@@ -78,8 +78,8 @@ For example, the client `parkapp` posts a kiosk for a person with the token `3f9
 ### Positive
 
 - Each entity fits a published description of its model, also when a client has not updated to the newest version.
-- Each entity tells the client and the person that added it. The client can find the entities of a person without a
-  table of persons.
+- Each entity tells the client and the person that added it. A client finds the entities of a person by the token,
+  and the application needs no table of persons.
 - The posted entities are data sets like the others: on the list of the data sets, with a licence, and in the merges.
 - The application database holds no personal data.
 
