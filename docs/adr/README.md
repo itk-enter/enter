@@ -15,6 +15,7 @@ See [adr.github.io](https://adr.github.io/) for background on the format.
 | [007](007-conflation-augmentation.md)        | Conflation, augmentation        | Draft    | 2026-10-13 |
 | [008](008-conflation-remote-lookups.md)      | Conflation, remote lookups      | Draft    | 2026-11-02 |
 | [009](009-model-metadata.md)                 | Metadata of the data models     | Draft    | 2026-11-30 |
+| [010](010-posted-entities.md)                | Entities that clients post      | Draft    | 2026-12-08 |
 
 Numbering follows dependency order: each ADR relies only on lower-numbered
 ones. Dates therefore need not run in the same order as numbers.
