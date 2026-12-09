@@ -10,8 +10,9 @@
 
 ## Context
 
-The application imports data sets from feeds (001). Some data has no feed: a person who uses an app reports a kiosk
-that no register has. The app is a client of the application, and it must add the entity to the broker.
+The application imports data sets from feeds (001). Some data has no feed: a person who uses an app reports a location
+of something that is not in any data set. The app is a client of the application, and it must add the entity to the
+broker.
 
 The metadata of each model has a version of its own (009). A client builds its forms against one version. When a new
 version comes, not all clients update at the same time. The entity must tell which client and which person added it,
@@ -26,7 +27,7 @@ added it.
 - Functional: a client adds one entity, with images, and gets the id of the entity.
 - Functional: an entity fits the metadata of its model, in a version that the client selects.
 - Functional: each entity tells the client and the person that added it, and the merges include it.
-- Functional: a person can withdraw the link to their entities.
+- Functional: a client can remove the identifier of a person from its entities.
 - Non-functional: no client can flood the application or the broker.
 - Non-functional: little code, and no personal data in the application database.
 
@@ -55,14 +56,17 @@ Clients post to the application, at `POST /api/entities`.
   in that version, and keeps that version on the entity. A description of a version never changes (009), so the
   application needs no code for each version.
 - The application validates and upserts in the request. If the broker is not available, the post fails.
-- Each client has one data set for each model. A merge can trust or ignore a client, as it does with a source.
-- The merges read the entities of their models by type, not by a list of sources. Thus the posted entities take part.
-- The post can give a token of the person: a keyed hash of the user id, with a secret of the client. The application
-  never sees the user id. It stores the token as an attribute of the entity in the broker, and nowhere else.
-- The token is optional, and the person gives consent before the first post with it. When the person withdraws the
-  consent, the application removes the token from each of their entities.
+- The posts of a client are a data set, one for each model. For example, the kiosks from the client `parkapp` are the
+  data set `contrib-parkapp-kiosk`. A merge can then prefer or leave out the data of one client, as it can with an
+  imported data set.
+- Today a merge reads only the imported data sets. The merges will read all the entities of their models by type, so
+  the merges also include the posted entities.
+- The post can hold a `contributor`: an identifier that only the client can trace back to a person. The application
+  stores it as an attribute, as any other, and does not interpret it. It stores it in the broker only.
+- A client can remove `contributor` from its own entities. The client gets the consent of the person and manages its
+  users. The application does not.
 
-For example, the client `parkapp` posts a kiosk for a person with the token `3f9a`:
+For example, the client `parkapp` posts a kiosk for a person with the identifier `3f9a`:
 
 | Attribute         | Value                                          | From            |
 |-------------------|------------------------------------------------|-----------------|
@@ -71,23 +75,21 @@ For example, the client `parkapp` posts a kiosk for a person with the token `3f9
 | `metadataVersion` | `v3`                                           | the client      |
 | `contributor`     | `3f9a`                                         | the client      |
 | `sourceId`        | `contrib-parkapp-kiosk`                        | the API key     |
-| `dataProvider`    | Park app                                       | the API key     |
 
 ## Consequences
 
 ### Positive
 
 - Each entity fits a published description of its model, also when a client has not updated to the newest version.
-- Each entity tells the client and the person that added it. A client finds the entities of a person by the token,
-  and the application needs no table of persons.
+- Each entity tells the client and the person that added it. A client finds the entities of a person by the
+  identifier, and the application needs no table of persons.
 - The posted entities are data sets like the others: on the list of the data sets, with a licence, and in the merges.
 - The application database holds no personal data.
 
 ### Negative / Trade-offs
 
-- The token is public in the broker. Others can see that two entities come from the same person, but not who the
-  person is. Copies that others took before a withdrawal stay. The data protection officer must approve this before
-  production.
+- The identifier is public in the broker, so it shows which entities come from the same person. Copies that others
+  took before a client removed it stay. The client and the organisation must agree on the legal basis.
 - The broker holds entities of more than one version of the metadata. A recipient must read the version of each entity.
 - A merge that puts at most one record of each data set in a group does not merge two posts of the same thing from one
   client. A merge strategy for posted entities is a later decision.
