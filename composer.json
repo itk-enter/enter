@@ -12,6 +12,7 @@
         "doctrine/orm": "^3.7",
         "itamair/geophp": "^1.12",
         "itk-dev/itkaarhus-design-system": "^0.7",
+        "opis/json-schema": "^2.4",
         "phpdocumentor/reflection-docblock": "^6.0",
         "phpstan/phpdoc-parser": "^2.4.0",
         "proj4php/proj4php": "^2.0",
