@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-216](https://github.com/itk-enter/enter/pull/216)
+  Added `EntityValidator`, which checks an entity against the metadata of its model in a version
 * [PR-214](https://github.com/itk-enter/enter/pull/214)
   Added ADR 010 on the entities that clients post to the application
 * [PR-213](https://github.com/itk-enter/enter/pull/213)
