@@ -56,8 +56,8 @@ Clients post to the application, at `POST /api/entities`.
   in that version, and keeps that version on the entity. A description of a version never changes (009), so the
   application needs no code for each version.
 - The application validates and upserts in the request. If the broker is not available, the post fails.
-- The posts of a client are a data set, one for each model. For example, the kiosks from the client `parkapp` are the
-  data set `contrib-parkapp-kiosk`. A merge can then prefer or leave out the data of one client, as it can with an
+- The posts of a client are a data set, one for each model. For example, the benches from the client `parkapp` are the
+  data set `contrib-parkapp-bench`. A merge can then prefer or leave out the data of one client, as it can with an
   imported data set.
 - Today a merge reads only the imported data sets. The merges will read all the entities of their models by type, so
   the merges also include the posted entities.
@@ -66,15 +66,15 @@ Clients post to the application, at `POST /api/entities`.
 - A client can remove `contributor` from its own entities. The client gets the consent of the person and manages its
   users. The application does not.
 
-For example, the client `parkapp` posts a kiosk for a person with the identifier `3f9a`:
+For example, the client `parkapp` posts a bench for a person with the identifier `3f9a`:
 
 | Attribute         | Value                                          | From            |
 |-------------------|------------------------------------------------|-----------------|
-| `id`              | `urn:ngsi-ld:Kiosk:contrib-parkapp-kiosk-6f1c` | the application |
-| `name`            | Kiosk at the lake                              | the client      |
+| `id`              | `urn:ngsi-ld:Bench:contrib-parkapp-bench-6f1c` | the application |
+| `name`            | Bench at the lake                              | the client      |
 | `metadataVersion` | `v3`                                           | the client      |
 | `contributor`     | `3f9a`                                         | the client      |
-| `sourceId`        | `contrib-parkapp-kiosk`                        | the API key     |
+| `sourceId`        | `contrib-parkapp-bench`                        | the API key     |
 
 ## Consequences
 
