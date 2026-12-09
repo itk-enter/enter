@@ -6,7 +6,9 @@ namespace App\Conflation\Io;
 
 use App\Broker\NgsiLdBroker;
 use App\Conflation\Conflation;
+use App\Conflation\ConflationManager;
 use App\Conflation\Data\Record;
+use App\Source\ModelContext;
 use App\Source\SourceInterface;
 use App\SourceImporter\AbstractSourceImporter;
 use App\SourceManager;
@@ -16,12 +18,13 @@ use Psr\Log\LoggerInterface;
  * Reads the records a merge needs from the broker: the first step of a run.
  *
  * The pipeline works on Records, not on broker entities. This class decides
- * which data sets a merge reads, and reads their entities from the broker.
+ * which entities a merge reads, and reads them from the broker.
  * It turns each entity into a Record: its id, its data set, its location, and
  * the attributes that describe the thing.
  *
- * For example, for a merge with defining: ['PublicToilet'], it reads the four
- * toilet data sets. It turns the OSM toilet entity
+ * For example, for a merge with defining: ['PublicToilet'], it reads all the
+ * PublicToilet entities, except the merged toilets. It turns the OSM toilet
+ * entity
  *
  *     {"id": "urn:…:aarhus-toilet-osm-node-17", "geometry": {"type": "Point", "coordinates": [10.21, 56.15]},
  *      "properties": {"type": "PublicToilet", "name": "Park toilet", "sourceId": "osm-public-toilet", …}}
@@ -29,12 +32,15 @@ use Psr\Log\LoggerInterface;
  * into a Record with that id, the data set "osm-public-toilet", the point
  * (10.21, 56.15) and the name "Park toilet".
  *
- * A merge names models, not data sets. The fetcher reads every data set whose
- * source publishes one of the defining or augmenting models of the merge.
- * Thus a new data set of a model takes part, and the merge does not change.
- * The fetcher reads the entities by the source id of the data set. The merge
- * publishes its result under its own source id, so the fetcher never reads
- * that result back in.
+ * A merge names models, not data sets. The fetcher reads all the entities of
+ * the defining and augmenting models of the merge by their type, from all the
+ * data sets. Thus a new data set of a model is in the merge, and the merge
+ * does not change. This applies to an imported data set and to any other data
+ * set in the broker. The record gets the data set from the sourceId of the
+ * entity.
+ *
+ * The fetcher leaves out the results of all the merges, by their ids. Thus a
+ * merge never reads its own result or the result of another merge.
  *
  * The fetcher keeps the test data sets apart from the published data sets.
  * The source id of a test data set starts with "test:". A merge whose id
@@ -88,27 +94,41 @@ final readonly class ConflationFetcher
         private SourceManager $sources,
         private NgsiLdBroker $broker,
         private LoggerInterface $logger,
+        private ConflationManager $conflations,
     ) {
     }
 
     /**
-     * Every record of the models the merge names, from every data set that
-     * publishes them, ordered by data set, then id.
+     * Every record of the models the merge names, from every data set in the
+     * broker, ordered by data set, then id.
      *
-     * An entity without a geometry has no location, so the fetcher leaves it
-     * out and logs a warning.
+     * An entity without a geometry has no location, and an entity without a
+     * sourceId has no data set. The fetcher leaves these out and logs a
+     * warning.
      *
      * @return list<Record>
      */
     public function fetch(Conflation $conflation): array
     {
+        $test = self::isTest($conflation->id);
+        $merges = array_map(strval(...), array_keys($this->conflations->getConflations()));
+
         $records = [];
-        foreach ($this->dataSets($conflation) as $source) {
-            $definition = $source->definition;
-            foreach ($this->broker->features($definition->id, $definition->contextUrl) as $feature) {
-                $record = $this->record($feature, $definition->id, $definition->model);
+        foreach (array_unique([...$conflation->defining, ...array_keys($conflation->augmenting)]) as $model) {
+            $contextUrl = ModelContext::MODELS[$model]['context'] ?? throw new \LogicException(\sprintf('Merge %s reads model %s, but ModelContext does not have it.', $conflation->id, $model));
+            foreach ($this->broker->featuresOfType($model, $contextUrl, $merges) as $feature) {
+                $sourceId = $feature['properties'][AbstractSourceImporter::SOURCE_ID_ATTRIBUTE] ?? null;
+                if (!\is_string($sourceId)) {
+                    $this->logger->warning('Left out {id}: it has no sourceId.', ['id' => $feature['id'] ?? '?']);
+                    continue;
+                }
+                if (self::isTest($sourceId) !== $test) {
+                    continue;
+                }
+
+                $record = $this->record($feature, $sourceId, $model);
                 if (null === $record) {
-                    $this->logger->warning('Left out {id} of {source}: it has no geometry.', ['id' => $feature['id'] ?? '?', 'source' => $definition->id]);
+                    $this->logger->warning('Left out {id} of {source}: it has no geometry.', ['id' => $feature['id'] ?? '?', 'source' => $sourceId]);
                     continue;
                 }
                 $records[] = $record;
@@ -121,9 +141,11 @@ final readonly class ConflationFetcher
     }
 
     /**
-     * The data sets that a merge reads, ordered by source id. These are the
-     * data sets that publish one of its models: test data sets for a test
-     * merge, and published data sets for any other merge.
+     * The sources that publish one of the models of a merge, ordered by
+     * source id: test sources for a test merge, and published sources for any
+     * other merge. The page of the merge shows them as its inputs. The merge
+     * also reads the entities of its models from data sets that are not a
+     * source.
      *
      * @return list<SourceInterface>
      */

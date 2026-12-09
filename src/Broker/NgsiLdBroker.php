@@ -258,6 +258,33 @@ final readonly class NgsiLdBroker
     }
 
     /**
+     * Reads all the entities of one type, from all the data sets, as GeoJSON
+     * features.
+     *
+     * The method can leave out the entities of some data sets, by their
+     * source ids. The broker does this, so the method does not read them. The
+     * features have the same form as the features of features().
+     *
+     * @param string       $type       the type of the entities, as the context gives it, for example "PublicToilet"
+     * @param string       $contextUrl the JSON-LD context of the type
+     * @param list<string> $leftOut    the source ids of the data sets to leave out
+     *
+     * @return \Generator<int, array<string, mixed>> GeoJSON features, each with an id, a geometry and properties
+     */
+    public function featuresOfType(string $type, string $contextUrl, array $leftOut = []): \Generator
+    {
+        $filter = ['type' => $type];
+        if ([] !== $leftOut) {
+            $filter['q'] = implode(';', array_map(
+                static fn (string $sourceId): string => \sprintf('%s!="%s"', AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $sourceId),
+                $leftOut,
+            ));
+        }
+
+        return $this->readFeatures($filter, $type, $contextUrl);
+    }
+
+    /**
      * Reads the entities of a merged data set that have conflicts, as GeoJSON
      * features.
      *
@@ -281,10 +308,11 @@ final readonly class NgsiLdBroker
      * features.
      *
      * @param array<string, string> $filter the query parameters that select the entities, for example q and type
+     * @param string                $what   the data set or the type that the method reads, for the error message
      *
      * @return \Generator<int, array<string, mixed>>
      */
-    private function readFeatures(array $filter, string $sourceId, string $contextUrl): \Generator
+    private function readFeatures(array $filter, string $what, string $contextUrl): \Generator
     {
         $query = [
             ...$filter,
@@ -298,7 +326,7 @@ final readonly class NgsiLdBroker
                 'headers' => ['Accept' => 'application/geo+json'],
             ], $contextUrl);
 
-            self::check($response, \sprintf('the read of %s', $sourceId));
+            self::check($response, \sprintf('the read of %s', $what));
 
             $collection = $response->toArray();
             foreach (\is_array($collection['features'] ?? null) ? $collection['features'] : [] as $feature) {

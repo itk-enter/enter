@@ -6,6 +6,7 @@ namespace App\Tests\Conflation;
 
 use App\Broker\NgsiLdBroker;
 use App\Conflation\Conflation;
+use App\Conflation\ConflationManager;
 use App\Conflation\ConflationRunner;
 use App\Conflation\Io\ConflationFetcher;
 use App\Conflation\Io\MergedDataSetFactory;
@@ -14,6 +15,7 @@ use App\Conflation\Lookup\LookupMessage;
 use App\Conflation\Lookup\RemoteLookups;
 use App\Conflation\MergeByLocation\OneToOneClosestFirst;
 use App\Conflation\Pipeline\ConflationPipeline;
+use App\Merge\PublicToiletConflation;
 use App\Source\Osm\PublicToilet as OsmPublicToilet;
 use App\SourceManager;
 use App\Tests\Conflation\Fixtures\NearestAddress;
@@ -48,16 +50,17 @@ class ConflationRunnerLookupsTest extends TestCase
             parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
 
             // The normalized read of the merged data set finds nothing, so the
-            // entity is new. The OSM data set holds one toilet.
+            // entity is new. The read by type finds one toilet of the OSM data
+            // set.
             if (isset($query['attrs'])) {
                 return new MockResponse('[]');
             }
 
-            return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => str_contains((string) $query['q'], 'osm-public-toilet') ? [[
+            return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => isset($query['type']) ? [[
                 'id' => 'urn:ngsi-ld:PublicToilet:aarhus-toilet-osm-node-17',
                 'type' => 'Feature',
                 'geometry' => ['type' => 'Point', 'coordinates' => [10.21, 56.15]],
-                'properties' => ['name' => 'Park toilet'],
+                'properties' => ['name' => 'Park toilet', 'sourceId' => 'osm-public-toilet'],
             ]] : []], \JSON_THROW_ON_ERROR));
         });
         $bus = new readonly class(static function (object $message) use (&$events): void {
@@ -76,7 +79,7 @@ class ConflationRunnerLookupsTest extends TestCase
         };
 
         $broker = new NgsiLdBroker($client, 'http://broker.example');
-        $fetcher = new ConflationFetcher(new SourceManager([new OsmPublicToilet()]), $broker, new NullLogger());
+        $fetcher = new ConflationFetcher(new SourceManager([new OsmPublicToilet()]), $broker, new NullLogger(), new ConflationManager([new PublicToiletConflation()]));
         $runner = new ConflationRunner($fetcher, new ConflationPipeline(), new MergedDataSetFactory($fetcher), new MergedEntityFactory(), $broker, new RemoteLookups($broker, $bus, new MockClock('2026-11-20T12:00:00Z')), new NullLogger(), []);
 
         $runner->run(new Conflation(

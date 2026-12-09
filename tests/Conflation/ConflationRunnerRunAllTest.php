@@ -6,6 +6,7 @@ namespace App\Tests\Conflation;
 
 use App\Broker\NgsiLdBroker;
 use App\Conflation\Conflation;
+use App\Conflation\ConflationManager;
 use App\Conflation\ConflationRun;
 use App\Conflation\ConflationRunner;
 use App\Conflation\Io\ConflationFetcher;
@@ -14,6 +15,7 @@ use App\Conflation\Io\MergedEntityFactory;
 use App\Conflation\Lookup\RemoteLookups;
 use App\Conflation\MergeByLocation\OneToOneClosestFirst;
 use App\Conflation\Pipeline\ConflationPipeline;
+use App\Merge\PublicToiletConflation;
 use App\Source\FindToilet\PublicToilet as FindToiletPublicToilet;
 use App\Source\Osm\PublicToilet as OsmPublicToilet;
 use App\SourceManager;
@@ -83,9 +85,21 @@ class ConflationRunnerRunAllTest extends TestCase
         $client = new MockHttpClient(function (string $method, string $url) use ($features): MockResponse {
             if ('GET' === $method) {
                 parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
-                preg_match('/sourceId=="([^"]+)"/', (string) $query['q'], $match);
+                $q = (string) ($query['q'] ?? '');
+                // The runner reads one data set by sourceId=="…". The fetch reads by
+                // type, from every data set that the query does not leave out.
+                if (1 === preg_match('/sourceId=="([^"]+)"/', $q, $match)) {
+                    $found = $features[$match[1]] ?? [];
+                } else {
+                    $found = [];
+                    foreach ($features as $sourceId => $dataSet) {
+                        if (!str_contains($q, \sprintf('sourceId!="%s"', $sourceId))) {
+                            $found = [...$found, ...array_map(static fn (array $feature): array => [...$feature, 'properties' => ['sourceId' => $sourceId, ...$feature['properties'] ?? []]], $dataSet)];
+                        }
+                    }
+                }
 
-                return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => $features[$match[1]] ?? []], \JSON_THROW_ON_ERROR));
+                return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => $found], \JSON_THROW_ON_ERROR));
             }
 
             if (str_ends_with((string) parse_url($url, \PHP_URL_PATH), '/upsert') && 1 === ++$this->upserts) {
@@ -96,7 +110,7 @@ class ConflationRunnerRunAllTest extends TestCase
         });
 
         $broker = new NgsiLdBroker($client, 'http://broker.example');
-        $fetcher = new ConflationFetcher(new SourceManager([new OsmPublicToilet(), new FindToiletPublicToilet()]), $broker, $this->logger);
+        $fetcher = new ConflationFetcher(new SourceManager([new OsmPublicToilet(), new FindToiletPublicToilet()]), $broker, $this->logger, new ConflationManager([new PublicToiletConflation()]));
 
         return new ConflationRunner(
             $fetcher,
