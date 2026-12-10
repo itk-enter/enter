@@ -60,6 +60,7 @@ src/
     MergeByLocation/  Groups the records that describe the same thing
     Pipeline/         Runs the steps and checks their limits
     Spatial/          Distances and the grid index
+  Contribution/       The clients that post entities, and their data sets
   Controller/         Pages and JSON endpoints
   Geo/, GeometryHelper/  Reprojection and geometry functions
   Import/             SourcesImporter and the import events

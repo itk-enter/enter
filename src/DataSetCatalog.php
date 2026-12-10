@@ -8,6 +8,8 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\ConflationManager;
 use App\Conflation\Io\MergedDataSet;
 use App\Conflation\Io\MergedDataSetFactory;
+use App\Contribution\ContributionDataSet;
+use App\Contribution\ContributionDataSets;
 use App\ModelMetadata\MetadataStore;
 use App\Source\SourceInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -15,7 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Lists the data sets that the app publishes: first the sources, then the
- * merged data sets. Each data set has the broker URL of its entities.
+ * data sets of the clients that post entities, then the merged data sets.
+ * Each data set has the broker URL of its entities.
  */
 final readonly class DataSetCatalog
 {
@@ -31,6 +34,7 @@ final readonly class DataSetCatalog
         private UrlGeneratorInterface $urlGenerator,
         private TranslatorInterface $translator,
         private MetadataStore $metadataStore,
+        private ContributionDataSets $contributions,
     ) {
     }
 
@@ -48,7 +52,8 @@ final readonly class DataSetCatalog
      * @return array{
      *     sources: list<SourceInterface>,
      *     merged: list<MergedDataSet>,
-     *     groups: list<array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>}>,
+     *     contributions: list<ContributionDataSet>,
+     *     groups: list<array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>, contributions: list<ContributionDataSet>}>,
      *     entitiesUrls: array<string, string>,
      *     metadata: array<string, array{model_version: string|null, metadata_url: string|null, metadata_version: string|null}>,
      * }
@@ -57,6 +62,7 @@ final readonly class DataSetCatalog
     {
         $sources = array_values($this->sources->getSources());
         $merged = array_map($this->mergedDataSets->create(...), array_values($this->conflations->getConflations()));
+        $contributions = $this->contributions->all();
 
         $byModel = $this->metadataByModel();
         $entitiesUrls = [];
@@ -65,7 +71,7 @@ final readonly class DataSetCatalog
             $entitiesUrls[$source->definition->id] = $this->entitiesUrl($source->definition->id);
             $metadata[$source->definition->id] = $byModel[$source->definition->model] ?? self::NO_METADATA;
         }
-        foreach ($merged as $dataSet) {
+        foreach ([...$merged, ...$contributions] as $dataSet) {
             $entitiesUrls[$dataSet->id] = $this->entitiesUrl($dataSet->id);
             $metadata[$dataSet->id] = $byModel[$dataSet->model] ?? self::NO_METADATA;
         }
@@ -73,7 +79,8 @@ final readonly class DataSetCatalog
         return [
             'sources' => $sources,
             'merged' => $merged,
-            'groups' => $this->groups($sources, $merged, $byModel),
+            'contributions' => $contributions,
+            'groups' => $this->groups($sources, $merged, $contributions, $byModel),
             'entitiesUrls' => $entitiesUrls,
             'metadata' => $metadata,
         ];
@@ -98,7 +105,7 @@ final readonly class DataSetCatalog
      */
     public function toArray(): array
     {
-        ['sources' => $sources, 'merged' => $merged, 'entitiesUrls' => $entitiesUrls, 'metadata' => $metadata] = $this->all();
+        ['sources' => $sources, 'merged' => $merged, 'contributions' => $contributions, 'entitiesUrls' => $entitiesUrls, 'metadata' => $metadata] = $this->all();
 
         return [
             ...array_map(
@@ -108,6 +115,14 @@ final readonly class DataSetCatalog
                     ...$metadata[$source->definition->id],
                 ],
                 $sources,
+            ),
+            ...array_map(
+                static fn (ContributionDataSet $dataSet): array => [
+                    ...$dataSet->toArray(),
+                    'entities_url' => $entitiesUrls[$dataSet->id],
+                    ...$metadata[$dataSet->id],
+                ],
+                $contributions,
             ),
             ...array_map(
                 static fn (MergedDataSet $dataSet): array => [
@@ -129,10 +144,12 @@ final readonly class DataSetCatalog
     {
         $source = $this->sources->getSources()[$id] ?? null;
         $conflation = $this->conflations->getConflations()[$id] ?? null;
+        $contribution = $this->contributions->find($id);
 
         $dataSet = match (true) {
             null !== $source => $source->toArray(),
             null !== $conflation => $this->mergedDataSets->create($conflation)->toArray(),
+            null !== $contribution => $contribution->toArray(),
             default => null,
         };
 
@@ -169,10 +186,10 @@ final readonly class DataSetCatalog
     }
 
     /**
-     * Groups the data sets by model. A source that no merge reads is in the
-     * group of its own model. If two merges read the same source, the source
-     * is in the group of the first merge only, because the page shows each
-     * data set one time.
+     * Groups the data sets by model. A source or a data set of a client that
+     * no merge reads is in the group of its own model. If two merges read the
+     * same data set, the data set is in the group of the first merge only,
+     * because the page shows each data set one time.
      *
      * Each group has the URL of the metadata of its model in the newest
      * version, under "latest_url". The URL does not change when a new version
@@ -180,11 +197,12 @@ final readonly class DataSetCatalog
      *
      * @param list<SourceInterface>               $sources
      * @param list<MergedDataSet>                 $merged
-     * @param array<string, array<string, mixed>> $byModel the metadata of each model, from metadataByModel()
+     * @param list<ContributionDataSet>           $contributions
+     * @param array<string, array<string, mixed>> $byModel       the metadata of each model, from metadataByModel()
      *
-     * @return list<array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>}>
+     * @return list<array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>, contributions: list<ContributionDataSet>}>
      */
-    private function groups(array $sources, array $merged, array $byModel): array
+    private function groups(array $sources, array $merged, array $contributions, array $byModel): array
     {
         $groups = [];
         $modelOfInput = [];
@@ -202,6 +220,12 @@ final readonly class DataSetCatalog
             $groups[$model]['sources'][] = $source;
         }
 
+        foreach ($contributions as $dataSet) {
+            $model = $modelOfInput[$dataSet->id] ?? $dataSet->model;
+            $groups[$model] ??= $this->group($model, $byModel);
+            $groups[$model]['contributions'][] = $dataSet;
+        }
+
         usort($groups, static fn (array $x, array $y): int => strcmp($x['title'], $y['title']));
 
         return $groups;
@@ -212,7 +236,7 @@ final readonly class DataSetCatalog
      *
      * @param array<string, array<string, mixed>> $byModel the metadata of each model, from metadataByModel()
      *
-     * @return array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>}
+     * @return array{model: string, title: string, latest_url: string|null, merged: list<MergedDataSet>, sources: list<SourceInterface>, contributions: list<ContributionDataSet>}
      */
     private function group(string $model, array $byModel): array
     {
@@ -226,6 +250,7 @@ final readonly class DataSetCatalog
             'latest_url' => isset($byModel[$model]) ? $this->urlGenerator->generate('app_model_latest', ['model' => $model], UrlGeneratorInterface::ABSOLUTE_URL) : null,
             'merged' => [],
             'sources' => [],
+            'contributions' => [],
         ];
     }
 

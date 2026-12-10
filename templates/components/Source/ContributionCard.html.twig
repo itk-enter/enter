@@ -1,0 +1,39 @@
+{% props dataSet, entitiesUrl, metadata %}
+{# One data set of a client that posts entities, on /sources. The closed card shows the title of the client. The open #}
+{# card shows the facts about the data set. `dataSet` is a ContributionDataSet. `entitiesUrl` is the broker URL of its #}
+{# entities. `metadata` is its {model_version, metadata_url, metadata_version}. #}
+<twig:FoldCard :title="dataSet.title" id="{{ dataSet.id }}">
+    <twig:block name="summary">
+        <span class="source-card-status">{{ 'contribution.card.status'|trans }}</span>
+    </twig:block>
+
+    <dl class="fold-card-facts source-facts">
+        <dt>{{ 'facts.id'|trans }}</dt>
+        <dd><code>{{ dataSet.id }}</code></dd>
+
+        <dt>{{ 'facts.client'|trans }}</dt>
+        <dd><code>{{ dataSet.client }}</code></dd>
+
+        <dt>{{ 'facts.publisher'|trans }}</dt>
+        <dd>{{ dataSet.publisher }}</dd>
+
+        {% if dataSet.contact %}
+            <dt>{{ 'facts.contact'|trans }}</dt>
+            <dd>{{ dataSet.contact }}</dd>
+        {% endif %}
+
+        <dt>{{ 'facts.model'|trans }}</dt>
+        <dd><twig:Source:ModelLink :model="dataSet.model" :url="dataSet.modelUrl" :metadata="metadata" /></dd>
+
+        <dt>{{ 'facts.context'|trans }}</dt>
+        <dd><a href="{{ dataSet.contextUrl }}">{{ dataSet.contextUrl }}</a></dd>
+
+        <dt>{{ 'facts.entities'|trans }}</dt>
+        <dd><a href="{{ entitiesUrl }}">{{ entitiesUrl }}</a></dd>
+
+        {% if dataSet.licence %}
+            <dt>{{ 'facts.licence'|trans }}</dt>
+            <dd><a href="{{ dataSet.licence }}">{{ dataSet.licence }}</a></dd>
+        {% endif %}
+    </dl>
+</twig:FoldCard>

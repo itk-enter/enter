@@ -71,6 +71,7 @@ facts:
     licence: Licens
     omitted_fields: Udeladte felter
     merged_from: Samlet fra
+    client: Klient
 
 import:
     added: Tilføjet
@@ -89,6 +90,11 @@ sources:
     sources: Kilde|Kilder
     latest_attributes: Nyeste attributter (JSON)
     latest_attributes_title: Attributterne i den nyeste version af metadataene. Linket ændrer sig ikke
+    contributions: Klient|Klienter
+
+contribution:
+    card:
+        status: Indsender data gennem API'et
 
 source:
     card:
