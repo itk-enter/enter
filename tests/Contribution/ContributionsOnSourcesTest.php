@@ -79,13 +79,13 @@ class ContributionsOnSourcesTest extends WebTestCase
         $ids = array_column($items, 'id');
         $dataSets = array_column($items, null, 'id');
 
-        $toilets = $dataSets['contrib:enter-maps:PublicToilet'] ?? null;
+        $toilets = $dataSets['contrib-enter-maps-public-toilet'] ?? null;
         $this->assertNotNull($toilets);
         $this->assertSame(['client' => 'enter-maps'], $toilets['contribution']);
-        $this->assertSame(['id' => 'contrib:enter-maps', 'title' => 'Enter maps'], $toilets['dataset']);
-        $this->assertStringEndsWith('q=sourceId=="contrib:enter-maps:PublicToilet"', urldecode((string) $toilets['entities_url']));
+        $this->assertSame(['id' => 'contrib-enter-maps', 'title' => 'Enter maps'], $toilets['dataset']);
+        $this->assertStringEndsWith('q=sourceId=="contrib-enter-maps-public-toilet"', urldecode((string) $toilets['entities_url']));
         $this->assertSame('0.0.2', $toilets['model_version']);
-        $this->assertLessThan(array_search('merged-public-toilets', $ids, true), array_search('contrib:enter-maps:PublicToilet', $ids, true));
+        $this->assertLessThan(array_search('merged-public-toilets', $ids, true), array_search('contrib-enter-maps-public-toilet', $ids, true));
     }
 
     public function testAMergeHasTheDataSetsOfItsModelsAsInputsButATestMergeDoesNot(): void
