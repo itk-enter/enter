@@ -7,23 +7,38 @@ namespace App\Contribution;
 use App\Source\Definition;
 
 /**
- * The data set of the posts of one client, for one model.
+ * The data set of the posts of one client, for one model. Each entity that
+ * the client posts gets the id of the data set as its sourceId.
  *
- * The id is the source id that the application gives each entity that the
- * client posts: "contrib-", the id of the client and the model in small
- * letters with hyphens. All the data sets of one client share the dataset
- * "contrib-" and the id of the client, as the sources of one feed share a
- * dataset.
+ * The id is "contrib", the id of the client and the model, with ":" between
+ * them. The id of a client and the name of a model cannot have ":", so the
+ * parts of the id are always clear.
  *
- * For example, the client "park-app" with the model "PublicToilet" has the
- * data set "contrib-park-app-public-toilet" in the dataset "contrib-park-app".
+ * In /sources.json, the data sets of one client have the same "dataset":
+ * "contrib" and the id of the client. Thus a reader finds all the posts of
+ * the client, as with the sources of one feed. The "dataset" is not on the
+ * entity.
+ *
+ * For example, the client "park-app" posts a toilet. The entity in the broker
+ * is
+ *
+ *     {"id": "urn:ngsi-ld:PublicToilet:contrib:park-app:PublicToilet-6f1c…",
+ *      "type": "PublicToilet", "sourceId": "contrib:park-app:PublicToilet", …}
+ *
+ * and /sources.json has the data set "contrib:park-app:PublicToilet", with
+ * "dataset": {"id": "contrib:park-app", "title": "Park app"}.
  */
 final readonly class ContributionDataSet
 {
     /**
      * The start of the source id and of the dataset of each client.
      */
-    public const string PREFIX = 'contrib-';
+    public const string PREFIX = 'contrib';
+
+    /**
+     * The character between the parts of the id.
+     */
+    public const string SEPARATOR = ':';
 
     public string $id;
 
@@ -45,8 +60,8 @@ final readonly class ContributionDataSet
         public string $model,
         public string $contextUrl,
     ) {
-        $this->dataset = self::PREFIX.$client;
-        $this->id = $this->dataset.'-'.strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $model));
+        $this->dataset = self::PREFIX.self::SEPARATOR.$client;
+        $this->id = $this->dataset.self::SEPARATOR.$model;
     }
 
     /**

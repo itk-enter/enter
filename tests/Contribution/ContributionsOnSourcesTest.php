@@ -32,12 +32,12 @@ class ContributionsOnSourcesTest extends WebTestCase
         $crawler = $client->request(Request::METHOD_GET, '/sources');
 
         $this->assertResponseIsSuccessful();
-        $card = $crawler->filter('#contrib-enter-maps-bench');
+        $card = $crawler->filter('[id="contrib:enter-maps:Bench"]');
         $this->assertCount(1, $card);
         $this->assertStringContainsString('Enter maps', $card->text());
         $this->assertStringContainsString('Indsender data gennem API\'et', $card->text());
-        $this->assertCount(1, $card->filter('a[href*="sourceId%3D%3D%22contrib-enter-maps-bench%22"]'));
-        $this->assertCount(1, $crawler->filter('#contrib-enter-maps-public-toilet'));
+        $this->assertCount(1, $card->filter('a[href*="sourceId%3D%3D%22contrib:enter-maps:Bench%22"]'));
+        $this->assertCount(1, $crawler->filter('[id="contrib:enter-maps:PublicToilet"]'));
     }
 
     public function testAClientHasADataSetForEachModel(): void
@@ -45,8 +45,8 @@ class ContributionsOnSourcesTest extends WebTestCase
         $client = static::createClient();
         $crawler = $client->request(Request::METHOD_GET, '/sources');
 
-        foreach (['bench', 'off-street-parking', 'on-street-parking', 'parking-spot', 'public-toilet'] as $model) {
-            $this->assertCount(1, $crawler->filter('#contrib-enter-maps-'.$model), $model);
+        foreach (['Bench', 'OffStreetParking', 'OnStreetParking', 'ParkingSpot', 'PublicToilet'] as $model) {
+            $this->assertCount(1, $crawler->filter('[id="contrib:enter-maps:'.$model.'"]'), $model);
         }
     }
 
@@ -59,13 +59,13 @@ class ContributionsOnSourcesTest extends WebTestCase
         $ids = array_column($items, 'id');
         $dataSets = array_column($items, null, 'id');
 
-        $toilets = $dataSets['contrib-enter-maps-public-toilet'] ?? null;
+        $toilets = $dataSets['contrib:enter-maps:PublicToilet'] ?? null;
         $this->assertNotNull($toilets);
         $this->assertSame(['client' => 'enter-maps'], $toilets['contribution']);
-        $this->assertSame(['id' => 'contrib-enter-maps', 'title' => 'Enter maps'], $toilets['dataset']);
-        $this->assertStringEndsWith('q=sourceId=="contrib-enter-maps-public-toilet"', urldecode((string) $toilets['entities_url']));
+        $this->assertSame(['id' => 'contrib:enter-maps', 'title' => 'Enter maps'], $toilets['dataset']);
+        $this->assertStringEndsWith('q=sourceId=="contrib:enter-maps:PublicToilet"', urldecode((string) $toilets['entities_url']));
         $this->assertSame('0.0.2', $toilets['model_version']);
-        $this->assertLessThan(array_search('merged-public-toilets', $ids, true), array_search('contrib-enter-maps-public-toilet', $ids, true));
+        $this->assertLessThan(array_search('merged-public-toilets', $ids, true), array_search('contrib:enter-maps:PublicToilet', $ids, true));
     }
 
     public function testAMergeHasTheDataSetsOfItsModelsAsInputsButATestMergeDoesNot(): void
@@ -76,9 +76,9 @@ class ContributionsOnSourcesTest extends WebTestCase
         $items = json_decode((string) $client->getResponse()->getContent(), true);
         $dataSets = array_column($items, null, 'id');
 
-        $this->assertContains('contrib-enter-maps-public-toilet', $dataSets['merged-public-toilets']['inputs'] ?? []);
-        $this->assertNotContains('contrib-enter-maps-bench', $dataSets['merged-public-toilets']['inputs'] ?? []);
-        $this->assertNotContains('contrib-enter-maps-public-toilet', $dataSets['test:merged-public-toilets']['inputs'] ?? []);
+        $this->assertContains('contrib:enter-maps:PublicToilet', $dataSets['merged-public-toilets']['inputs'] ?? []);
+        $this->assertNotContains('contrib:enter-maps:Bench', $dataSets['merged-public-toilets']['inputs'] ?? []);
+        $this->assertNotContains('contrib:enter-maps:PublicToilet', $dataSets['test:merged-public-toilets']['inputs'] ?? []);
     }
 
     public function testTheLicenceOfAClientCountsForTheLicenceOfAMerge(): void
@@ -86,7 +86,7 @@ class ContributionsOnSourcesTest extends WebTestCase
         $this->assertSame(self::ODBL, self::factory(self::ODBL)->create(self::conflation())->licence);
         $this->assertNull(self::factory('https://creativecommons.org/publicdomain/zero/1.0/')->create(self::conflation())->licence);
         $this->assertSame(
-            ['osm-public-toilet', 'contrib-park-app-public-toilet'],
+            ['osm-public-toilet', 'contrib:park-app:PublicToilet'],
             self::factory(self::ODBL)->create(self::conflation())->inputs,
         );
     }

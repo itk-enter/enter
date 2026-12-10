@@ -23,35 +23,35 @@ class ContributionDataSetsTest extends TestCase
 
         $this->assertSame(
             [
-                'contrib-park-app-bench',
-                'contrib-park-app-off-street-parking',
-                'contrib-park-app-on-street-parking',
-                'contrib-park-app-parking-spot',
-                'contrib-park-app-public-toilet',
-                'contrib-tour-guide-bench',
-                'contrib-tour-guide-off-street-parking',
-                'contrib-tour-guide-on-street-parking',
-                'contrib-tour-guide-parking-spot',
-                'contrib-tour-guide-public-toilet',
+                'contrib:park-app:Bench',
+                'contrib:park-app:OffStreetParking',
+                'contrib:park-app:OnStreetParking',
+                'contrib:park-app:ParkingSpot',
+                'contrib:park-app:PublicToilet',
+                'contrib:tour-guide:Bench',
+                'contrib:tour-guide:OffStreetParking',
+                'contrib:tour-guide:OnStreetParking',
+                'contrib:tour-guide:ParkingSpot',
+                'contrib:tour-guide:PublicToilet',
             ],
             array_map(static fn (ContributionDataSet $dataSet): string => $dataSet->id, $dataSets->all()),
         );
 
-        $toilets = $dataSets->find('contrib-park-app-public-toilet');
+        $toilets = $dataSets->find('contrib:park-app:PublicToilet');
         $this->assertNotNull($toilets);
         $this->assertSame('park-app', $toilets->client);
-        $this->assertSame('contrib-park-app', $toilets->dataset);
+        $this->assertSame('contrib:park-app', $toilets->dataset);
         $this->assertSame('PublicToilet', $toilets->model);
         $this->assertSame(ModelContext::PUBLIC_TOILET, $toilets->contextUrl);
         $this->assertSame('https://creativecommons.org/publicdomain/zero/1.0/', $toilets->licence);
         $this->assertStringStartsWith('https://github.com/', (string) $toilets->modelUrl());
-        $this->assertNull($dataSets->find('contrib-museum-bench'));
+        $this->assertNull($dataSets->find('contrib:museum:Bench'));
     }
 
     public function testItGivesTheDataSetsOfSomeModels(): void
     {
         $this->assertSame(
-            ['contrib-park-app-bench', 'contrib-tour-guide-bench'],
+            ['contrib:park-app:Bench', 'contrib:tour-guide:Bench'],
             array_map(static fn (ContributionDataSet $dataSet): string => $dataSet->id, self::dataSets()->ofModels(['Bench'])),
         );
         $this->assertSame([], self::dataSets()->ofModels(['Kiosk']));
@@ -60,7 +60,7 @@ class ContributionDataSetsTest extends TestCase
     public function testADataSetIsAnItemOfSourcesJson(): void
     {
         $this->assertSame([
-            'id' => 'contrib-tour-guide-bench',
+            'id' => 'contrib:tour-guide:Bench',
             'title' => 'Tour guide',
             'publisher' => 'Some museum',
             'contact' => null,
@@ -68,8 +68,8 @@ class ContributionDataSetsTest extends TestCase
             'context_url' => ModelContext::BENCH,
             'licence' => null,
             'contribution' => ['client' => 'tour-guide'],
-            'dataset' => ['id' => 'contrib-tour-guide', 'title' => 'Tour guide'],
-        ], self::dataSets()->find('contrib-tour-guide-bench')?->toArray());
+            'dataset' => ['id' => 'contrib:tour-guide', 'title' => 'Tour guide'],
+        ], self::dataSets()->find('contrib:tour-guide:Bench')?->toArray());
     }
 
     public function testWithoutAConfigThereAreNoDataSets(): void
