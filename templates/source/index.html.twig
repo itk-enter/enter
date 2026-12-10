@@ -20,7 +20,7 @@
     {% for group in groups %}
         {% set imported = histories is null ? group.sources : group.sources|filter(source => histories[source.definition.id] is defined) %}
         {% set idle = histories is null ? [] : group.sources|filter(source => histories[source.definition.id] is not defined) %}
-        {% set count = group.sources|length + group.merged|length %}
+        {% set count = group.sources|length + group.merged|length + group.contributions|length %}
 
         <section class="source-group">
             <twig:Heading level="2" class="source-group-title">
@@ -65,6 +65,20 @@
 
                     {% for source in idle %}
                         <twig:Source:Card :source="source" :entitiesUrl="entitiesUrls[source.definition.id]" :metadata="metadata[source.definition.id]" idle />
+                    {% endfor %}
+                </details>
+            {% endif %}
+
+            {% if group.contributions %}
+                <details class="source-part">
+                    <summary class="source-part-summary">
+                        <span>
+                            {{ 'sources.contributions'|trans({'%count%': group.contributions|length}) }}
+                            <span class="source-group-count">{{ group.contributions|length }}</span>
+                        </span>
+                    </summary>
+                    {% for dataSet in group.contributions %}
+                        <twig:Source:ContributionCard :dataSet="dataSet" :entitiesUrl="entitiesUrls[dataSet.id]" :metadata="metadata[dataSet.id]" />
                     {% endfor %}
                 </details>
             {% endif %}

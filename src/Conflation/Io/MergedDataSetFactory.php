@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Conflation\Io;
 
 use App\Conflation\Conflation;
+use App\Contribution\ContributionDataSet;
+use App\Contribution\ContributionDataSets;
 use App\Source\SourceInterface;
 
 /**
  * Describes the data set a merge publishes.
  *
- * The title and description are the merge's own. The context and the licence
- * follow from the data sets it reads, unless the merge names them:
+ * The title and description are the merge's own. The inputs are the sources
+ * and the data sets of the clients that have a model of the merge. The context
+ * and the licence follow from the inputs, unless the merge names them:
  *
  * - Context: the one that the input data sets of the result model declare.
  *   All four toilet data sets declare the same PublicToilet context, so a
@@ -26,12 +29,23 @@ final readonly class MergedDataSetFactory
 {
     public function __construct(
         private ConflationFetcher $fetcher,
+        private ContributionDataSets $contributions = new ContributionDataSets(),
     ) {
     }
 
     public function create(Conflation $conflation): MergedDataSet
     {
-        $inputs = $this->fetcher->dataSets($conflation);
+        $inputs = [
+            ...array_map(
+                static fn (SourceInterface $source): array => ['id' => $source->definition->id, 'model' => $source->definition->model, 'context' => $source->definition->contextUrl, 'licence' => $source->definition->licence],
+                $this->fetcher->dataSets($conflation),
+            ),
+            ...array_map(
+                static fn (ContributionDataSet $dataSet): array => ['id' => $dataSet->id, 'model' => $dataSet->model, 'context' => $dataSet->contextUrl, 'licence' => $dataSet->licence],
+                // A test merge reads only test data sets, and the data sets of the clients are not test data sets.
+                str_starts_with($conflation->id, ConflationFetcher::TEST_PREFIX) ? [] : $this->contributions->ofModels([...$conflation->defining, ...array_keys($conflation->augmenting)]),
+            ),
+        ];
 
         return new MergedDataSet(
             $conflation->id,
@@ -40,18 +54,18 @@ final readonly class MergedDataSetFactory
             $conflation->resultModel,
             $conflation->contextUrl ?? $this->contextUrl($conflation, $inputs),
             $conflation->licence ?? $this->licence($inputs),
-            array_map(static fn (SourceInterface $source): string => $source->definition->id, $inputs),
+            array_column($inputs, 'id'),
         );
     }
 
     /**
-     * @param list<SourceInterface> $inputs
+     * @param list<array{id: string, model: string, context: string, licence: string|null}> $inputs
      */
     private function contextUrl(Conflation $conflation, array $inputs): string
     {
-        $contextUrls = array_values(array_unique(array_map(
-            static fn (SourceInterface $source): string => $source->definition->contextUrl,
-            array_filter($inputs, static fn (SourceInterface $source): bool => $source->definition->model === $conflation->resultModel),
+        $contextUrls = array_values(array_unique(array_column(
+            array_filter($inputs, static fn (array $input): bool => $input['model'] === $conflation->resultModel),
+            'context',
         )));
 
         if (1 !== \count($contextUrls)) {
@@ -62,11 +76,11 @@ final readonly class MergedDataSetFactory
     }
 
     /**
-     * @param list<SourceInterface> $inputs
+     * @param list<array{id: string, model: string, context: string, licence: string|null}> $inputs
      */
     private function licence(array $inputs): ?string
     {
-        $licences = array_unique(array_map(static fn (SourceInterface $source): ?string => $source->definition->licence, $inputs));
+        $licences = array_unique(array_column($inputs, 'licence'));
 
         return 1 === \count($licences) ? reset($licences) : null;
     }

@@ -71,6 +71,7 @@ facts:
     licence: Licence
     omitted_fields: Omitted fields
     merged_from: Merged from
+    client: Client
 
 import:
     added: Added
@@ -89,6 +90,11 @@ sources:
     sources: Source|Sources
     latest_attributes: Newest attributes (JSON)
     latest_attributes_title: The attributes in the newest version of the metadata. The link does not change
+    contributions: Client|Clients
+
+contribution:
+    card:
+        status: Posts data through the API
 
 source:
     card:
