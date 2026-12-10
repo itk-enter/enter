@@ -4,23 +4,18 @@ declare(strict_types=1);
 
 namespace App\Contribution;
 
-use App\Source\ModelContext;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 /**
- * The structure of the parameter app.contribution_clients, in
- * config/packages/contributions.yaml. See ContributionDataSets.
+ * The structure of the parameter app.contribution_clients, which is the JSON
+ * of the env variable APP_CONTRIBUTION_CLIENTS. See ContributionDataSets.
  *
  * Example:
  *
- *     app.contribution_clients:
- *         park-app:
- *             title: 'Park app'
- *             publisher: 'Some municipality'
- *             contact: 'parks@example.com'
- *             licence: 'https://creativecommons.org/publicdomain/zero/1.0/'
- *             models: [Bench, PublicToilet]
+ *     APP_CONTRIBUTION_CLIENTS='{"park-app": {"title": "Park app",
+ *         "publisher": "Some municipality", "contact": "parks@example.com",
+ *         "licence": "https://creativecommons.org/publicdomain/zero/1.0/"}}'
  */
 final class ContributionClientsConfiguration implements ConfigurationInterface
 {
@@ -66,17 +61,6 @@ final class ContributionClientsConfiguration implements ConfigurationInterface
                     ->scalarNode('licence')
                         ->info('The URL of the licence of the posts, or null if it is not settled.')
                         ->defaultNull()
-                    ->end()
-                    ->arrayNode('models')
-                        ->info('The models that the client can post. Each one must be in ModelContext::MODELS.')
-                        ->isRequired()
-                        ->requiresAtLeastOneElement()
-                        ->scalarPrototype()
-                            ->validate()
-                                ->ifNotInArray(array_keys(ModelContext::MODELS))
-                                ->thenInvalid('%s is not a model in ModelContext::MODELS.')
-                            ->end()
-                        ->end()
                     ->end()
                 ->end()
             ->end();

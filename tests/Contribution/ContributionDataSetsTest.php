@@ -22,7 +22,18 @@ class ContributionDataSetsTest extends TestCase
         $dataSets = self::dataSets();
 
         $this->assertSame(
-            ['contrib-park-app-bench', 'contrib-park-app-public-toilet', 'contrib-tour-guide-bench'],
+            [
+                'contrib-park-app-bench',
+                'contrib-park-app-off-street-parking',
+                'contrib-park-app-on-street-parking',
+                'contrib-park-app-parking-spot',
+                'contrib-park-app-public-toilet',
+                'contrib-tour-guide-bench',
+                'contrib-tour-guide-off-street-parking',
+                'contrib-tour-guide-on-street-parking',
+                'contrib-tour-guide-parking-spot',
+                'contrib-tour-guide-public-toilet',
+            ],
             array_map(static fn (ContributionDataSet $dataSet): string => $dataSet->id, $dataSets->all()),
         );
 
@@ -34,7 +45,7 @@ class ContributionDataSetsTest extends TestCase
         $this->assertSame(ModelContext::PUBLIC_TOILET, $toilets->contextUrl);
         $this->assertSame('https://creativecommons.org/publicdomain/zero/1.0/', $toilets->licence);
         $this->assertStringStartsWith('https://github.com/', (string) $toilets->modelUrl());
-        $this->assertNull($dataSets->find('contrib-park-app-parking-spot'));
+        $this->assertNull($dataSets->find('contrib-museum-bench'));
     }
 
     public function testItGivesTheDataSetsOfSomeModels(): void
@@ -43,7 +54,7 @@ class ContributionDataSetsTest extends TestCase
             ['contrib-park-app-bench', 'contrib-tour-guide-bench'],
             array_map(static fn (ContributionDataSet $dataSet): string => $dataSet->id, self::dataSets()->ofModels(['Bench'])),
         );
-        $this->assertSame([], self::dataSets()->ofModels(['ParkingSpot']));
+        $this->assertSame([], self::dataSets()->ofModels(['Kiosk']));
     }
 
     public function testADataSetIsAnItemOfSourcesJson(): void
@@ -83,23 +94,21 @@ class ContributionDataSetsTest extends TestCase
      */
     public static function wrongConfigs(): iterable
     {
-        yield 'a capital letter in the id' => [['Park-App' => ['title' => 'Park app', 'publisher' => 'P', 'models' => ['Bench']]], 'The id of each client must have only small letters, digits and hyphens'];
-        yield 'an underscore in the id' => [['park_app' => ['title' => 'Park app', 'publisher' => 'P', 'models' => ['Bench']]], 'The id of each client must have only small letters, digits and hyphens'];
-        yield 'a model that ModelContext does not have' => [['park-app' => ['title' => 'Park app', 'publisher' => 'P', 'models' => ['Kiosk']]], '"Kiosk" is not a model in ModelContext::MODELS.'];
-        yield 'no models' => [['park-app' => ['title' => 'Park app', 'publisher' => 'P', 'models' => []]], 'should have at least 1 element'];
-        yield 'no title' => [['park-app' => ['publisher' => 'P', 'models' => ['Bench']]], 'The child config "title" under "contribution_clients.park-app" must be configured'];
+        yield 'a capital letter in the id' => [['Park-App' => ['title' => 'Park app', 'publisher' => 'P']], 'The id of each client must have only small letters, digits and hyphens'];
+        yield 'an underscore in the id' => [['park_app' => ['title' => 'Park app', 'publisher' => 'P']], 'The id of each client must have only small letters, digits and hyphens'];
+        yield 'no title' => [['park-app' => ['publisher' => 'P']], 'The child config "title" under "contribution_clients.park-app" must be configured'];
+        yield 'a key that the config does not have' => [['park-app' => ['title' => 'Park app', 'publisher' => 'P', 'models' => ['Bench']]], 'Unrecognized option "models" under "contribution_clients.park-app"'];
     }
 
     private static function dataSets(): ContributionDataSets
     {
         return new ContributionDataSets([
-            'tour-guide' => ['title' => 'Tour guide', 'publisher' => 'Some museum', 'models' => ['Bench']],
+            'tour-guide' => ['title' => 'Tour guide', 'publisher' => 'Some museum'],
             'park-app' => [
                 'title' => 'Park app',
                 'publisher' => 'Some municipality',
                 'contact' => 'parks@example.com',
                 'licence' => 'https://creativecommons.org/publicdomain/zero/1.0/',
-                'models' => ['PublicToilet', 'Bench', 'Bench'],
             ],
         ]);
     }
