@@ -220,6 +220,27 @@ The config is in two files in `config/packages/`:
   `additionalInformation`, with their type. If you add a key to a source or a merge, describe it there. A test imports
   the test sources from their fixtures, runs the test merges, and fails if a key or its type is missing.
 
+### Entities that clients post
+
+A client is an app that posts entities to the application, for example an app where a person reports a bench. The
+clients are in the env variable `APP_CONTRIBUTION_CLIENTS`, as JSON. Each client has an id, a title and a publisher.
+The contact and the licence are optional. A client can post each model.
+
+```sh
+APP_CONTRIBUTION_CLIENTS='{"enter-maps": {"title": "Enter maps", "publisher": "Aarhus Kommune"}}'
+```
+
+The application makes one data set for each client and model, with the source id `contrib:<client>:<model>`, for
+example `contrib:enter-maps:Bench`. Each entity that the client posts gets this id as its `sourceId`. These data
+sets:
+
+- are on `/sources` and in `/sources.json`, in the group of their model;
+- are inputs of the merges of their model, and their licence counts for the licence of the merge;
+- are not imported, because they have no feed.
+
+To add a client, add an entry to `APP_CONTRIBUTION_CLIENTS` in `.env.local` on the server. The application reads it
+at the next request. A new client needs no new release.
+
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
 [NGSI-LD]: https://www.etsi.org/committee/cim
