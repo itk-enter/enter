@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-219](https://github.com/itk-enter/enter/pull/219)
+  Added an API key for each client, `app:contribution:key`, and the traffic limits of `/api/`
 * [PR-217](https://github.com/itk-enter/enter/pull/217)
   Added the clients that post entities in `APP_CONTRIBUTION_CLIENTS`, and their data sets on `/sources`
 * [PR-215](https://github.com/itk-enter/enter/pull/215)
