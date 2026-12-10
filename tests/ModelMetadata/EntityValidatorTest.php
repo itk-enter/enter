@@ -33,7 +33,7 @@ class EntityValidatorTest extends TestCase
 
     public function testTheTypeCanBeTheTypeThatTheBrokerGives(): void
     {
-        $this->assertSame([], self::validator()->validate(['type' => self::BENCH_TYPE, ...self::bench()], 'v1'));
+        $this->assertSame([], self::validator()->validate(self::bench(['type' => self::BENCH_TYPE]), 'v1'));
     }
 
     public function testEachValueThatDoesNotFitIsAnError(): void
