@@ -223,8 +223,12 @@ The config is in two files in `config/packages/`:
 ### Entities that clients post
 
 A client is an app that posts entities to the application, for example an app where a person reports a bench. The
-clients are in `config/packages/contributions.yaml`. Each client has an id, a title, a publisher and the models that it
-can post. The contact and the licence are optional.
+clients are in the env variable `APP_CONTRIBUTION_CLIENTS`, as JSON. Each client has an id, a title and a publisher.
+The contact and the licence are optional. A client can post each model.
+
+```sh
+APP_CONTRIBUTION_CLIENTS='{"enter-maps": {"title": "Enter maps", "publisher": "Aarhus Kommune"}}'
+```
 
 The application makes one data set for each client and model, with the source id `contrib-<client>-<model>`, for
 example `contrib-enter-maps-bench`. These data sets:
@@ -233,7 +237,8 @@ example `contrib-enter-maps-bench`. These data sets:
 - are inputs of the merges of their model, and their licence counts for the licence of the merge;
 - are not imported, because they have no feed.
 
-To add a client, add an entry to `config/packages/contributions.yaml`.
+To add a client, add an entry to `APP_CONTRIBUTION_CLIENTS` in `.env.local` on the server. The application reads it
+at the next request. A new client needs no new release.
 
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 

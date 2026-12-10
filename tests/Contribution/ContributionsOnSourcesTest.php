@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Tests the data sets of the clients on /sources, in /sources.json and in the
- * inputs of the merges, with the clients in config/packages/contributions.yaml.
+ * inputs of the merges, with the client of APP_CONTRIBUTION_CLIENTS in .env.test.
  */
 class ContributionsOnSourcesTest extends WebTestCase
 {
@@ -38,6 +38,16 @@ class ContributionsOnSourcesTest extends WebTestCase
         $this->assertStringContainsString('Indsender data gennem API\'et', $card->text());
         $this->assertCount(1, $card->filter('a[href*="sourceId%3D%3D%22contrib-enter-maps-bench%22"]'));
         $this->assertCount(1, $crawler->filter('#contrib-enter-maps-public-toilet'));
+    }
+
+    public function testAClientHasADataSetForEachModel(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request(Request::METHOD_GET, '/sources');
+
+        foreach (['bench', 'off-street-parking', 'on-street-parking', 'parking-spot', 'public-toilet'] as $model) {
+            $this->assertCount(1, $crawler->filter('#contrib-enter-maps-'.$model), $model);
+        }
     }
 
     public function testEachDataSetOfAClientIsInSourcesJsonBeforeTheMerges(): void
@@ -90,7 +100,7 @@ class ContributionsOnSourcesTest extends WebTestCase
         $fetcher = new ConflationFetcher(new SourceManager([new OsmPublicToilet()]), new NgsiLdBroker(new MockHttpClient(), 'http://broker.example'), new NullLogger(), new ConflationManager([]));
 
         return new MergedDataSetFactory($fetcher, new ContributionDataSets([
-            'park-app' => ['title' => 'Park app', 'publisher' => 'Some municipality', 'licence' => $licence, 'models' => ['PublicToilet']],
+            'park-app' => ['title' => 'Park app', 'publisher' => 'Some municipality', 'licence' => $licence],
         ]));
     }
 

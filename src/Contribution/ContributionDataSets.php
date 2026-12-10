@@ -10,11 +10,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * The data sets of the clients that post entities: one for each client and
- * each model that the client can post.
+ * each model in ModelContext. A client can post each model.
  *
- * The clients are in the parameter app.contribution_clients, in
- * config/packages/contributions.yaml. See ContributionClientsConfiguration.
- * A new client is one entry there. The application makes its data sets.
+ * The clients are in the env variable APP_CONTRIBUTION_CLIENTS. See
+ * ContributionClientsConfiguration. A new client is one entry there, and
+ * needs no new release. The application makes its data sets.
  *
  * The import does not read these data sets, because they have no feed. The
  * merges read their entities by type, as they read all the data sets.
@@ -33,13 +33,13 @@ final readonly class ContributionDataSets
         #[Autowire(param: 'app.contribution_clients')]
         array $config = [],
     ) {
-        /** @var array<string, array{title: string, publisher: string, contact: string|null, licence: string|null, models: list<string>}> $clients */
+        /** @var array<string, array{title: string, publisher: string, contact: string|null, licence: string|null}> $clients */
         $clients = new Processor()->processConfiguration(new ContributionClientsConfiguration(), [$config]);
 
         $dataSets = [];
         foreach ($clients as $client => $entry) {
-            foreach (array_unique($entry['models']) as $model) {
-                $dataSet = new ContributionDataSet((string) $client, $entry['title'], $entry['publisher'], $entry['contact'], $entry['licence'], $model, ModelContext::MODELS[$model]['context']);
+            foreach (ModelContext::MODELS as $model => $location) {
+                $dataSet = new ContributionDataSet((string) $client, $entry['title'], $entry['publisher'], $entry['contact'], $entry['licence'], $model, $location['context']);
                 $dataSets[$dataSet->id] = $dataSet;
             }
         }
