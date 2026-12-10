@@ -10,11 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * The data sets of the clients that post entities: one for each client and
- * each model in ModelContext. A client can post each model.
  *
- * The clients are in the env variable APP_CONTRIBUTION_CLIENTS. See
- * ContributionClientsConfiguration. A new client is one entry there, and
- * needs no new release. The application makes its data sets.
  *
  * The import does not read these data sets, because they have no feed. The
  * merges read their entities by type, as they read all the data sets.
