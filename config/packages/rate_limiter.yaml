@@ -7,3 +7,24 @@ framework:
             policy: 'fixed_window'
             limit: 60
             interval: '1 minute'
+
+        # The limits of the API, where the clients post entities. See src/Api/ApiTrafficLimits.php.
+        # The requests of one client.
+        contribution_client_minute:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '1 minute'
+        contribution_client_day:
+            policy: 'fixed_window'
+            limit: 1000
+            interval: '1 day'
+        # The requests of all the clients together.
+        contribution_all:
+            policy: 'sliding_window'
+            limit: 600
+            interval: '1 minute'
+        # The keys that are not valid, for each IP address. See src/Api/ApiKeyHandler.php.
+        contribution_failed_key:
+            policy: 'fixed_window'
+            limit: 10
+            interval: '1 minute'
