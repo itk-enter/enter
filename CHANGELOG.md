@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-219](https://github.com/itk-enter/enter/pull/219)
+  Added an API key for each client, `app:contribution:key`, and the traffic limits of `/api/`
 * [PR-216](https://github.com/itk-enter/enter/pull/216)
   Added `EntityValidator`, which checks an entity against the metadata of its model in a version
 * [PR-217](https://github.com/itk-enter/enter/pull/217)
