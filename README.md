@@ -230,8 +230,9 @@ The contact and the licence are optional. A client can post each model.
 APP_CONTRIBUTION_CLIENTS='{"enter-maps": {"title": "Enter maps", "publisher": "Aarhus Kommune"}}'
 ```
 
-The application makes one data set for each client and model, with the source id `contrib-<client>-<model>`, for
-example `contrib-enter-maps-bench`. These data sets:
+The application makes one data set for each client and model, with the source id `contrib:<client>:<model>`, for
+example `contrib:enter-maps:Bench`. Each entity that the client posts gets this id as its `sourceId`. These data
+sets:
 
 - are on `/sources` and in `/sources.json`, in the group of their model;
 - are inputs of the merges of their model, and their licence counts for the licence of the merge;
