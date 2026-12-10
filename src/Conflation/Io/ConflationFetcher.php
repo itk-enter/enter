@@ -114,14 +114,27 @@ final readonly class ConflationFetcher
         $merges = array_map(strval(...), array_keys($this->conflations->getConflations()));
 
         $records = [];
+        // A model can be both defining and augmenting. Read each model one time.
         foreach (array_unique([...$conflation->defining, ...array_keys($conflation->augmenting)]) as $model) {
+            // The broker finds a type by its full name. The context of the model
+            // gives the full name of the short name, for example "PublicToilet".
             $contextUrl = ModelContext::MODELS[$model]['context'] ?? throw new \LogicException(\sprintf('Merge %s reads model %s, but ModelContext does not have it.', $conflation->id, $model));
+            // All the entities of the model, from all the data sets, except the
+            // results of the merges. Thus a merge never reads a merged entity.
             foreach ($this->broker->featuresOfType($model, $contextUrl, $merges) as $feature) {
+                // The data set of a record is the data set of its entity, not a
+                // source in the code. Thus the records of a data set that is not a
+                // source, for example the posts of a client, also have a data set.
                 $sourceId = $feature['properties'][AbstractSourceImporter::SOURCE_ID_ATTRIBUTE] ?? null;
                 if (!\is_string($sourceId)) {
+                    // Without a data set, the merge cannot trust the record or tell
+                    // the source of its values.
                     $this->logger->warning('Left out {id}: it has no sourceId.', ['id' => $feature['id'] ?? '?']);
                     continue;
                 }
+                // The broker gives the test data sets and the published data sets
+                // together. A test merge keeps only the test data sets, and any
+                // other merge only the published data sets.
                 if (self::isTest($sourceId) !== $test) {
                     continue;
                 }
