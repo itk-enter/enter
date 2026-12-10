@@ -33,6 +33,7 @@
         "symfony/property-info": "~8.1.10",
         "symfony/rate-limiter": "~8.1.0",
         "symfony/runtime": "~8.1.10",
+        "symfony/security-bundle": "~8.1.0",
         "symfony/serializer": "~8.1.10",
         "symfony/stimulus-bundle": "^3.6",
         "symfony/translation": "~8.1.0",

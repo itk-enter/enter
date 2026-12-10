@@ -238,8 +238,27 @@ sets:
 - are inputs of the merges of their model, and their licence counts for the licence of the merge;
 - are not imported, because they have no feed.
 
-To add a client, add an entry to `APP_CONTRIBUTION_CLIENTS` in `.env.local` on the server. The application reads it
-at the next request. A new client needs no new release.
+To add a client on a server:
+
+1. Add an entry to `APP_CONTRIBUTION_CLIENTS` in `.env.local`, without `key_hash`.
+2. Run `bin/console app:contribution:key <client>`. It shows a new key and its hash one time.
+3. Add the hash to the entry as `"key_hash": "<hash>"`.
+4. Give the key to the client.
+
+The application reads `.env.local` at the next request. A new client needs no new release.
+
+A client sends its key in each request to `/api/`, as `Authorization: Bearer <key>`. The application stores only the
+SHA-256 hash of the key. To change a key, run the command again and replace the hash. The old key then stops working.
+
+The API refuses a request without a valid key with `401`. Traffic limits apply, with `429` and `Retry-After`:
+
+- each client: 60 requests each minute and 1000 each day;
+- all the clients together: 600 requests each minute;
+- each IP address: 10 keys that are not valid each minute. Then the address gets no more tries for the rest of the
+  minute.
+
+The limits are in `config/packages/rate_limiter.yaml`. The errors are in `application/problem+json`. The site on the
+staging server has basic auth, but `/api/` has a Traefik router without it, in `docker-compose.server.override.yml`.
 
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
