@@ -50,6 +50,16 @@ class ContributionsOnSourcesTest extends WebTestCase
         }
     }
 
+    public function testAClientHasADataSetForEachModel(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request(Request::METHOD_GET, '/sources');
+
+        foreach (['bench', 'off-street-parking', 'on-street-parking', 'parking-spot', 'public-toilet'] as $model) {
+            $this->assertCount(1, $crawler->filter('#contrib-enter-maps-'.$model), $model);
+        }
+    }
+
     public function testEachDataSetOfAClientIsInSourcesJsonBeforeTheMerges(): void
     {
         $client = static::createClient();
