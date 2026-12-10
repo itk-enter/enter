@@ -1,0 +1,20 @@
+# The clients that post entities to the application. See README.md, "Entities that clients post", and
+# src/Contribution/ContributionDataSets.php.
+#
+# The application makes one data set for each client and model, with the source id "contrib-<client>-<model>", for
+# example "contrib-enter-maps-bench". The data sets are on /sources and in /sources.json, and the merges read their
+# entities. A client can post only the models in its list.
+#
+#   app.contribution_clients:
+#       <client id>:                # small letters, digits and hyphens
+#           title: 'Name of the client'
+#           publisher: 'The organisation that publishes the posts'
+#           contact: 'An e-mail address or a URL'   # optional
+#           licence: 'The URL of the licence'       # optional; null if it is not settled
+#           models: [Bench]
+parameters:
+    app.contribution_clients:
+        enter-maps:
+            title: 'Enter maps'
+            publisher: 'Aarhus Kommune'
+            models: [Bench, PublicToilet]
