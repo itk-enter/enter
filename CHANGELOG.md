@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 * [PR-217](https://github.com/itk-enter/enter/pull/217)
-  Added the clients that post entities in `config/packages/contributions.yaml`, and their data sets on `/sources`
+  Added the clients that post entities in `APP_CONTRIBUTION_CLIENTS`, and their data sets on `/sources`
 * [PR-215](https://github.com/itk-enter/enter/pull/215)
   Made the merges read the entities of their models by type, from all the data sets in the broker
 * [PR-214](https://github.com/itk-enter/enter/pull/214)
