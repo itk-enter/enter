@@ -73,7 +73,7 @@ final readonly class EntityValidator
     public function validate(array $entity, string $version): array
     {
         if (!\in_array($version, $this->store->versions(), true)) {
-            return [self::error('/metadataVersion', \sprintf('The metadata has no version "%s". The newest version is %s.', $version, $this->store->latest() ?? 'none'))];
+            return [self::error('/metadataVersion', \sprintf('The metadata has no version "%s". The latest version is %s.', $version, $this->store->latest() ?? 'none'))];
         }
 
         $type = $entity['type'] ?? null;
