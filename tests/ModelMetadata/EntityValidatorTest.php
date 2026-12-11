@@ -31,14 +31,17 @@ class EntityValidatorTest extends TestCase
         $this->assertSame([], self::validator()->validate(self::bench(['name' => 'Bænk ved søen', 'seats' => 3]), 'v1'));
     }
 
-    public function testTheTypeCanBeTheTypeThatTheBrokerGives(): void
+    public function testAShortNameIsNotAType(): void
     {
-        $this->assertSame([], self::validator()->validate(self::bench(['type' => self::BENCH_TYPE]), 'v1'));
+        $this->assertSame(
+            [['path' => '/type', 'message' => 'Version v1 of the metadata has no type "Bench". Use a type from /models/v1/index.json.']],
+            self::validator()->validate(self::bench(['type' => 'Bench']), 'v1'),
+        );
     }
 
     public function testEachValueThatDoesNotFitIsAnError(): void
     {
-        $errors = self::validator()->validate(['type' => 'Bench', 'seats' => 'three', 'colour' => 'red'], 'v1');
+        $errors = self::validator()->validate(['type' => self::BENCH_TYPE, 'seats' => 'three', 'colour' => 'red'], 'v1');
 
         $this->assertEqualsCanonicalizing([
             ['path' => '/', 'message' => 'The required properties (location) are missing'],
@@ -64,7 +67,7 @@ class EntityValidatorTest extends TestCase
 
     public function testTheRequiredAttributesOfTheModelMustBeThere(): void
     {
-        $errors = self::validator()->validate(['type' => 'ParkingSpot', 'location' => ['type' => 'Point', 'coordinates' => [10.2, 56.1]]], 'v1');
+        $errors = self::validator()->validate(['type' => 'https://smartdatamodels.org/dataModel.Parking/ParkingSpot', 'location' => ['type' => 'Point', 'coordinates' => [10.2, 56.1]]], 'v1');
 
         $this->assertSame([['path' => '/', 'message' => 'The required properties (status, category, refParkingSite) are missing']], $errors);
     }
@@ -72,11 +75,11 @@ class EntityValidatorTest extends TestCase
     public function testAVersionThatDoesNotExistIsAnError(): void
     {
         $this->assertSame(
-            [['path' => '/metadataVersion', 'message' => 'The metadata has no version "v999". The newest version is v1.']],
+            [['path' => '/metadataVersion', 'message' => 'The metadata has no version "v999". The latest version is v1.']],
             self::validator()->validate(self::bench(), 'v999'),
         );
         $this->assertSame(
-            [['path' => '/metadataVersion', 'message' => 'The metadata has no version "1.0". The newest version is none.']],
+            [['path' => '/metadataVersion', 'message' => 'The metadata has no version "1.0". The latest version is none.']],
             new EntityValidator(new MetadataStore($this->directory()))->validate(self::bench(), '1.0'),
         );
     }
@@ -86,9 +89,9 @@ class EntityValidatorTest extends TestCase
         $validator = self::validator();
 
         $this->assertSame([['path' => '/type', 'message' => 'The entity has no type.']], $validator->validate(['seats' => 3], 'v1'));
-        $this->assertSame([['path' => '/type', 'message' => 'Version v1 of the metadata has no model "Kiosk".']], $validator->validate(['type' => 'Kiosk'], 'v1'));
+        $this->assertSame([['path' => '/type', 'message' => 'Version v1 of the metadata has no type "Kiosk". Use a type from /models/v1/index.json.']], $validator->validate(['type' => 'Kiosk'], 'v1'));
         $this->assertSame(
-            [['path' => '/type', 'message' => 'Version v1 of the metadata has no model "https://example.com/Kiosk".']],
+            [['path' => '/type', 'message' => 'Version v1 of the metadata has no type "https://example.com/Kiosk". Use a type from /models/v1/index.json.']],
             $validator->validate(['type' => 'https://example.com/Kiosk'], 'v1'),
         );
     }
@@ -97,10 +100,10 @@ class EntityValidatorTest extends TestCase
     {
         $store = new MetadataStore($this->directory());
         $location = ['type' => 'object'];
-        $store->write('v1', ['model' => 'Kiosk', 'required' => ['id', 'type', 'location'], 'attributes' => ['location' => $location]]);
-        $store->write('v2', ['model' => 'Kiosk', 'required' => ['id', 'type', 'location'], 'attributes' => ['location' => $location, 'seats' => ['type' => 'integer']]]);
+        $store->write('v1', ['model' => 'Kiosk', 'type' => 'https://example.com/Kiosk', 'required' => ['id', 'type', 'location'], 'attributes' => ['location' => $location]]);
+        $store->write('v2', ['model' => 'Kiosk', 'type' => 'https://example.com/Kiosk', 'required' => ['id', 'type', 'location'], 'attributes' => ['location' => $location, 'seats' => ['type' => 'integer']]]);
         $validator = new EntityValidator($store);
-        $kiosk = ['type' => 'Kiosk', 'location' => ['type' => 'Point', 'coordinates' => [10.2, 56.1]], 'seats' => 3];
+        $kiosk = ['type' => 'https://example.com/Kiosk', 'location' => ['type' => 'Point', 'coordinates' => [10.2, 56.1]], 'seats' => 3];
 
         $this->assertSame([['path' => '/', 'message' => 'Additional object properties are not allowed: seats']], $validator->validate($kiosk, 'v1'));
         $this->assertSame([], $validator->validate($kiosk, 'v2'));
@@ -120,7 +123,7 @@ class EntityValidatorTest extends TestCase
      */
     private static function bench(array $attributes = []): array
     {
-        return ['type' => 'Bench', 'location' => ['type' => 'Point', 'coordinates' => [10.2039, 56.1629]], ...$attributes];
+        return ['type' => self::BENCH_TYPE, 'location' => ['type' => 'Point', 'coordinates' => [10.2039, 56.1629]], ...$attributes];
     }
 
     private function directory(): string

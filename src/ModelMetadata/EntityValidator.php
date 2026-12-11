@@ -14,8 +14,9 @@ use Opis\JsonSchema\Validator;
  * metadata that the caller gives.
  *
  * The entity is in the simplified form of NGSI-LD: each attribute has its
- * value, without the object with a type and a value. It has the type of its
- * model, as the short name or as the type that the broker gives.
+ * value, without the object with a type and a value. Its "type" is the full
+ * type of its model, as a key of models/{version}/index.json. A short name,
+ * for example "Bench", is not a type, because two models can share a name.
  *
  * The rules come from the file of the model in models/{version}/. The
  * attributes of the file are JSON Schema, so the validator gives them to
@@ -24,14 +25,15 @@ use Opis\JsonSchema\Validator;
  *
  * - Each attribute must be an attribute of the model, with a value that its
  *   schema allows.
- * - Each attribute in "required" of the model must be there, except "id" and
- *   "type".
+ * - The entity must have "type". The validator uses it to find the model.
+ * - Each attribute in "required" of the model must be there, except "id".
  * - The entity cannot have "id", or an attribute that the application adds,
  *   for example "sourceId". The application sets these.
  *
  * For example, in v1 a Bench has "seats" of the type integer, and requires
- * "location". The entity {"type": "Bench", "seats": "three", "colour": "red"}
- * gets three errors:
+ * "location". The entity {"type": "https://itk-enter.github.io/data-models/
+ * dataModel.PointOfInterest/Bench", "seats": "three", "colour": "red"} gets
+ * three errors:
  *
  *     [{"path": "/", "message": "The required properties (location) are missing"},
  *      {"path": "/", "message": "Additional object properties are not allowed: colour"},
@@ -64,7 +66,7 @@ final readonly class EntityValidator
     /**
      * Checks an entity against the metadata of its model in a version.
      *
-     * @param array<string, mixed> $entity  the entity in the simplified form, with "type"
+     * @param array<string, mixed> $entity  the entity in the simplified form, with the full "type"
      * @param string               $version the version of the metadata, for example "v1"
      *
      * @return list<array{path: string, message: string}> the errors, with the JSON Pointer of the value of each one;
@@ -81,10 +83,10 @@ final readonly class EntityValidator
             return [self::error('/type', 'The entity has no type.')];
         }
 
-        $model = $this->model($type, $version);
-        $metadata = null === $model ? null : $this->store->metadata($model, $version);
+        $model = $this->store->index($version)['models'][$type]['model'] ?? null;
+        $metadata = \is_string($model) ? $this->store->metadata($model, $version) : null;
         if (null === $metadata) {
-            return [self::error('/type', \sprintf('Version %s of the metadata has no model "%s".', $version, $type))];
+            return [self::error('/type', \sprintf('Version %1$s of the metadata has no type "%2$s". Use a type from /models/%1$s/index.json.', $version, $type))];
         }
 
         $validator = new Validator(max_errors: self::MAX_ERRORS, stop_at_first_error: false);
@@ -92,21 +94,6 @@ final readonly class EntityValidator
         $error = $result->error();
 
         return null === $error ? [] : array_values(array_unique(self::errors($error, new ErrorFormatter()), \SORT_REGULAR));
-    }
-
-    /**
-     * Finds the model of a type: the short name of a model in the version, or
-     * a type that the index of the version maps to a model.
-     */
-    private function model(string $type, string $version): ?string
-    {
-        if (1 === preg_match(MetadataStore::MODEL, $type)) {
-            return $type;
-        }
-
-        $model = $this->store->index($version)['models'][$type]['model'] ?? null;
-
-        return \is_string($model) ? $model : null;
     }
 
     /**
