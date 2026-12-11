@@ -227,7 +227,12 @@ clients are in the env variable `APP_CONTRIBUTION_CLIENTS`, as JSON. Each client
 The contact and the licence are optional. A client can post each model.
 
 ```sh
-APP_CONTRIBUTION_CLIENTS='{"enter-maps": {"title": "Enter maps", "publisher": "Aarhus Kommune"}}'
+APP_CONTRIBUTION_CLIENTS='{
+  "enter-maps": {
+    "title": "Enter maps",
+    "publisher": "Aarhus Kommune"
+  }
+}'
 ```
 
 The application makes one data set for each client and model, with the source id `contrib:<client>:<model>`, for
@@ -238,8 +243,13 @@ sets:
 - are inputs of the merges of their model, and their licence counts for the licence of the merge;
 - are not imported, because they have no feed.
 
-To add a client, add an entry to `APP_CONTRIBUTION_CLIENTS` in `.env.local` on the server. The application reads it
-at the next request. A new client needs no new release.
+To add a client:
+
+1. Add an entry to `APP_CONTRIBUTION_CLIENTS` in `.env.local` on the server.
+2. Run `bin/console app:contribution:clients`. It checks the JSON and shows the clients. If there is an error, correct
+   it before the next request, because the pages that show the clients fail with an error.
+
+The application reads `.env.local` at each request. A new client needs no new release.
 
 Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
