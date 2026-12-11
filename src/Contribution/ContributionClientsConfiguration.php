@@ -15,7 +15,8 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *
  *     APP_CONTRIBUTION_CLIENTS='{"park-app": {"title": "Park app",
  *         "publisher": "Some municipality", "contact": "parks@example.com",
- *         "licence": "https://creativecommons.org/publicdomain/zero/1.0/"}}'
+ *         "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+ *         "key_hash": "<the SHA-256 hash of the key>"}}'
  */
 final class ContributionClientsConfiguration implements ConfigurationInterface
 {
@@ -25,6 +26,11 @@ final class ContributionClientsConfiguration implements ConfigurationInterface
      * client.
      */
     public const string ID = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
+
+    /**
+     * The hash of a key: SHA-256, as 64 hexadecimal digits.
+     */
+    public const string KEY_HASH = '/^[0-9a-f]{64}$/';
 
     /**
      * Gives the structure of the parameter app.contribution_clients, with the
@@ -61,6 +67,18 @@ final class ContributionClientsConfiguration implements ConfigurationInterface
                     ->scalarNode('licence')
                         ->info('The URL of the licence of the posts, or null if it is not settled.')
                         ->defaultNull()
+                    ->end()
+                    ->scalarNode('key_hash')
+                        ->info('The SHA-256 hash of the API key of the client. Without a hash, the client cannot post.')
+                        ->defaultNull()
+                        ->beforeNormalization()
+                            ->ifTrue(static fn (mixed $hash): bool => '' === $hash)
+                            ->thenUnset()
+                        ->end()
+                        ->validate()
+                            ->ifTrue(static fn (mixed $hash): bool => null !== $hash && 1 !== preg_match(self::KEY_HASH, (string) $hash))
+                            ->thenInvalid('The key hash must be a SHA-256 hash with 64 small hexadecimal digits. Run app:contribution:key to make one.')
+                        ->end()
                     ->end()
                 ->end()
             ->end();

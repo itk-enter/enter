@@ -1,0 +1,27 @@
+# The API (/api/) has a key for each client in the env variable APP_CONTRIBUTION_CLIENTS. All other pages are public,
+# and have no login. See README.md, "Entities that clients post".
+security:
+    providers:
+        contribution_clients:
+            id: App\Api\ClientUserProvider
+
+    firewalls:
+        dev:
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        api:
+            pattern: ^/api/
+            stateless: true
+            provider: contribution_clients
+            # https://symfony.com/doc/current/security/access_token.html
+            access_token:
+                token_handler: App\Api\ApiKeyHandler
+                success_handler: App\Api\ApiTrafficLimits
+                failure_handler: App\Api\ApiAuthenticationFailure
+            entry_point: App\Api\ApiAuthenticationFailure
+        main:
+            security: false
+
+    access_control:
+        - { path: ^/api/, roles: ROLE_CONTRIBUTION_CLIENT }
