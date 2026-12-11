@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Command;
 
-use App\Contribution\ContributionDataSet;
-use App\Contribution\ContributionDataSets;
+use App\Contribution\ContributionClient;
+use App\Contribution\ContributionClients;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -44,24 +44,21 @@ final readonly class ContributionClientsCommand
         }
 
         try {
-            $dataSets = new ContributionDataSets($config);
+            $clients = new ContributionClients($config);
         } catch (InvalidConfigurationException $exception) {
             $io->error(\sprintf('APP_CONTRIBUTION_CLIENTS is not valid: %s', $exception->getMessage()));
 
             return Command::FAILURE;
         }
 
-        $rows = [];
-        foreach ($dataSets->all() as $dataSet) {
-            $rows[$dataSet->client] ??= self::row($dataSet);
-        }
+        $rows = array_map(self::row(...), $clients->all());
         if ([] === $rows) {
             $io->success('APP_CONTRIBUTION_CLIENTS is valid. It has no clients.');
 
             return Command::SUCCESS;
         }
 
-        $io->table(['Id', 'Title', 'Publisher', 'Contact', 'Licence'], array_values($rows));
+        $io->table(['Id', 'Title', 'Publisher', 'Contact', 'Licence', 'Key'], $rows);
         $io->success(\sprintf('APP_CONTRIBUTION_CLIENTS is valid. It has %d %s.', \count($rows), 1 === \count($rows) ? 'client' : 'clients'));
 
         return Command::SUCCESS;
@@ -70,8 +67,8 @@ final readonly class ContributionClientsCommand
     /**
      * @return list<string>
      */
-    private static function row(ContributionDataSet $dataSet): array
+    private static function row(ContributionClient $client): array
     {
-        return [$dataSet->client, $dataSet->title, $dataSet->publisher, $dataSet->contact ?? '-', $dataSet->licence ?? '-'];
+        return [$client->id, $client->title, $client->publisher, $client->contact ?? '-', $client->licence ?? '-', null === $client->keyHash ? 'no' : 'yes'];
     }
 }

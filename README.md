@@ -255,7 +255,8 @@ To add a client on a server:
 The application reads `.env.local` at each request. A new client needs no new release.
 
 A client sends its key in each request to `/api/`, as `Authorization: Bearer <key>`. The application stores only the
-SHA-256 hash of the key. To change a key, run `app:contribution:key` again and replace the hash. The old key then stops working.
+SHA-256 hash of the key. To change a key, run `app:contribution:key` again and replace the hash. The old key then stops
+working.
 
 The API refuses a request without a valid key with `401`. Traffic limits apply, with `429` and `Retry-After`:
 
