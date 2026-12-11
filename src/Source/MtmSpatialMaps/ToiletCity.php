@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Source\MtmSpatialMaps;
+
+use App\Source\DataType;
+use App\Source\Definition;
+use App\Source\ModelContext;
+
+/**
+ * City-kiosk public toilets in Aarhus Municipality.
+ */
+#[Definition(
+    id: 'mtm_spatialmaps-toilet-city',
+    title: 'Bytoiletter (MTM), Aarhus Kommune',
+    description: 'City-kiosk public toilets in Aarhus Municipality.',
+    publisher: 'Aarhus Kommune',
+    contact: 'ppg@aarhus.dk',
+    landingPage: 'https://www.opendata.dk/city-of-aarhus/toiletter-i-aarhus-kommune',
+
+    accessUrl: 'https://webkort.aarhuskommune.dk/spatialmap?page=get_geojson_opendata&datasource=by_toiletter',
+    dataType: DataType::GeoJSON,
+    mediaType: 'application/geo+json',
+    crs: 'EPSG:25832',
+    model: 'PublicToilet',
+    contextUrl: ModelContext::PUBLIC_TOILET,
+    updateFrequency: 'continuous',
+
+    licence: null,
+
+    omittedFields: [
+        'familie' => 'Category designation; constant "Toilet" throughout the export, redundant with the model every entity is published under.',
+        'subfamilie' => 'Product designation; constant "TOI Cox" throughout the export.',
+        'kommune' => 'Constant "Aarhus" throughout the export, the data set\'s own scope.',
+        'distrikt' => 'Internal municipal maintenance district, not a fact about the toilet.',
+        'northing' => 'Stated in a different, unlabelled projection than the primary geometry and does not agree with it once reprojected; frequently absent.',
+        'easting_westing' => 'Stated in a different, unlabelled projection than the primary geometry and does not agree with it once reprojected; frequently absent.',
+        'oprettet_af' => 'Directory username of the municipal employee who created the record; personal data, and not a fact about the toilet.',
+        'rettet_af' => 'Directory username of the municipal employee who last edited the record; personal data, and not a fact about the toilet.',
+        'mi_style' => 'MapInfo rendering style.',
+    ],
+    dataset: 'mtm_spatialmaps-toilet-city',
+    datasetTitle: 'Bytoiletter (MTM), Aarhus Kommune',
+)]
+final class ToiletCity extends AbstractToiletCity
+{
+}

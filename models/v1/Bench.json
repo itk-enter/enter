@@ -1,0 +1,959 @@
+{
+    "model": "Bench",
+    "type": "https://itk-enter.github.io/data-models/dataModel.PointOfInterest/Bench",
+    "modelVersion": "0.0.1",
+    "description": "A long seat for several people, typically outdoors in a park, square, street or along a path, available for use by the general public. Extends the Smart Data Models PointOfInterest. Boolean properties follow a tri-state convention: omitted means unknown, false means known to be absent.",
+    "source": {
+        "ref": "Bench/v0.0.1",
+        "context": "https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.1/dataModel.PointOfInterest/context.jsonld",
+        "schema": "https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.1/dataModel.PointOfInterest/Bench/schema.json",
+        "model": "https://raw.githubusercontent.com/itk-enter/data-models/Bench/v0.0.1/dataModel.PointOfInterest/Bench/model.yaml"
+    },
+    "required": [
+        "id",
+        "type",
+        "location"
+    ],
+    "attributes": {
+        "address": {
+            "description": "The mailing address. Model:'https://schema.org/address'",
+            "properties": {
+                "addressCountry": {
+                    "description": "The country. For example, Spain. Model:'https://schema.org/addressCountry'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressCountry",
+                        "type": "Property"
+                    }
+                },
+                "addressLocality": {
+                    "description": "The locality in which the street address is, and which is in the region. Model:'https://schema.org/addressLocality'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressLocality",
+                        "type": "Property"
+                    }
+                },
+                "addressRegion": {
+                    "description": "The region in which the locality is, and which is in the country. Model:'https://schema.org/addressRegion'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressRegion",
+                        "type": "Property"
+                    }
+                },
+                "district": {
+                    "description": "A district is a type of administrative division that, in some countries, is managed by the local government",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "postOfficeBoxNumber": {
+                    "description": "The post office box number for PO box addresses. For example, 03578. Model:'https://schema.org/postOfficeBoxNumber'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/postOfficeBoxNumber",
+                        "type": "Property"
+                    }
+                },
+                "postalCode": {
+                    "description": "The postal code. For example, 24004. Model:'https://schema.org/https://schema.org/postalCode'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/https://schema.org/postalCode",
+                        "type": "Property"
+                    }
+                },
+                "streetAddress": {
+                    "description": "The street address. Model:'https://schema.org/streetAddress'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/streetAddress",
+                        "type": "Property"
+                    }
+                },
+                "streetNr": {
+                    "description": "Number identifying a specific property on a public street",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            },
+            "type": "object",
+            "x-ngsi": {
+                "model": "https://schema.org/address",
+                "type": "Property"
+            }
+        },
+        "alternateName": {
+            "description": "An alternative name for this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "annotations": {
+            "description": "Annotations about the item. Model:'https://schema.org/Text'",
+            "items": {
+                "description": "Eventy element in the annotations",
+                "type": "string",
+                "x-ngsi": {
+                    "type": "Property"
+                }
+            },
+            "type": "array",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "areaServed": {
+            "description": "The geographic area where a service or offered item is provided. Model:'https://schema.org/Text'",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "armrest": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the bench has armrests, at the ends or between seats. Omitted means unknown; false means known to be absent. Source: OSM armrest",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "backrest": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the bench has a backrest. Omitted means unknown; false means known to be absent. Source: OSM backrest",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "checkDate": {
+            "description": "Model:'https://schema.org/Date'. Date the bench was last verified to exist and match its description on the ground. Source: OSM check_date, survey:date",
+            "format": "date",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Date",
+                "type": "Property"
+            }
+        },
+        "color": {
+            "description": "The color of the product. Model:'https://schema.org/color'",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/color",
+                "type": "Property"
+            }
+        },
+        "contactPoint": {
+            "description": "Model:'https://schema.org/ContactPoint'. The details to contact with the item",
+            "properties": {
+                "areaServed": {
+                    "description": "The geographic area where a service or offered item is provided. Supersedes serviceArea",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "availabilityRestriction": {
+                    "anyOf": [
+                        {
+                            "description": "Array of identifiers format of any NGSI entity",
+                            "items": {
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        {
+                            "description": "Array of identifiers format of any NGSI entity",
+                            "items": {
+                                "format": "uri",
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        }
+                    ],
+                    "description": "Model:'https://schema.org/hoursAvailable'. This property links a contact point to information about when the contact point is not available. The details are provided using the Opening Hours Specification class",
+                    "x-ngsi": {
+                        "model": "https://schema.org/hoursAvailable",
+                        "type": "Relationship"
+                    }
+                },
+                "availableLanguage": {
+                    "anyOf": [
+                        {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "type": "array"
+                                }
+                            ]
+                        }
+                    ],
+                    "description": "Model:'http://schema.org/availableLanguage'. A language someone may use with or at the item, service or place. Please use one of the language codes from the IETF BCP 47 standard. It is implemented the Text option but it could be also Language",
+                    "x-ngsi": {
+                        "model": "http://schema.org/availableLanguage",
+                        "type": "Property"
+                    }
+                },
+                "contactOption": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        }
+                    ],
+                    "description": "Model:'http://schema.org/contactOption'. An option available on this contact point (e.g. a toll-free number or support for hearing-impaired callers)",
+                    "x-ngsi": {
+                        "model": "http://schema.org/contactOption",
+                        "type": "Property"
+                    }
+                },
+                "contactType": {
+                    "description": "Contact type of this item",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "email": {
+                    "description": "Email address of owner",
+                    "format": "idn-email",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "faxNumber": {
+                    "description": "Model:'https://schema.org/Text'. The fax number of the item",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/Text",
+                        "type": "Property"
+                    }
+                },
+                "name": {
+                    "description": "The name of this item",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "productSupported": {
+                    "description": "Model:'https://schema.org/Text'. The product or service this support contact point is related to (such as product support for a particular product line). This can be a specific product or product line (e.g. 'iPhone') or a general category of products or services (e.g. 'smartphones')",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/Text",
+                        "type": "Property"
+                    }
+                },
+                "telephone": {
+                    "description": "Telephone of this contact",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "url": {
+                    "description": "URL which provides a description or further information about this item",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            },
+            "type": "object",
+            "x-ngsi": {
+                "model": "https://schema.org/ContactPoint",
+                "type": "Property"
+            }
+        },
+        "covered": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the bench is under a roof or shelter. Omitted means unknown; false means known to be absent. Source: OSM covered",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "dataProvider": {
+            "description": "A sequence of characters identifying the provider of the harmonised data entity",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "dateCreated": {
+            "description": "Entity creation timestamp. This will usually be allocated by the storage platform",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "dateModified": {
+            "description": "Timestamp of the last modification of the entity. This will usually be allocated by the storage platform",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "description": {
+            "description": "A description of this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "direction": {
+            "description": "Model:'https://schema.org/Number'. Direction a seated person faces, in degrees clockwise from north. For a two-sided bench, either side. Units:'degrees'. Source: OSM direction",
+            "exclusiveMaximum": 360,
+            "minimum": 0,
+            "type": "number",
+            "x-ngsi": {
+                "model": "https://schema.org/Number",
+                "type": "Property",
+                "units": "degrees"
+            }
+        },
+        "hostileArchitecture": {
+            "description": "Model:'https://schema.org/Text'. Design features that discourage lying or lingering on the bench. Enum:'slanted, separatedSeats, spikes, other'. Source: OSM hostile_architecture",
+            "items": {
+                "enum": [
+                    "slanted",
+                    "separatedSeats",
+                    "spikes",
+                    "other"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "id": {
+            "anyOf": [
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            ],
+            "description": "Unique identifier of the entity",
+            "x-ngsi": {
+                "type": "Relationship"
+            }
+        },
+        "image": {
+            "description": "An image of the item. Model:'https://schema.org/URL'",
+            "format": "uri",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/URL",
+                "type": "Property"
+            }
+        },
+        "inscription": {
+            "description": "Model:'https://schema.org/Text'. Text engraved on or attached to the bench, such as a memorial plaque. Source: OSM inscription",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "level": {
+            "description": "Model:'https://schema.org/Number'. Floor level where the bench is located, 0 being ground level. Only relevant indoors or in multi-level structures. Source: OSM level",
+            "type": "number",
+            "x-ngsi": {
+                "model": "https://schema.org/Number",
+                "type": "Property"
+            }
+        },
+        "lit": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the bench is lit at night. Omitted means unknown; false means known to be absent. Source: OSM lit",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "location": {
+            "description": "Geojson reference to the item. It can be Point, LineString, Polygon, MultiPoint, MultiLineString or MultiPolygon",
+            "oneOf": [
+                {
+                    "description": "Geojson reference to the item. Point",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox of the  Point",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the Point",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 2,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "Point"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON Point",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. LineString",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the LineString",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the LineString",
+                            "items": {
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "minItems": 2,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "LineString"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON LineString",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. Polygon",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the Polygon",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the Polygon",
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "type": "array"
+                                },
+                                "minItems": 4,
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "Polygon"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON Polygon",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiPoint",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the LineString",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the MulitPoint",
+                            "items": {
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiPoint"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiPoint",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiLineString",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the LineString",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the MultiLineString",
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "type": "array"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiLineString"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiLineString",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiLineString",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the MultiPolygon",
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 2,
+                                        "type": "array"
+                                    },
+                                    "minItems": 4,
+                                    "type": "array"
+                                },
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiPolygon"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiPolygon",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                }
+            ],
+            "x-ngsi": {
+                "type": "GeoProperty"
+            }
+        },
+        "lyingDown": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the bench is suitable for lying down on. Omitted means unknown; false means known to be absent. Source: OSM lying_down",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "material": {
+            "description": "Model:'https://schema.org/Text'. Main material of the seat. Enum:'wood, metal, steel, concrete, stone, granite, plastic'. Source: OSM material",
+            "enum": [
+                "wood",
+                "metal",
+                "steel",
+                "concrete",
+                "stone",
+                "granite",
+                "plastic"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "memorial": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the bench is a memorial bench, dedicated to a person or event. Omitted means unknown; false means known to be absent. Source: OSM memorial=bench",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "name": {
+            "description": "The name of this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "owner": {
+            "description": "A List containing a JSON encoded sequence of characters referencing the unique Ids of the owner(s)",
+            "items": {
+                "anyOf": [
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "format": "uri",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    }
+                ],
+                "description": "Unique identifier of the entity",
+                "x-ngsi": {
+                    "type": "Relationship"
+                }
+            },
+            "type": "array",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "seats": {
+            "description": "Model:'https://schema.org/Integer'. Number of people who can sit on the bench at the same time. Source: OSM seats",
+            "minimum": 1,
+            "type": "integer",
+            "x-ngsi": {
+                "model": "https://schema.org/Integer",
+                "type": "Property"
+            }
+        },
+        "seatsSeparated": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the seats are separated from each other, e.g. by armrests or dividers, so the bench can't be lain on. Omitted means unknown; false means known to be absent. Source: OSM seats:separated",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "seeAlso": {
+            "description": "list of uri pointing to additional resources about the item",
+            "oneOf": [
+                {
+                    "items": {
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                {
+                    "format": "uri",
+                    "type": "string"
+                }
+            ],
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "source": {
+            "description": "A sequence of characters giving the original source of the entity data as a URL. Recommended to be the fully qualified domain name of the source provider, or the URL to the source object",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "twoSided": {
+            "description": "Model:'https://schema.org/Boolean'. Whether people can sit on both sides of the bench. Omitted means unknown; false means known to be absent. Source: OSM two_sided",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "type": {
+            "description": "NGSI Entity type. It has to be Bench",
+            "enum": [
+                "Bench"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "wasteBasket": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a waste basket is attached to or right next to the bench. Omitted means unknown; false means known to be absent. Source: OSM bin",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "sourceId": {
+            "description": "The id of the data set in enter that the entity comes from, as in /sources.json.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
+        "metadataVersion": {
+            "description": "The version of the metadata when enter made the entity, for example \"v1\". The metadata of the model in /models/{metadataVersion}/ describes the entity.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
+        "additionalInformation": {
+            "description": "Facts from the source that the model has no attribute for. \"properties\" describes the keys that the data sets of the model give.",
+            "type": "object",
+            "properties": {
+                "conflicts": {
+                    "description": "Only on a merged entity. The values that the data sets disagree on, by attribute.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "value": {
+                                    "description": "The value that the data set gives."
+                                },
+                                "dataSet": {
+                                    "description": "The id of the data set.",
+                                    "type": "string"
+                                },
+                                "entity": {
+                                    "description": "The id of the entity in the data set.",
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "origin": "enter"
+                },
+                "kind": {
+                    "description": "The kind of seat that the data set has.",
+                    "type": "string",
+                    "enum": [
+                        "bench",
+                        "picnicTable"
+                    ],
+                    "origin": "enter"
+                },
+                "material": {
+                    "description": "The material from OpenStreetMap, if the model has no value for it.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "direction": {
+                    "description": "The direction from OpenStreetMap, if it is not a number of degrees.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "level": {
+                    "description": "The floor from OpenStreetMap, if it is not a number.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "seats": {
+                    "description": "The number of seats from OpenStreetMap, if it is not a number.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "panoramax": {
+                    "description": "The id of a street-level photo on Panoramax.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "otherTags": {
+                    "description": "The OpenStreetMap tags that no attribute or key holds.",
+                    "type": "object",
+                    "origin": "enter"
+                },
+                "elementName": {
+                    "description": "The name of the element in the register of the park.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "registeredAt": {
+                    "description": "When the register added the record.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "updatedAt": {
+                    "description": "When the register changed the record last.",
+                    "type": "string",
+                    "origin": "enter"
+                }
+            },
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        }
+    },
+    "omitted": []
+}
