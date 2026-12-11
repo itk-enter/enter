@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-216](https://github.com/itk-enter/enter/pull/216)
+  Added `EntityValidator`, which checks an entity against the metadata of its model in a version
 * [PR-215](https://github.com/itk-enter/enter/pull/215)
   Made the merges read the entities of their models by type, from all the data sets in the broker
 * [PR-214](https://github.com/itk-enter/enter/pull/214)
