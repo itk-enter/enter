@@ -1,5 +1,5 @@
-# The API (/api/) has a key for each client of config/packages/contributions.yaml. All other pages are public, and
-# have no login. See README.md, "Entities that clients post".
+# The API (/api/) has a key for each client in the env variable APP_CONTRIBUTION_CLIENTS. All other pages are public,
+# and have no login. See README.md, "Entities that clients post".
 security:
     providers:
         contribution_clients:
