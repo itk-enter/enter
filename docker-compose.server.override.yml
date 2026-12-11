@@ -50,7 +50,7 @@ services:
 
     nginx:
         labels:
-            # The API has a key for each client (config/packages/contributions.yaml), so it needs no basic auth. On a
+            # The API has a key for each client (APP_CONTRIBUTION_CLIENTS), so it needs no basic auth. On a
             # server with basic auth on the site (docker-compose.dev.yml), the API gets a router of its own without it.
             # Traefik selects the router with the longest rule, so /api/ goes to this router.
             - "traefik.http.routers.${COMPOSE_PROJECT_NAME:?}-api.rule=Host(`${COMPOSE_SERVER_DOMAIN:?}`) && PathPrefix(`/api/`)"
