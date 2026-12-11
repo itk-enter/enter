@@ -74,7 +74,7 @@ class ConflationRunCommandTest extends KernelTestCase
     {
         self::ensureKernelShutdown();
         self::bootKernel();
-        $client = new MockHttpClient(static fn (string $method, string $url): MockResponse => str_contains(urldecode($url), 'sourceId=="test:osm-bench"')
+        $client = new MockHttpClient(static fn (string $method, string $url): MockResponse => str_contains(urldecode($url), 'type=Bench')
             ? new MockResponse('', ['http_code' => 500])
             : new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => []], \JSON_THROW_ON_ERROR)));
         static::getContainer()->set(NgsiLdBroker::class, new NgsiLdBroker($client, 'http://broker.example'));
@@ -83,7 +83,7 @@ class ConflationRunCommandTest extends KernelTestCase
 
         $this->assertCommandFailed($result);
         $display = $result->getDisplay();
-        $this->assertStringContainsString('The broker rejected the read of test:osm-bench with HTTP 500', $display);
+        $this->assertStringContainsString('The broker rejected the read of Bench with HTTP 500', $display);
         $this->assertStringContainsString(self::MERGE, $display);
         $this->assertStringContainsString('Dry run: the command published nothing.', $display);
     }
@@ -113,9 +113,21 @@ class ConflationRunCommandTest extends KernelTestCase
 
             if ('GET' === $method) {
                 parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
-                preg_match('/sourceId=="([^"]+)"/', (string) $query['q'], $match);
+                $q = (string) ($query['q'] ?? '');
+                // The runner reads one data set by sourceId=="…". The fetch reads
+                // by type, from every data set that the query does not leave out.
+                if (1 === preg_match('/sourceId=="([^"]+)"/', $q, $match)) {
+                    $found = $features[$match[1]] ?? [];
+                } else {
+                    $found = [];
+                    foreach ($features as $sourceId => $dataSet) {
+                        if ('PublicToilet' === ($query['type'] ?? null) && !str_contains($q, \sprintf('sourceId!="%s"', $sourceId))) {
+                            $found = [...$found, ...array_map(static fn (array $feature): array => [...$feature, 'properties' => ['sourceId' => $sourceId, ...$feature['properties']]], $dataSet)];
+                        }
+                    }
+                }
 
-                return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => $features[$match[1]] ?? []], \JSON_THROW_ON_ERROR));
+                return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => $found], \JSON_THROW_ON_ERROR));
             }
 
             return new MockResponse('', ['http_code' => 204]);

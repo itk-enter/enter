@@ -6,6 +6,7 @@ namespace App\Tests\Conflation\Io;
 
 use App\Broker\NgsiLdBroker;
 use App\Conflation\Conflation;
+use App\Conflation\ConflationManager;
 use App\Conflation\Io\ConflationFetcher;
 use App\Conflation\Io\MergedDataSetFactory;
 use App\Conflation\MergeByLocation\OneToOneClosestFirst;
@@ -27,7 +28,7 @@ class MergedDataSetFactoryTest extends TestCase
      */
     private static function factory(array $sources): MergedDataSetFactory
     {
-        return new MergedDataSetFactory(new ConflationFetcher(new SourceManager($sources), new NgsiLdBroker(new MockHttpClient(), 'http://broker.example'), new NullLogger()));
+        return new MergedDataSetFactory(new ConflationFetcher(new SourceManager($sources), new NgsiLdBroker(new MockHttpClient(), 'http://broker.example'), new NullLogger(), new ConflationManager([])));
     }
 
     private static function conflation(?string $contextUrl = null, ?string $licence = null): Conflation

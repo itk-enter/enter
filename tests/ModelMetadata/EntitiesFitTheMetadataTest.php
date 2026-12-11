@@ -59,9 +59,21 @@ class EntitiesFitTheMetadataTest extends KernelTestCase
         $container = static::getContainer();
         $container->set(NgsiLdBroker::class, new NgsiLdBroker(new MockHttpClient(static function (string $method, string $url) use ($features): MockResponse {
             parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
-            preg_match('/sourceId=="([^"]+)"/', (string) ($query['q'] ?? ''), $match);
+            $q = (string) ($query['q'] ?? '');
+            // A merge reads its models by type, from every data set that the
+            // query does not leave out. Other reads name one data set.
+            if (1 === preg_match('/sourceId=="([^"]+)"/', $q, $match)) {
+                $found = $features[$match[1]] ?? [];
+            } else {
+                $found = [];
+                foreach ($features as $dataSet => $dataSetFeatures) {
+                    if (!str_contains($q, \sprintf('sourceId!="%s"', $dataSet))) {
+                        $found = [...$found, ...array_filter($dataSetFeatures, static fn (array $feature): bool => ($feature['properties']['type'] ?? null) === ($query['type'] ?? null))];
+                    }
+                }
+            }
 
-            return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => $features[$match[1] ?? ''] ?? []], \JSON_THROW_ON_ERROR));
+            return new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => array_values($found)], \JSON_THROW_ON_ERROR));
         }), 'http://broker.example'));
 
         $runner = $container->get(ConflationRunner::class);
