@@ -23,7 +23,7 @@ class ContributionClientsCommandTest extends KernelTestCase
         $result = self::runCommand('app:contribution:clients');
 
         $this->assertCommandIsSuccessful($result);
-        $this->assertMatchesRegularExpression('/ enter-maps +Enter maps +Aarhus Kommune +- +- /', $result->getDisplay());
+        $this->assertMatchesRegularExpression('/ enter-maps +Enter maps +Aarhus Kommune +- +- +yes /', $result->getDisplay());
         $this->assertStringContainsString('It has 1 client.', $result->getDisplay());
     }
 
@@ -43,6 +43,7 @@ class ContributionClientsCommandTest extends KernelTestCase
         yield 'not JSON' => ['{"enter-maps": {', 'is not valid JSON'];
         yield 'not an object' => ['"enter-maps"', 'must be a JSON object'];
         yield 'no publisher' => ['{"enter-maps": {"title": "Enter maps"}}', '"publisher"'];
+        yield 'a key hash that is not SHA-256' => ['{"enter-maps": {"title": "Enter maps", "publisher": "Aarhus Kommune", "key_hash": "secret"}}', 'SHA-256 hash'];
         yield 'an id with a colon' => ['{"enter:maps": {"title": "Enter maps", "publisher": "Aarhus Kommune"}}', 'only small letters'];
     }
 
