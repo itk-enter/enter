@@ -6,7 +6,6 @@ namespace App\Command;
 
 use App\Contribution\ContributionClient;
 use App\Contribution\ContributionClients;
-use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;

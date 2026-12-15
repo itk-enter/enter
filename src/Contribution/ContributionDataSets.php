@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Contribution;
 
 use App\Source\ModelContext;
+use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * The data sets of the clients that post entities: one for each client and
+ * The data sets of the clients that post entities: one for each client and <<<<<<< HEAD
  * each model in ModelContext. A client can post each model.
  *
  * The clients are in the env variable APP_CONTRIBUTION_CLIENTS. See
