@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* [PR-220](https://github.com/itk-enter/enter/pull/220)
+  Added `POST /api/entities`, which stores the post of a client as a new entity in the broker
 * [PR-219](https://github.com/itk-enter/enter/pull/219)
   Added an API key for each client, `app:contribution:key`, and the traffic limits of `/api/`
 * [PR-216](https://github.com/itk-enter/enter/pull/216)
