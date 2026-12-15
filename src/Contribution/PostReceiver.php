@@ -79,12 +79,12 @@ final readonly class PostReceiver
             throw PostRefusedException::error('/metadataVersion', \sprintf('The post has no metadataVersion. The latest version is %s.', $this->store->latest() ?? 'none'));
         }
 
-        $contributor = $post[PostedEntityFactory::CONTRIBUTOR_ATTRIBUTE] ?? null;
+        $contributor = $post[PostedEntityFactory::CONTRIBUTOR] ?? null;
         if (null !== $contributor && (!\is_string($contributor) || '' === $contributor || mb_strlen($contributor) > self::MAX_CONTRIBUTOR_LENGTH)) {
             throw PostRefusedException::error('/contributor', \sprintf('The contributor must be a text of 1 to %d characters.', self::MAX_CONTRIBUTOR_LENGTH));
         }
 
-        $entity = array_diff_key($post, array_flip([AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, PostedEntityFactory::CONTRIBUTOR_ATTRIBUTE]));
+        $entity = array_diff_key($post, array_flip([AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, PostedEntityFactory::CONTRIBUTOR]));
         $errors = $this->validator->validate($entity, $version);
         if ([] !== $errors) {
             throw PostRefusedException::notValid($errors);

@@ -21,7 +21,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  */
 class ConflationFetcherPostsTest extends TestCase
 {
-    public function testItLeavesOutTheContributorAndTheContributionOfAPost(): void
+    public function testItLeavesOutTheContributionOfAPost(): void
     {
         $post = [
             'id' => 'urn:ngsi-ld:Bench:contrib:enter-maps:Bench-6f1c',
@@ -30,8 +30,7 @@ class ConflationFetcherPostsTest extends TestCase
             'properties' => [
                 'sourceId' => 'contrib:enter-maps:Bench',
                 'seats' => 3,
-                'contributor' => '3f9a7c',
-                'additionalInformation' => ['contribution' => ['post' => '6f1c', 'time' => '2026-12-15T10:00:00+00:00'], 'kind' => 'bench'],
+                'additionalInformation' => ['contribution' => ['post' => '6f1c', 'time' => '2026-12-15T10:00:00+00:00', 'contributor' => '3f9a7c'], 'kind' => 'bench'],
             ],
         ];
         $client = new MockHttpClient(new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => [$post]], \JSON_THROW_ON_ERROR)));

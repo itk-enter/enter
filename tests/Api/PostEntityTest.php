@@ -57,9 +57,10 @@ class PostEntityTest extends WebTestCase
         $this->assertSame(['type' => 'Property', 'value' => 'wood'], $entity['material']);
         $this->assertSame(['type' => 'Property', 'value' => 'contrib:enter-maps:Bench'], $entity['sourceId']);
         $this->assertSame(['type' => 'Property', 'value' => 'v1'], $entity['metadataVersion']);
-        $this->assertSame(['type' => 'Property', 'value' => '3f9a7c'], $entity['contributor']);
+        $this->assertArrayNotHasKey('contributor', $entity);
 
         $contribution = $entity['additionalInformation']['value']['contribution'];
+        $this->assertSame('3f9a7c', $contribution['contributor']);
         $this->assertSame(substr($id, -36), $contribution['post']);
         $this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, $contribution['time']));
 
@@ -73,7 +74,7 @@ class PostEntityTest extends WebTestCase
         self::post($client, self::bench());
 
         $this->assertResponseStatusCodeSame(201);
-        $this->assertArrayNotHasKey('contributor', $this->upserted[0]);
+        $this->assertArrayNotHasKey('contributor', $this->upserted[0]['additionalInformation']['value']['contribution']);
     }
 
     public function testTheBodyMustBeJson(): void

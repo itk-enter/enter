@@ -70,8 +70,6 @@ final readonly class ConflationFetcher
      * - metadataVersion: the version of the metadata when the app made the
      *   entity. It tells nothing about the thing, and the merge gives the
      *   merged entity its own.
-     * - contributor: the person that posted the entity. A reader finds the
-     *   person through the id of the post in "seeAlso" of the merged entity.
      */
     public const array LEFT_OUT = [
         'type',
@@ -79,14 +77,15 @@ final readonly class ConflationFetcher
         AbstractSourceImporter::SOURCE_ID_ATTRIBUTE,
         'source',
         AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE,
-        PostedEntityFactory::CONTRIBUTOR_ATTRIBUTE,
     ];
 
     /**
      * Keys of additionalInformation that the fetcher does not take as
      * attributes of a record. They tell about one entity, not about the thing.
      *
-     * - contribution: the id and the time of the post of the entity.
+     * - contribution: the id, the time and the contributor of the post of the
+     *   entity. A reader finds them through the id of the post in "seeAlso"
+     *   of the merged entity.
      */
     public const array LEFT_OUT_INFORMATION = [
         PostedEntityFactory::CONTRIBUTION_KEY,

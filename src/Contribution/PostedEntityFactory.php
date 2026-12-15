@@ -13,7 +13,10 @@ use App\SourceImporter\AbstractSourceImporter;
  *
  * The post is in the simplified form of NGSI-LD. The factory gives each
  * attribute the NGSI-LD type of the metadata: Property, GeoProperty or
- * Relationship. Then it sets the attributes of the application.
+ * Relationship. Then it sets the attributes of the application. The
+ * contributor of the post goes into additionalInformation.contribution, with
+ * the id of the post and the time, so that all the facts of the post are in
+ * one place.
  *
  * For example, the client "enter-maps" posts {"type": "<the full type of
  * Bench>", "location": {…}, "seats": 3} with the version "v1". The entity is
@@ -24,19 +27,20 @@ use App\SourceImporter\AbstractSourceImporter;
  *      "sourceId": {"type": "Property", "value": "contrib:enter-maps:Bench"},
  *      "metadataVersion": {"type": "Property", "value": "v1"},
  *      "additionalInformation": {"type": "Property", "value": {"contribution":
- *          {"post": "6f1c…", "time": "2026-12-15T10:00:00+00:00"}}}}
+ *          {"post": "6f1c…", "time": "2026-12-15T10:00:00+00:00", "contributor": "3f9a…"}}}}
  */
 final readonly class PostedEntityFactory
 {
     /**
-     * The attribute that holds the identifier of the person that made the
-     * post. Only the client can trace it back to the person.
+     * The field of the post, and the key of the contribution, that holds the
+     * identifier of the person that made the post. Only the client can trace
+     * it back to the person.
      */
-    public const string CONTRIBUTOR_ATTRIBUTE = 'contributor';
+    public const string CONTRIBUTOR = 'contributor';
 
     /**
-     * The key of additionalInformation that holds the id of the post and the
-     * time.
+     * The key of additionalInformation that holds the facts of the post: its
+     * id, the time and the contributor.
      */
     public const string CONTRIBUTION_KEY = 'contribution';
 
@@ -64,8 +68,11 @@ final readonly class PostedEntityFactory
 
         $entity->setProperty(AbstractSourceImporter::SOURCE_ID_ATTRIBUTE, $dataSet->id);
         $entity->setProperty(AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, $version);
-        $entity->setProperty(self::CONTRIBUTOR_ATTRIBUTE, $contributor);
-        $entity->additionalInformation([self::CONTRIBUTION_KEY => ['post' => $post, 'time' => $time->format(\DATE_ATOM)]]);
+        $contribution = ['post' => $post, 'time' => $time->format(\DATE_ATOM)];
+        if (null !== $contributor) {
+            $contribution[self::CONTRIBUTOR] = $contributor;
+        }
+        $entity->additionalInformation([self::CONTRIBUTION_KEY => $contribution]);
 
         return $entity;
     }
