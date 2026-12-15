@@ -1,0 +1,724 @@
+{
+    "model": "ParkingSpot",
+    "type": "https://smartdatamodels.org/dataModel.Parking/ParkingSpot",
+    "modelVersion": "0.1.0",
+    "description": "A parking spot is an area well delimited where one vehicle can be parked.",
+    "source": {
+        "ref": "be8db6f7ae5a1e015555b787f9abbb5aefb2633b",
+        "context": "https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/be8db6f7ae5a1e015555b787f9abbb5aefb2633b/context.jsonld",
+        "schema": "https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/be8db6f7ae5a1e015555b787f9abbb5aefb2633b/ParkingSpot/schema.json",
+        "model": "https://raw.githubusercontent.com/smart-data-models/dataModel.Parking/be8db6f7ae5a1e015555b787f9abbb5aefb2633b/ParkingSpot/model.yaml"
+    },
+    "required": [
+        "id",
+        "location",
+        "type",
+        "status",
+        "category",
+        "refParkingSite"
+    ],
+    "attributes": {
+        "address": {
+            "description": "The mailing address",
+            "properties": {
+                "addressCountry": {
+                    "description": "The country. For example, Spain",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressCountry",
+                        "type": "Property"
+                    }
+                },
+                "addressLocality": {
+                    "description": "The locality in which the street address is, and which is in the region",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressLocality",
+                        "type": "Property"
+                    }
+                },
+                "addressRegion": {
+                    "description": "The region in which the locality is, and which is in the country",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressRegion",
+                        "type": "Property"
+                    }
+                },
+                "district": {
+                    "description": "A district is a type of administrative division that, in some countries, is managed by the local government",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "postOfficeBoxNumber": {
+                    "description": "The post office box number for PO box addresses. For example, 03578",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/postOfficeBoxNumber",
+                        "type": "Property"
+                    }
+                },
+                "postalCode": {
+                    "description": "The postal code. For example, 24004",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/https://schema.org/postalCode",
+                        "type": "Property"
+                    }
+                },
+                "streetAddress": {
+                    "description": "The street address",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/streetAddress",
+                        "type": "Property"
+                    }
+                },
+                "streetNr": {
+                    "description": "Number identifying a specific property on a public street",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            },
+            "type": "object",
+            "x-ngsi": {
+                "model": "https://schema.org/address",
+                "type": "Property"
+            }
+        },
+        "alternateName": {
+            "description": "An alternative name for this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "annotations": {
+            "description": "Annotations about the item",
+            "items": {
+                "type": "string"
+            },
+            "type": "array",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "areaServed": {
+            "description": "The geographic area where a service or offered item is provided",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "category": {
+            "description": "Category(ies) of the parking spot. `onStreet` : The parking spot belongs to an onStreet parking site. `offStreet` : The parking spot belongs to an offStreet parking site",
+            "items": {
+                "enum": [
+                    "onStreet",
+                    "offStreet"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "color": {
+            "description": "The color of the product",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/color",
+                "type": "Property"
+            }
+        },
+        "dataProvider": {
+            "description": "A sequence of characters identifying the provider of the harmonised data entity",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "dateCreated": {
+            "description": "Entity creation timestamp. This will usually be allocated by the storage platform",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "dateModified": {
+            "description": "Timestamp of the last modification of the entity. This will usually be allocated by the storage platform",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "description": {
+            "description": "A description of this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "id": {
+            "anyOf": [
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            ],
+            "description": "Unique identifier of the entity",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "image": {
+            "description": "An image of the item",
+            "format": "uri",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/URL",
+                "type": "Property"
+            }
+        },
+        "length": {
+            "description": "Length of the parking spot",
+            "minimum": 0,
+            "type": "number",
+            "x-ngsi": {
+                "model": "https://schema.org/length",
+                "type": "Property"
+            }
+        },
+        "location": {
+            "description": "Geojson reference to the item. It can be Point, LineString, Polygon, MultiPoint, MultiLineString or MultiPolygon",
+            "oneOf": [
+                {
+                    "description": "Geojson reference to the item. Point",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 2,
+                            "type": "array"
+                        },
+                        "type": {
+                            "enum": [
+                                "Point"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON Point",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. LineString",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "items": {
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "minItems": 2,
+                            "type": "array"
+                        },
+                        "type": {
+                            "enum": [
+                                "LineString"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON LineString",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. Polygon",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "type": "array"
+                                },
+                                "minItems": 4,
+                                "type": "array"
+                            },
+                            "type": "array"
+                        },
+                        "type": {
+                            "enum": [
+                                "Polygon"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON Polygon",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiPoint",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "items": {
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "type": "array"
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiPoint"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiPoint",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiLineString",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "type": "array"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "type": "array"
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiLineString"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiLineString",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiLineString",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 2,
+                                        "type": "array"
+                                    },
+                                    "minItems": 4,
+                                    "type": "array"
+                                },
+                                "type": "array"
+                            },
+                            "type": "array"
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiPolygon"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiPolygon",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                }
+            ],
+            "x-ngsi": {
+                "type": "GeoProperty"
+            }
+        },
+        "name": {
+            "description": "The name of this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "owner": {
+            "description": "A List containing a JSON encoded sequence of characters referencing the unique Ids of the owner(s)",
+            "items": {
+                "anyOf": [
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "format": "uri",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    }
+                ],
+                "description": "Unique identifier of the entity",
+                "x-ngsi": {
+                    "type": "Property"
+                }
+            },
+            "type": "array",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "refDevice": {
+            "description": "The device representing the physical sensor used to monitor this parking spot",
+            "items": {
+                "anyOf": [
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "format": "uri",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    }
+                ]
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "type": "Relationship"
+            }
+        },
+        "refParkingGroup": {
+            "anyOf": [
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            ],
+            "description": "Group to which the parking spot belongs to. For model simplification purposes only one group is allowed per parking spot",
+            "x-ngsi": {
+                "type": "Relationship"
+            }
+        },
+        "refParkingSite": {
+            "anyOf": [
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            ],
+            "description": "Parking site to which the parking spot belongs to",
+            "x-ngsi": {
+                "type": "Relationship"
+            }
+        },
+        "seeAlso": {
+            "description": "list of uri pointing to additional resources about the item",
+            "oneOf": [
+                {
+                    "items": {
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                {
+                    "format": "uri",
+                    "type": "string"
+                }
+            ],
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "source": {
+            "description": "A sequence of characters giving the original source of the entity data as a URL. Recommended to be the fully qualified domain name of the source provider, or the URL to the source object",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "status": {
+            "description": "Status of the parking spot from the point of view of occupancy. Enum:'closed, free, occupied, unknown'",
+            "enum": [
+                "closed",
+                "free",
+                "occupied",
+                "unknown"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "timeInstant": {
+            "description": "Timestamp of the payload . There can be production environments where the attribute type is equal to the `ISO8601` string. If so, it must be considered as a synonym of `DateTime`. This attribute is kept for backwards compatibility with old FIWARE reference implementations",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Datetime",
+                "type": "Property"
+            }
+        },
+        "type": {
+            "description": "NGSI Entity type. It has to be ParkingSpot",
+            "enum": [
+                "ParkingSpot"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "width": {
+            "description": "Width of the parking spot",
+            "minimum": 0,
+            "type": "number",
+            "x-ngsi": {
+                "model": "https://schema.org/width",
+                "type": "Property"
+            }
+        },
+        "sourceId": {
+            "description": "The id of the data set in enter that the entity comes from, as in /sources.json.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
+        "metadataVersion": {
+            "description": "The version of the metadata when enter made the entity, for example \"v1\". The metadata of the model in /models/{metadataVersion}/ describes the entity.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
+        "additionalInformation": {
+            "description": "Facts from the source that the model has no attribute for. \"properties\" describes the keys that the data sets of the model give.",
+            "type": "object",
+            "properties": {
+                "conflicts": {
+                    "description": "Only on a merged entity. The values that the data sets disagree on, by attribute.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "value": {
+                                    "description": "The value that the data set gives."
+                                },
+                                "dataSet": {
+                                    "description": "The id of the data set.",
+                                    "type": "string"
+                                },
+                                "entity": {
+                                    "description": "The id of the entity in the data set.",
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "origin": "enter"
+                },
+                "fee": {
+                    "description": "The fee tag from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "surface": {
+                    "description": "The surface tag from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "wheelchair": {
+                    "description": "The wheelchair tag from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "generated": {
+                    "description": "Only on a merged entity. True if the merge made the bay from a site, not from a mapped bay.",
+                    "type": "boolean",
+                    "origin": "enter"
+                }
+            },
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        }
+    },
+    "omitted": []
+}

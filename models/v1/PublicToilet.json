@@ -1,0 +1,1373 @@
+{
+    "model": "PublicToilet",
+    "type": "https://itk-enter.github.io/data-models/dataModel.PointOfInterest/PublicToilet",
+    "modelVersion": "0.0.2",
+    "description": "A room or small building containing one or more toilets, and possibly urinals, available for use by the general public or by customers of the hosting premises. Extends https://schema.org/PublicToilet. Boolean properties follow a tri-state convention: omitted means unknown, false means known to be absent.",
+    "source": {
+        "ref": "PublicToilet/v0.0.2",
+        "context": "https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/context.jsonld",
+        "schema": "https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/PublicToilet/schema.json",
+        "model": "https://raw.githubusercontent.com/itk-enter/data-models/PublicToilet/v0.0.2/dataModel.PointOfInterest/PublicToilet/model.yaml"
+    },
+    "required": [
+        "id",
+        "type",
+        "location"
+    ],
+    "attributes": {
+        "accessNote": {
+            "description": "Model:'https://schema.org/Text'. Free text on access and accessibility, e.g. steps or where to obtain a key. Source: NPTM AccessNote, LGA Notes",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "accessType": {
+            "description": "Model:'https://schema.org/Text'. Who may use the toilets. public: anyone; customers: customers of the hosting premises only; permissive: publicly usable by permission of a private owner, not guaranteed. Enum:'public, customers, permissive'. Source: OSM access, LGA PartOfCommunityScheme",
+            "enum": [
+                "public",
+                "customers",
+                "permissive"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "accessibleParking": {
+            "description": "Model:'https://schema.org/Boolean'. Whether accessible parking is available nearby. Omitted means unknown; false means known to be absent. Source: NPTM ParkingAccessible",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "address": {
+            "description": "The mailing address. Model:'https://schema.org/address'",
+            "properties": {
+                "addressCountry": {
+                    "description": "The country. For example, Spain. Model:'https://schema.org/addressCountry'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressCountry",
+                        "type": "Property"
+                    }
+                },
+                "addressLocality": {
+                    "description": "The locality in which the street address is, and which is in the region. Model:'https://schema.org/addressLocality'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressLocality",
+                        "type": "Property"
+                    }
+                },
+                "addressRegion": {
+                    "description": "The region in which the locality is, and which is in the country. Model:'https://schema.org/addressRegion'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/addressRegion",
+                        "type": "Property"
+                    }
+                },
+                "district": {
+                    "description": "A district is a type of administrative division that, in some countries, is managed by the local government",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "postOfficeBoxNumber": {
+                    "description": "The post office box number for PO box addresses. For example, 03578. Model:'https://schema.org/postOfficeBoxNumber'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/postOfficeBoxNumber",
+                        "type": "Property"
+                    }
+                },
+                "postalCode": {
+                    "description": "The postal code. For example, 24004. Model:'https://schema.org/https://schema.org/postalCode'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/https://schema.org/postalCode",
+                        "type": "Property"
+                    }
+                },
+                "streetAddress": {
+                    "description": "The street address. Model:'https://schema.org/streetAddress'",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/streetAddress",
+                        "type": "Property"
+                    }
+                },
+                "streetNr": {
+                    "description": "Number identifying a specific property on a public street",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            },
+            "type": "object",
+            "x-ngsi": {
+                "model": "https://schema.org/address",
+                "type": "Property"
+            }
+        },
+        "adultChange": {
+            "description": "Model:'https://schema.org/Boolean'. Whether an adult changing facility is available, whether or not it meets the Changing Places standard. Omitted means unknown; false means known to be absent. Source: NPTM AdultChange",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "adultChangeBringOwnSling": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a hoist is available but users must bring their own sling. Omitted means unknown; false means known to be absent. Source: NPTM BYOSling",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "adultChangeShower": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the adult changing facility includes a shower. Omitted means unknown; false means known to be absent. Source: NPTM ACShower",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "alternateName": {
+            "description": "An alternative name for this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "ambulantCubicle": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a cubicle with grab rails for ambulant disabled users is available. Omitted means unknown; false means known to be absent. Source: NPTM Ambulant",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "areaServed": {
+            "description": "The geographic area where a service or offered item is provided. Model:'https://schema.org/Text'",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "babyCareRoom": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a separate baby care room is available. Omitted means unknown; false means known to be absent. Source: NPTM BabyCareRoom",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "babyChange": {
+            "description": "Model:'https://schema.org/Boolean'. Whether baby changing facilities are available. Omitted means unknown; false means known to be absent. Source: LGA BabyChange, NPTM BabyChange, OSM changing_table",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "changingPlace": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a Changing Places facility (hoist, adult-sized changing bench, space for carers) is available. Omitted means unknown; false means known to be absent. Source: LGA ChangingPlace, NPTM ChangingPlaces",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "chargeAmount": {
+            "description": "Model:'https://schema.org/price'. Charge per use, in chargeCurrency. Source: LGA ChargeAmount, OSM charge",
+            "minimum": 0,
+            "type": "number",
+            "x-ngsi": {
+                "model": "https://schema.org/price",
+                "type": "Property"
+            }
+        },
+        "chargeCurrency": {
+            "description": "Model:'https://schema.org/priceCurrency'. ISO 4217 currency code of chargeAmount. Source: OSM charge",
+            "pattern": "^[A-Z]{3}$",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/priceCurrency",
+                "type": "Property"
+            }
+        },
+        "communitySchemeName": {
+            "description": "Model:'https://schema.org/Text'. Name of the community toilet scheme the facility belongs to, where a private business makes its toilets available to the public. Source: LGA CommunitySchemeName",
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "contactPoint": {
+            "description": "Model:'https://schema.org/ContactPoint'. The details to contact with the item",
+            "properties": {
+                "areaServed": {
+                    "description": "The geographic area where a service or offered item is provided. Supersedes serviceArea",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "availabilityRestriction": {
+                    "anyOf": [
+                        {
+                            "description": "Array of identifiers format of any NGSI entity",
+                            "items": {
+                                "maxLength": 256,
+                                "minLength": 1,
+                                "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        {
+                            "description": "Array of identifiers format of any NGSI entity",
+                            "items": {
+                                "format": "uri",
+                                "type": "string"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        }
+                    ],
+                    "description": "Model:'https://schema.org/hoursAvailable'. This property links a contact point to information about when the contact point is not available. The details are provided using the Opening Hours Specification class",
+                    "x-ngsi": {
+                        "model": "https://schema.org/hoursAvailable",
+                        "type": "Relationship"
+                    }
+                },
+                "availableLanguage": {
+                    "anyOf": [
+                        {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "type": "array"
+                                }
+                            ]
+                        }
+                    ],
+                    "description": "Model:'http://schema.org/availableLanguage'. A language someone may use with or at the item, service or place. Please use one of the language codes from the IETF BCP 47 standard. It is implemented the Text option but it could be also Language",
+                    "x-ngsi": {
+                        "model": "http://schema.org/availableLanguage",
+                        "type": "Property"
+                    }
+                },
+                "contactOption": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "items": {
+                                "type": "string"
+                            },
+                            "type": "array"
+                        }
+                    ],
+                    "description": "Model:'http://schema.org/contactOption'. An option available on this contact point (e.g. a toll-free number or support for hearing-impaired callers)",
+                    "x-ngsi": {
+                        "model": "http://schema.org/contactOption",
+                        "type": "Property"
+                    }
+                },
+                "contactType": {
+                    "description": "Contact type of this item",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "email": {
+                    "description": "Email address of owner",
+                    "format": "idn-email",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "faxNumber": {
+                    "description": "Model:'https://schema.org/Text'. The fax number of the item",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/Text",
+                        "type": "Property"
+                    }
+                },
+                "name": {
+                    "description": "The name of this item",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "productSupported": {
+                    "description": "Model:'https://schema.org/Text'. The product or service this support contact point is related to (such as product support for a particular product line). This can be a specific product or product line (e.g. 'iPhone') or a general category of products or services (e.g. 'smartphones')",
+                    "type": "string",
+                    "x-ngsi": {
+                        "model": "https://schema.org/Text",
+                        "type": "Property"
+                    }
+                },
+                "telephone": {
+                    "description": "Telephone of this contact",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                "url": {
+                    "description": "URL which provides a description or further information about this item",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            },
+            "type": "object",
+            "x-ngsi": {
+                "model": "https://schema.org/ContactPoint",
+                "type": "Property"
+            }
+        },
+        "dataProvider": {
+            "description": "A sequence of characters identifying the provider of the harmonised data entity",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "dateCreated": {
+            "description": "Entity creation timestamp. This will usually be allocated by the storage platform",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "dateModified": {
+            "description": "Timestamp of the last modification of the entity. This will usually be allocated by the storage platform",
+            "format": "date-time",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "description": {
+            "description": "A description of this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "disposal": {
+            "description": "Model:'https://schema.org/Text'. Waste disposal method. Enum:'flush, chemical, pitLatrine, bucket'. Source: OSM toilets:disposal",
+            "enum": [
+                "flush",
+                "chemical",
+                "pitLatrine",
+                "bucket"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "drinkingWater": {
+            "description": "Model:'https://schema.org/Boolean'. Whether drinking water is available at the facility. Omitted means unknown; false means known to be absent. Source: NPTM DrinkingWater",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "dumpPoint": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a caravan/motorhome waste dump point is available. Omitted means unknown; false means known to be absent. Source: NPTM DumpPoint",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "dumpPointWashout": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the dump point has a washout facility. Omitted means unknown; false means known to be absent. Source: NPTM DPWashout",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "familyToilet": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a family toilet is available. Omitted means unknown; false means known to be absent. Source: LGA FamilyToilet",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "genderCategory": {
+            "description": "Model:'https://schema.org/Text'. User groups the toilets are designated for. Enum:'female, male, unisex, allGender, childrenOnly'. Source: LGA Category, NPTM Male/Female/Unisex/AllGender",
+            "items": {
+                "enum": [
+                    "female",
+                    "male",
+                    "unisex",
+                    "allGender",
+                    "childrenOnly"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "handDrying": {
+            "description": "Model:'https://schema.org/Text'. Hand drying means provided. Enum:'electricHandDryer, paperTowel, towel'. Source: OSM toilets:hands_drying",
+            "items": {
+                "enum": [
+                    "electricHandDryer",
+                    "paperTowel",
+                    "towel"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "handwashing": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a hand washing tap or basin is available. Omitted means unknown; false means known to be absent. Source: OSM toilets:handwashing",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "id": {
+            "anyOf": [
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                },
+                {
+                    "description": "Identifier format of any NGSI entity",
+                    "format": "uri",
+                    "type": "string",
+                    "x-ngsi": {
+                        "type": "Property"
+                    }
+                }
+            ],
+            "description": "Unique identifier of the entity",
+            "x-ngsi": {
+                "type": "Relationship"
+            }
+        },
+        "isAccessibleForFree": {
+            "description": "Model:'https://schema.org/isAccessibleForFree'. A flag to signal that the item, event, or place is accessible for free.",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/isAccessibleForFree",
+                "type": "Property"
+            }
+        },
+        "keyAccessOutsideOpeningHours": {
+            "description": "Model:'https://schema.org/Boolean'. Whether key holders can enter outside the regular opening hours. Omitted means unknown; false means known to be absent. Source: NPTM MLAKAfterHours, MLAK24",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "keyRequired": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a key is needed to enter (typically the accessible cubicle). Omitted means unknown; false means known to be absent. Source: LGA RADARKeyNeeded, NPTM KeyRequired",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "keyScheme": {
+            "description": "Model:'https://schema.org/Text'. Key scheme used when keyRequired is true. RADAR: UK National Key Scheme; MLAK: Australian Master Locksmiths Access Key; Eurokey: Euroschlüssel (DE/AT/CH and others). Enum:'RADAR, MLAK, Eurokey, other'. Source: LGA RADARKeyNeeded, NPTM MLAK24/ACMLAK",
+            "enum": [
+                "RADAR",
+                "MLAK",
+                "Eurokey",
+                "other"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "level": {
+            "description": "Model:'https://schema.org/Number'. Floor level where the toilets are located, 0 being ground level. Source: OSM level",
+            "type": "number",
+            "x-ngsi": {
+                "model": "https://schema.org/Number",
+                "type": "Property"
+            }
+        },
+        "location": {
+            "description": "Geojson reference to the item. It can be Point, LineString, Polygon, MultiPoint, MultiLineString or MultiPolygon",
+            "oneOf": [
+                {
+                    "description": "Geojson reference to the item. Point",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox of the  Point",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the Point",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 2,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "Point"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON Point",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. LineString",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the LineString",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the LineString",
+                            "items": {
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "minItems": 2,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "LineString"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON LineString",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. Polygon",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the Polygon",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the Polygon",
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "type": "array"
+                                },
+                                "minItems": 4,
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "Polygon"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON Polygon",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiPoint",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the LineString",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the MulitPoint",
+                            "items": {
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiPoint"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiPoint",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiLineString",
+                    "properties": {
+                        "bbox": {
+                            "description": "BBox coordinates of the LineString",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the MultiLineString",
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                    "minItems": 2,
+                                    "type": "array"
+                                },
+                                "minItems": 2,
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiLineString"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiLineString",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                },
+                {
+                    "description": "Geojson reference to the item. MultiLineString",
+                    "properties": {
+                        "bbox": {
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 4,
+                            "type": "array"
+                        },
+                        "coordinates": {
+                            "description": "Coordinates of the MultiPolygon",
+                            "items": {
+                                "items": {
+                                    "items": {
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 2,
+                                        "type": "array"
+                                    },
+                                    "minItems": 4,
+                                    "type": "array"
+                                },
+                                "type": "array"
+                            },
+                            "type": "array",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        "type": {
+                            "enum": [
+                                "MultiPolygon"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "coordinates"
+                    ],
+                    "title": "GeoJSON MultiPolygon",
+                    "type": "object",
+                    "x-ngsi": {
+                        "type": "GeoProperty"
+                    }
+                }
+            ],
+            "x-ngsi": {
+                "type": "GeoProperty"
+            }
+        },
+        "mensPadDisposal": {
+            "description": "Model:'https://schema.org/Boolean'. Whether incontinence pad disposal is available in men's toilets. Omitted means unknown; false means known to be absent. Source: NPTM MensPadDisposal",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "menstrualProducts": {
+            "description": "Model:'https://schema.org/Boolean'. Whether menstrual products are provided. Omitted means unknown; false means known to be absent. Source: OSM toilets:menstrual_products",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "name": {
+            "description": "The name of this item",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "openingHours": {
+            "description": "Model:'https://schema.org/openingHours'. Opening hours as schema.org/OSM-style strings, e.g. 'Mo-Fr 08:00-20:00'. Source: LGA OpeningHours, NPTM OpeningHours, OSM opening_hours",
+            "items": {
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "x-ngsi": {
+                "model": "https://schema.org/openingHours",
+                "type": "Property"
+            }
+        },
+        "openingHoursSpecification": {
+            "description": "A structured value providing information about the opening hours of a place or a certain service inside a place. Model:'https://schema.org/openingHoursSpecification'",
+            "items": {
+                "properties": {
+                    "closes": {
+                        "description": "The closing hour of the place or service on the given day(s) of the week",
+                        "format": "time",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    "dayOfWeek": {
+                        "anyOf": [
+                            {
+                                "description": "Array of days of the week",
+                                "enum": [
+                                    "Monday",
+                                    "Tuesday",
+                                    "Wednesday",
+                                    "Thursday",
+                                    "Friday",
+                                    "Saturday",
+                                    "Sunday",
+                                    "PublicHolidays"
+                                ],
+                                "type": "string",
+                                "x-ngsi": {
+                                    "type": "Property"
+                                }
+                            },
+                            {
+                                "description": "Array of days of the week",
+                                "enum": [
+                                    "https://schema.org/Monday",
+                                    "https://schema.org/Tuesday",
+                                    "https://schema.org/Wednesday",
+                                    "https://schema.org/Thursday",
+                                    "https://schema.org/Friday",
+                                    "https://schema.org/Saturday",
+                                    "https://schema.org/Sunday",
+                                    "https://schema.org/PublicHolidays"
+                                ],
+                                "type": "string",
+                                "x-ngsi": {
+                                    "type": "Property"
+                                }
+                            }
+                        ],
+                        "description": "Model:'http://schema.org/dayOfWeek'. The day of the week for which these opening hours are valid. URLs from GoodRelations (http://purl.org/goodrelations/v1) are used (for Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday plus a special entry for PublicHolidays)",
+                        "type": "string",
+                        "x-ngsi": {
+                            "model": "http://schema.org/dayOfWeek",
+                            "type": "Property"
+                        }
+                    },
+                    "opens": {
+                        "description": "The opening hour of the place or service on the given day(s) of the week",
+                        "format": "time",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    "validFrom": {
+                        "anyOf": [
+                            {
+                                "description": "Model:'http://schema.org/Date",
+                                "format": "date",
+                                "type": "string",
+                                "x-ngsi": {
+                                    "type": "Property"
+                                }
+                            },
+                            {
+                                "description": "Model:'http://schema.org/DateTime",
+                                "format": "date-time",
+                                "type": "string",
+                                "x-ngsi": {
+                                    "type": "Property"
+                                }
+                            }
+                        ],
+                        "description": "The date when the item becomes valid. A date value in the form CCYY-MM-DD or a combination of date and time of day in the form [-]CCYY-MM-DDThh:mm:ss[Z|(+|-)hh:mm] in ISO 8601 date format",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    "validThrough": {
+                        "anyOf": [
+                            {
+                                "description": "Model:'http://schema.org/Date",
+                                "format": "date",
+                                "type": "string",
+                                "x-ngsi": {
+                                    "type": "Property"
+                                }
+                            },
+                            {
+                                "description": "Model:'http://schema.org/DateTime",
+                                "format": "date-time",
+                                "type": "string",
+                                "x-ngsi": {
+                                    "type": "Property"
+                                }
+                            }
+                        ],
+                        "description": "The date after when the item is not valid. For example the end of an offer, salary period, or a period of opening hours. A date value in the form CCYY-MM-DD or a combination of date and time of day in the form [-]CCYY-MM-DDThh:mm:ss[Z|(+|-)hh:mm] in ISO 8601 date format",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "minItems": 1,
+            "type": "array",
+            "x-ngsi": {
+                "model": "https://schema.org/openingHoursSpecification",
+                "type": "Property"
+            }
+        },
+        "owner": {
+            "description": "A List containing a JSON encoded sequence of characters referencing the unique Ids of the owner(s)",
+            "items": {
+                "anyOf": [
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    },
+                    {
+                        "description": "Identifier format of any NGSI entity",
+                        "format": "uri",
+                        "type": "string",
+                        "x-ngsi": {
+                            "type": "Property"
+                        }
+                    }
+                ],
+                "description": "Unique identifier of the entity",
+                "x-ngsi": {
+                    "type": "Relationship"
+                }
+            },
+            "type": "array",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "parking": {
+            "description": "Model:'https://schema.org/Boolean'. Whether parking is available nearby. Omitted means unknown; false means known to be absent. Source: NPTM Parking",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "paymentMethod": {
+            "description": "Model:'https://schema.org/Text'. Accepted payment methods. Enum:'coins, cash, card, contactless, mobileApp'. Source: OSM payment:*, NPTM PaymentRequired",
+            "items": {
+                "enum": [
+                    "coins",
+                    "cash",
+                    "card",
+                    "contactless",
+                    "mobileApp"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "refOperator": {
+            "anyOf": [
+                {
+                    "anyOf": [
+                        {
+                            "description": "Identifier format of any NGSI entity",
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[\\w\\-\\.\\{\\}\\$\\+\\*\\[\\]`|~^@!,:\\\\]+$",
+                            "type": "string",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        },
+                        {
+                            "description": "Identifier format of any NGSI entity",
+                            "format": "uri",
+                            "type": "string",
+                            "x-ngsi": {
+                                "type": "Property"
+                            }
+                        }
+                    ],
+                    "description": "Unique identifier of the entity",
+                    "x-ngsi": {
+                        "type": "Relationship"
+                    }
+                }
+            ],
+            "description": "Reference to the organisation that operates and maintains the toilets. Source: LGA ManagedBy",
+            "x-ngsi": {
+                "type": "Relationship"
+            }
+        },
+        "sanitaryDisposal": {
+            "description": "Model:'https://schema.org/Boolean'. Whether sanitary disposal bins are available. Omitted means unknown; false means known to be absent. Source: NPTM SanitaryDisposal",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "seeAlso": {
+            "description": "list of uri pointing to additional resources about the item",
+            "oneOf": [
+                {
+                    "items": {
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                {
+                    "format": "uri",
+                    "type": "string"
+                }
+            ],
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "sharpsDisposal": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a sharps disposal bin is available. Omitted means unknown; false means known to be absent. Source: NPTM SharpsDisposal",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "shower": {
+            "description": "Model:'https://schema.org/Boolean'. Whether a shower is available. Omitted means unknown; false means known to be absent. Source: NPTM Shower",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "soap": {
+            "description": "Model:'https://schema.org/Boolean'. Whether soap is provided. Omitted means unknown; false means known to be absent. Source: OSM (see notes)",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "source": {
+            "description": "A sequence of characters giving the original source of the entity data as a URL. Recommended to be the fully qualified domain name of the source provider, or the URL to the source object",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "staffed": {
+            "description": "Model:'https://schema.org/Boolean'. Whether the toilets have full-time attendant staffing. Omitted means unknown; false means known to be absent. Source: LGA FullTimeStaffing",
+            "type": "boolean",
+            "x-ngsi": {
+                "model": "https://schema.org/Boolean",
+                "type": "Property"
+            }
+        },
+        "toiletPosition": {
+            "description": "Model:'https://schema.org/Text'. Toilet positions available. Enum:'seated, squat, urinal'. Source: OSM toilets:position, LGA Category 'Male urinal'",
+            "items": {
+                "enum": [
+                    "seated",
+                    "squat",
+                    "urinal"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "toiletType": {
+            "description": "Model:'https://schema.org/Text'. Kind of installation. fixed: permanent building or room; automatic: self-cleaning automatic unit (superloo); portable: temporary or movable unit. Enum:'fixed, automatic, portable'. Source: LGA AutomaticPublicConvenience, NPTM FacilityType, OSM portable",
+            "enum": [
+                "fixed",
+                "automatic",
+                "portable"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "transferSide": {
+            "description": "Model:'https://schema.org/Text'. Side(s) from which a wheelchair user can transfer to the toilet in the accessible cubicle. Enum:'left, right'. Source: NPTM LHTransfer, RHTransfer",
+            "items": {
+                "enum": [
+                    "left",
+                    "right"
+                ],
+                "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true,
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "type": {
+            "description": "NGSI Entity type. It has to be PublicToilet",
+            "enum": [
+                "PublicToilet"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            }
+        },
+        "wheelchairAccessible": {
+            "description": "Model:'https://schema.org/Text'. Wheelchair accessibility. yes: fully accessible; limited: partially accessible; no: not accessible. Enum:'yes, limited, no'. Source: LGA AccessibleCategory, NPTM Accessible, OSM wheelchair",
+            "enum": [
+                "yes",
+                "limited",
+                "no"
+            ],
+            "type": "string",
+            "x-ngsi": {
+                "model": "https://schema.org/Text",
+                "type": "Property"
+            }
+        },
+        "sourceId": {
+            "description": "The id of the data set in enter that the entity comes from, as in /sources.json.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
+        "metadataVersion": {
+            "description": "The version of the metadata when enter made the entity, for example \"v1\". The metadata of the model in /models/{metadataVersion}/ describes the entity.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
+        "additionalInformation": {
+            "description": "Facts from the source that the model has no attribute for. \"properties\" describes the keys that the data sets of the model give.",
+            "type": "object",
+            "properties": {
+                "conflicts": {
+                    "description": "Only on a merged entity. The values that the data sets disagree on, by attribute.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "value": {
+                                    "description": "The value that the data set gives."
+                                },
+                                "dataSet": {
+                                    "description": "The id of the data set.",
+                                    "type": "string"
+                                },
+                                "entity": {
+                                    "description": "The id of the entity in the data set.",
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "origin": "enter"
+                },
+                "indoor": {
+                    "description": "The indoor tag from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "seasonal": {
+                    "description": "The seasonal tag from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "paperSupplied": {
+                    "description": "The toilets:paper_supplied tag from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "level": {
+                    "description": "The floor from OpenStreetMap, if it is not a number.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "access": {
+                    "description": "The access tag from OpenStreetMap, if the model has no value for it.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "charge": {
+                    "description": "The charge tag from OpenStreetMap, if it is not an amount.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "operator": {
+                    "description": "Who operates the toilet, from OpenStreetMap.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "otherTags": {
+                    "description": "The OpenStreetMap tags that no attribute or key holds.",
+                    "type": "object",
+                    "origin": "enter"
+                },
+                "status": {
+                    "description": "The status of the toilet in the register of the municipality.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "jcdNumber": {
+                    "description": "The number of the toilet at JCDecaux.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "placement": {
+                    "description": "Where the toilet is, as text.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "registeredAt": {
+                    "description": "When the register added the record.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "updatedAt": {
+                    "description": "When the register changed the record last.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "season": {
+                    "description": "The season when the toilet is open, as text.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "category": {
+                    "description": "The category from the feed, if the model has no value for it.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "addressAdditional": {
+                    "description": "More of the address, as text.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "openingHours": {
+                    "description": "The opening hours, as text.",
+                    "type": "string",
+                    "origin": "enter"
+                },
+                "images": {
+                    "description": "The URLs of photos of the toilet.",
+                    "type": "array",
+                    "origin": "enter"
+                }
+            },
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        }
+    },
+    "omitted": []
+}
