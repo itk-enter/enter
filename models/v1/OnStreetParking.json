@@ -1027,6 +1027,26 @@
                     },
                     "origin": "enter"
                 },
+                "contribution": {
+                    "description": "Only on a posted entity. The id of the post, the time when the application received it, and the contributor.",
+                    "type": "object",
+                    "properties": {
+                        "post": {
+                            "description": "The id of the post, a UUID.",
+                            "type": "string"
+                        },
+                        "time": {
+                            "description": "The time when the application received the post.",
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "contributor": {
+                            "description": "An identifier of the person that posted the entity, if the client gave one. Only the client can trace it back to the person.",
+                            "type": "string"
+                        }
+                    },
+                    "origin": "enter"
+                },
                 "surface": {
                     "description": "The surface tag from OpenStreetMap.",
                     "type": "string",
