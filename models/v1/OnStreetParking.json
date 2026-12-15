@@ -999,6 +999,14 @@
             },
             "origin": "enter"
         },
+        "contributor": {
+            "description": "Only on a posted entity. An identifier of the person that posted the entity. Only the client that posted it can trace the identifier back to the person.",
+            "type": "string",
+            "x-ngsi": {
+                "type": "Property"
+            },
+            "origin": "enter"
+        },
         "additionalInformation": {
             "description": "Facts from the source that the model has no attribute for. \"properties\" describes the keys that the data sets of the model give.",
             "type": "object",
@@ -1023,6 +1031,22 @@
                                     "type": "string"
                                 }
                             }
+                        }
+                    },
+                    "origin": "enter"
+                },
+                "contribution": {
+                    "description": "Only on a posted entity. The id of the post and the time when the application received it.",
+                    "type": "object",
+                    "properties": {
+                        "post": {
+                            "description": "The id of the post, a UUID.",
+                            "type": "string"
+                        },
+                        "time": {
+                            "description": "The time when the application received the post.",
+                            "type": "string",
+                            "format": "date-time"
                         }
                     },
                     "origin": "enter"

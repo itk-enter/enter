@@ -53,9 +53,8 @@ class ApiAuthenticationTest extends WebTestCase
         $client = static::createClient();
         self::post($client, self::KEY);
 
-        // The endpoint does not store posts yet.
-        $this->assertResponseStatusCodeSame(501);
-        $this->assertSame('enter-maps', self::problem($client)['client']);
+        // The key went through, so the answer is about the body, which the request does not have.
+        $this->assertResponseStatusCodeSame(415);
     }
 
     public function testTooManyFailedKeysBlockTheIpAddressAlsoForAValidKey(): void

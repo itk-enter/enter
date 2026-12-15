@@ -8,6 +8,7 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\Conflation;
 use App\Conflation\ConflationManager;
 use App\Conflation\Data\Record;
+use App\Contribution\PostedEntityFactory;
 use App\Source\ModelContext;
 use App\Source\SourceInterface;
 use App\SourceImporter\AbstractSourceImporter;
@@ -69,6 +70,8 @@ final readonly class ConflationFetcher
      * - metadataVersion: the version of the metadata when the app made the
      *   entity. It tells nothing about the thing, and the merge gives the
      *   merged entity its own.
+     * - contributor: the person that posted the entity. A reader finds the
+     *   person through the id of the post in "seeAlso" of the merged entity.
      */
     public const array LEFT_OUT = [
         'type',
@@ -76,6 +79,17 @@ final readonly class ConflationFetcher
         AbstractSourceImporter::SOURCE_ID_ATTRIBUTE,
         'source',
         AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE,
+        PostedEntityFactory::CONTRIBUTOR_ATTRIBUTE,
+    ];
+
+    /**
+     * Keys of additionalInformation that the fetcher does not take as
+     * attributes of a record. They tell about one entity, not about the thing.
+     *
+     * - contribution: the id and the time of the post of the entity.
+     */
+    public const array LEFT_OUT_INFORMATION = [
+        PostedEntityFactory::CONTRIBUTION_KEY,
     ];
 
     /**
@@ -212,7 +226,7 @@ final readonly class ConflationFetcher
         }
 
         unset($attributes[self::ADDITIONAL_INFORMATION]);
-        foreach ($information as $key => $value) {
+        foreach (array_diff_key($information, array_flip(self::LEFT_OUT_INFORMATION)) as $key => $value) {
             $attributes[self::ADDITIONAL_INFORMATION.self::KEY_SEPARATOR.$key] = $value;
         }
 
