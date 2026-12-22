@@ -1,0 +1,139 @@
+# Changes to the metadata of the data models. The command app:model:metadata applies them. See README.md, "The
+# metadata of the data models", and src/ModelMetadata/MetadataOverrides.php.
+#
+# By default, the metadata has all the attributes. An entry can omit attributes, and can give an enum to a string or
+# fewer values to an enum. For example:
+#
+#   app.model_metadata:
+#       SomeModel:
+#           omit: [someAttribute]
+#           attributes:
+#               someStringAttribute: {enum: ['a', 'b']}
+#
+# "additionalInformation" describes the keys that the sources and the merges of the model put in additionalInformation.
+# They choose the keys, so the repository of the model does not describe them. Give each key that a source or a merge
+# can give. EntitiesFitTheMetadataTest imports the test sources, runs the test merges, and fails if a key or its type
+# is missing here.
+parameters:
+    app.model_metadata:
+        Bench:
+            additionalInformation:
+                kind:
+                    type: string
+                    enum:
+                        - bench
+                        - picnicTable
+                    description: 'The kind of seat that the data set has.'
+                material:
+                    type: string
+                    description: 'The material from OpenStreetMap, if the model has no value for it.'
+                direction:
+                    type: string
+                    description: 'The direction from OpenStreetMap, if it is not a number of degrees.'
+                level:
+                    type: string
+                    description: 'The floor from OpenStreetMap, if it is not a number.'
+                seats:
+                    type: string
+                    description: 'The number of seats from OpenStreetMap, if it is not a number.'
+                panoramax:
+                    type: string
+                    description: 'The id of a street-level photo on Panoramax.'
+                otherTags:
+                    type: object
+                    description: 'The OpenStreetMap tags that no attribute or key holds.'
+                elementName:
+                    type: string
+                    description: 'The name of the element in the register of the park.'
+                registeredAt:
+                    type: string
+                    description: 'When the register added the record.'
+                updatedAt:
+                    type: string
+                    description: 'When the register changed the record last.'
+        PublicToilet:
+            additionalInformation:
+                indoor:
+                    type: string
+                    description: 'The indoor tag from OpenStreetMap.'
+                seasonal:
+                    type: string
+                    description: 'The seasonal tag from OpenStreetMap.'
+                paperSupplied:
+                    type: string
+                    description: 'The toilets:paper_supplied tag from OpenStreetMap.'
+                level:
+                    type: string
+                    description: 'The floor from OpenStreetMap, if it is not a number.'
+                access:
+                    type: string
+                    description: 'The access tag from OpenStreetMap, if the model has no value for it.'
+                charge:
+                    type: string
+                    description: 'The charge tag from OpenStreetMap, if it is not an amount.'
+                operator:
+                    type: string
+                    description: 'Who operates the toilet, from OpenStreetMap.'
+                otherTags:
+                    type: object
+                    description: 'The OpenStreetMap tags that no attribute or key holds.'
+                status:
+                    type: string
+                    description: 'The status of the toilet in the register of the municipality.'
+                jcdNumber:
+                    type: string
+                    description: 'The number of the toilet at JCDecaux.'
+                placement:
+                    type: string
+                    description: 'Where the toilet is, as text.'
+                registeredAt:
+                    type: string
+                    description: 'When the register added the record.'
+                updatedAt:
+                    type: string
+                    description: 'When the register changed the record last.'
+                season:
+                    type: string
+                    description: 'The season when the toilet is open, as text.'
+                category:
+                    type: string
+                    description: 'The category from the feed, if the model has no value for it.'
+                addressAdditional:
+                    type: string
+                    description: 'More of the address, as text.'
+                openingHours:
+                    type: string
+                    description: 'The opening hours, as text.'
+                images:
+                    type: array
+                    description: 'The URLs of photos of the toilet.'
+        OffStreetParking:
+            additionalInformation:
+                surface:
+                    type: string
+                    description: 'The surface tag from OpenStreetMap.'
+                wheelchair:
+                    type: string
+                    description: 'The wheelchair tag from OpenStreetMap.'
+        OnStreetParking:
+            additionalInformation:
+                surface:
+                    type: string
+                    description: 'The surface tag from OpenStreetMap.'
+                wheelchair:
+                    type: string
+                    description: 'The wheelchair tag from OpenStreetMap.'
+        ParkingSpot:
+            additionalInformation:
+                fee:
+                    type: string
+                    description: 'The fee tag from OpenStreetMap.'
+                surface:
+                    type: string
+                    description: 'The surface tag from OpenStreetMap.'
+                wheelchair:
+                    type: string
+                    description: 'The wheelchair tag from OpenStreetMap.'
+                generated:
+                    type: boolean
+                    description: 'Only on a merged entity. True if the merge made the bay from a site, not from a mapped bay.'
