@@ -61,7 +61,15 @@ final readonly class ContributionDataSet
         public string $contextUrl,
     ) {
         $this->dataset = self::PREFIX.self::SEPARATOR.$client;
-        $this->id = $this->dataset.self::SEPARATOR.$model;
+        $this->id = self::id($client, $model);
+    }
+
+    /**
+     * The id of the data set of a client and a model.
+     */
+    public static function id(string $client, string $model): string
+    {
+        return self::PREFIX.self::SEPARATOR.$client.self::SEPARATOR.$model;
     }
 
     /**

@@ -259,6 +259,12 @@ A client sends its key in each request to `/api/`, as `Authorization: Bearer <ke
 SHA-256 hash of the key. To change a key, run `app:contribution:key` again and replace the variable. The old key then stops
 working.
 
+A client posts one entity with `POST /api/entities`, as JSON in the simplified form of NGSI-LD. The post must have
+`type` (the full type, from `/models/{version}/index.json`), `metadataVersion` and `location`. It can have
+`contributor` and each attribute of the model. The application validates the post against the metadata of that
+version, and stores it as a new entity in the data set of the client and the model. The answer is `201` with the id.
+A post cannot have `id`, so it never changes an entity that exists. See `EntityReceiver`.
+
 The API refuses a request without a valid key with `401`. Traffic limits apply, with `429` and `Retry-After`:
 
 - each client: 60 requests each minute and 1000 each day;
