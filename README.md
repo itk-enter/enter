@@ -263,7 +263,7 @@ A client posts one entity with `POST /api/entities`, as JSON in the simplified f
 `type` (the full type, from `/models/{version}/index.json`), `metadataVersion` and `location`. It can have
 `contributor` and each attribute of the model. The application validates the post against the metadata of that
 version, and stores it as a new entity in the data set of the client and the model. The answer is `201` with the id.
-A post cannot have `id`, so it never changes an entity that exists. See `PostReceiver`.
+A post cannot have `id`, so it never changes an entity that exists. See `EntityReceiver`.
 
 The API refuses a request without a valid key with `401`. Traffic limits apply, with `429` and `Retry-After`:
 

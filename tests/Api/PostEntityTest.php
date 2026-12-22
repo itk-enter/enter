@@ -6,7 +6,7 @@ namespace App\Tests\Api;
 
 use App\Api\ApiProblem;
 use App\Broker\NgsiLdBroker;
-use App\Contribution\PostReceiver;
+use App\Contribution\EntityReceiver;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -46,7 +46,7 @@ class PostEntityTest extends WebTestCase
         $id = self::json($client)['id'];
         $this->assertIsString($id);
         $this->assertMatchesRegularExpression('/^urn:ngsi-ld:Bench:contrib:enter-maps:Bench-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $id);
-        $this->assertResponseHeaderSame('Location', '/ngsi-ld/v1/entities/'.rawurlencode($id));
+        $this->assertResponseHeaderSame('Location', 'http://localhost/ngsi-ld/v1/entities/'.$id);
 
         $this->assertCount(1, $this->upserted);
         $entity = $this->upserted[0];
@@ -93,7 +93,7 @@ class PostEntityTest extends WebTestCase
     {
         yield 'not JSON' => ['{"type": ', 400, 'The post is not valid JSON: Syntax error.'];
         yield 'a list' => ['[{"type": "Bench"}]', 400, 'The post must be a JSON object: one entity.'];
-        yield 'too large' => ['{"name": "'.str_repeat('a', PostReceiver::MAX_BYTES).'"}', 413, 'The post is larger than 1000000 bytes.'];
+        yield 'too large' => ['{"name": "'.str_repeat('a', EntityReceiver::MAX_BYTES).'"}', 413, 'The post is larger than 1000000 bytes.'];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('unreadable')]

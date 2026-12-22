@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The application did not store a post. The exception has the HTTP status of
  * the answer, and the errors of the post, if there are some.
  */
-final class PostRefusedException extends \RuntimeException
+final class EntityRefusedException extends \RuntimeException
 {
     /**
      * @param list<array{path: string, message: string}> $errors the errors, with the JSON Pointer of the value of each one

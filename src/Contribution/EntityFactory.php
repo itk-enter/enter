@@ -29,7 +29,7 @@ use App\SourceImporter\AbstractSourceImporter;
  *      "additionalInformation": {"type": "Property", "value": {"contribution":
  *          {"post": "6f1c…", "time": "2026-12-15T10:00:00+00:00", "contributor": "3f9a…"}}}}
  */
-final readonly class PostedEntityFactory
+final readonly class EntityFactory
 {
     /**
      * The field of the post, and the key of the contribution, that holds the

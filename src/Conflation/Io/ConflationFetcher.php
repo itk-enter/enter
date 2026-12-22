@@ -8,7 +8,7 @@ use App\Broker\NgsiLdBroker;
 use App\Conflation\Conflation;
 use App\Conflation\ConflationManager;
 use App\Conflation\Data\Record;
-use App\Contribution\PostedEntityFactory;
+use App\Contribution\EntityFactory;
 use App\Source\ModelContext;
 use App\Source\SourceInterface;
 use App\SourceImporter\AbstractSourceImporter;
@@ -88,7 +88,7 @@ final readonly class ConflationFetcher
      *   of the merged entity.
      */
     public const array LEFT_OUT_INFORMATION = [
-        PostedEntityFactory::CONTRIBUTION_KEY,
+        EntityFactory::CONTRIBUTION_KEY,
     ];
 
     /**

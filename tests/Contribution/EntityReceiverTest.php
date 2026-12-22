@@ -6,9 +6,9 @@ namespace App\Tests\Contribution;
 
 use App\Broker\NgsiLdBroker;
 use App\Contribution\ContributionDataSets;
-use App\Contribution\PostedEntityFactory;
-use App\Contribution\PostReceiver;
-use App\Contribution\PostRefusedException;
+use App\Contribution\EntityFactory;
+use App\Contribution\EntityReceiver;
+use App\Contribution\EntityRefusedException;
 use App\ModelMetadata\EntityValidator;
 use App\ModelMetadata\MetadataStore;
 use App\Source\ModelContext;
@@ -20,11 +20,11 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
- * Tests PostReceiver with a temporary store of metadata. The store has a
+ * Tests EntityReceiver with a temporary store of metadata. The store has a
  * Bench with a relationship and no context, and a Kiosk that no client can
  * post, because ModelContext does not have it.
  */
-class PostReceiverTest extends TestCase
+class EntityReceiverTest extends TestCase
 {
     private string $directory;
 
@@ -63,7 +63,7 @@ class PostReceiverTest extends TestCase
         $this->assertSame(['type' => 'Relationship', 'object' => 'urn:ngsi-ld:Park:1'], $entity['refPark']);
         $this->assertSame(['type' => 'GeoProperty', 'value' => ['type' => 'Point', 'coordinates' => [10.2, 56.1]]], $entity['location']);
         $this->assertSame([ModelContext::BENCH, 'https://example.com/core.jsonld'], $entity['@context']);
-        $this->assertSame(['post' => substr($id, -36), 'time' => '2026-12-15T10:00:00+00:00'], $entity['additionalInformation']['value'][PostedEntityFactory::CONTRIBUTION_KEY]);
+        $this->assertSame(['post' => substr($id, -36), 'time' => '2026-12-15T10:00:00+00:00'], $entity['additionalInformation']['value'][EntityFactory::CONTRIBUTION_KEY]);
     }
 
     public function testAModelThatNoClientCanPostIsRefused(): void
@@ -92,7 +92,7 @@ class PostReceiverTest extends TestCase
         $this->assertSame([['path' => '/metadataVersion', 'message' => 'The post has no metadataVersion. The latest version is none.']], $exception->errors);
     }
 
-    private function receiver(): PostReceiver
+    private function receiver(): EntityReceiver
     {
         $store = new MetadataStore($this->directory);
         $broker = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
@@ -103,11 +103,11 @@ class PostReceiverTest extends TestCase
             return new MockResponse('', ['http_code' => 201]);
         });
 
-        return new PostReceiver(
+        return new EntityReceiver(
             new EntityValidator($store),
             $store,
             new ContributionDataSets(['enter-maps' => ['title' => 'Enter maps', 'publisher' => 'Aarhus Kommune']]),
-            new PostedEntityFactory(),
+            new EntityFactory(),
             new NgsiLdBroker($broker, 'http://broker.example'),
             new MockClock('2026-12-15 10:00:00 UTC'),
             new NullLogger(),
@@ -115,11 +115,11 @@ class PostReceiverTest extends TestCase
         );
     }
 
-    private function refusal(string $json): PostRefusedException
+    private function refusal(string $json): EntityRefusedException
     {
         try {
             $this->receiver()->receive($json, 'enter-maps');
-        } catch (PostRefusedException $exception) {
+        } catch (EntityRefusedException $exception) {
             return $exception;
         }
 
