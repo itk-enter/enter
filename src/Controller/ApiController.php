@@ -6,8 +6,8 @@ namespace App\Controller;
 
 use App\Api\ApiProblem;
 use App\Api\ClientUser;
+use App\Contribution\EntityNotReceivedException;
 use App\Contribution\EntityReceiver;
-use App\Contribution\EntityRefusedException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,7 +30,7 @@ final class ApiController extends AbstractController
 
         try {
             $id = $receiver->receive($request->getContent(), $user->client->id);
-        } catch (EntityRefusedException $exception) {
+        } catch (EntityNotReceivedException $exception) {
             return ApiProblem::response($exception->status, $exception->getMessage(), [] === $exception->errors ? [] : ['errors' => $exception->errors]);
         }
 

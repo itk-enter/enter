@@ -64,30 +64,30 @@ final readonly class EntityReceiver
      *
      * @return string the id of the new entity
      *
-     * @throws EntityRefusedException if the post is not valid, or if the broker did not store the entity
+     * @throws EntityNotReceivedException if the post is not valid, or if the broker did not store the entity
      */
     public function receive(string $json, string $client): string
     {
         $post = self::decode($json);
 
         if (\array_key_exists('id', $post)) {
-            throw EntityRefusedException::error('/id', 'The post cannot have "id". The application makes the id of the new entity.');
+            throw EntityNotReceivedException::error('/id', 'The post cannot have "id". The application makes the id of the new entity.');
         }
 
         $version = $post[AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE] ?? null;
         if (!\is_string($version) || '' === $version) {
-            throw EntityRefusedException::error('/metadataVersion', \sprintf('The post has no metadataVersion. The latest version is %s.', $this->store->latest() ?? 'none'));
+            throw EntityNotReceivedException::error('/metadataVersion', \sprintf('The post has no metadataVersion. The latest version is %s.', $this->store->latest() ?? 'none'));
         }
 
         $contributor = $post[EntityFactory::CONTRIBUTOR] ?? null;
         if (null !== $contributor && (!\is_string($contributor) || '' === $contributor || mb_strlen($contributor) > self::MAX_CONTRIBUTOR_LENGTH)) {
-            throw EntityRefusedException::error('/contributor', \sprintf('The contributor must be a text of 1 to %d characters.', self::MAX_CONTRIBUTOR_LENGTH));
+            throw EntityNotReceivedException::error('/contributor', \sprintf('The contributor must be a text of 1 to %d characters.', self::MAX_CONTRIBUTOR_LENGTH));
         }
 
         $entity = array_diff_key($post, array_flip([AbstractSourceImporter::METADATA_VERSION_ATTRIBUTE, EntityFactory::CONTRIBUTOR]));
         $errors = $this->validator->validate($entity, $version);
         if ([] !== $errors) {
-            throw EntityRefusedException::notValid($errors);
+            throw EntityNotReceivedException::notValid($errors);
         }
 
         // The validator found the type in the index, so the index has the model and the metadata.
@@ -95,14 +95,14 @@ final readonly class EntityReceiver
         $metadata = (array) $this->store->metadata($model, $version);
         $dataSet = $this->dataSets->find(ContributionDataSet::id($client, $model));
         if (null === $dataSet) {
-            throw EntityRefusedException::error('/type', \sprintf('The application does not take posts of the model %s.', $model));
+            throw EntityNotReceivedException::error('/type', \sprintf('The application does not take posts of the model %s.', $model));
         }
 
         $postId = self::uuid();
         try {
             $ngsiEntity = $this->factory->make($dataSet, array_diff_key($entity, ['type' => true]), $metadata, $version, $contributor, $postId, $this->clock->now());
         } catch (ReservedNameException $exception) {
-            throw EntityRefusedException::error('/', $exception->getMessage());
+            throw EntityNotReceivedException::error('/', $exception->getMessage());
         }
 
         $payload = $ngsiEntity->toPayload([EntityFactory::contextUrl($dataSet, $metadata), ...$this->contextUrls]);
@@ -111,14 +111,14 @@ final readonly class EntityReceiver
         } catch (\Throwable $exception) {
             $this->logger->error('The broker did not store the post {post} of {client}: {error}', ['post' => $postId, 'client' => $client, 'error' => $exception->getMessage()]);
 
-            throw new EntityRefusedException(Response::HTTP_SERVICE_UNAVAILABLE, 'The broker is not available. Try again later.', previous: $exception);
+            throw new EntityNotReceivedException(Response::HTTP_SERVICE_UNAVAILABLE, 'The broker is not available. Try again later.', previous: $exception);
         }
 
         $rejection = $result->rejected[$ngsiEntity->id()] ?? null;
         if (null !== $rejection) {
             $this->logger->error('The broker rejected the post {post} of {client}: {reason}', ['post' => $postId, 'client' => $client, 'reason' => $rejection->reason]);
 
-            throw new EntityRefusedException(Response::HTTP_BAD_GATEWAY, \sprintf('The broker rejected the entity: %s', $rejection->reason));
+            throw new EntityNotReceivedException(Response::HTTP_BAD_GATEWAY, \sprintf('The broker rejected the entity: %s', $rejection->reason));
         }
 
         $this->logger->info('Stored the post {post} of {client} as {entity}.', ['post' => $postId, 'client' => $client, 'entity' => $ngsiEntity->id()]);
@@ -131,21 +131,21 @@ final readonly class EntityReceiver
      *
      * @return array<string, mixed>
      *
-     * @throws EntityRefusedException if the JSON is too large, not valid or not an object
+     * @throws EntityNotReceivedException if the JSON is too large, not valid or not an object
      */
     private static function decode(string $json): array
     {
         if (\strlen($json) > self::MAX_BYTES) {
-            throw new EntityRefusedException(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, \sprintf('The post is larger than %d bytes.', self::MAX_BYTES));
+            throw new EntityNotReceivedException(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, \sprintf('The post is larger than %d bytes.', self::MAX_BYTES));
         }
 
         try {
             $object = json_decode($json, false, flags: \JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
-            throw new EntityRefusedException(Response::HTTP_BAD_REQUEST, \sprintf('The post is not valid JSON: %s.', $exception->getMessage()), previous: $exception);
+            throw new EntityNotReceivedException(Response::HTTP_BAD_REQUEST, \sprintf('The post is not valid JSON: %s.', $exception->getMessage()), previous: $exception);
         }
         if (!$object instanceof \stdClass) {
-            throw new EntityRefusedException(Response::HTTP_BAD_REQUEST, 'The post must be a JSON object: one entity.');
+            throw new EntityNotReceivedException(Response::HTTP_BAD_REQUEST, 'The post must be a JSON object: one entity.');
         }
 
         /** @var array<string, mixed> $post */

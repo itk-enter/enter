@@ -7,8 +7,8 @@ namespace App\Tests\Contribution;
 use App\Broker\NgsiLdBroker;
 use App\Contribution\ContributionDataSets;
 use App\Contribution\EntityFactory;
+use App\Contribution\EntityNotReceivedException;
 use App\Contribution\EntityReceiver;
-use App\Contribution\EntityRefusedException;
 use App\ModelMetadata\EntityValidator;
 use App\ModelMetadata\MetadataStore;
 use App\Source\ModelContext;
@@ -115,11 +115,11 @@ class EntityReceiverTest extends TestCase
         );
     }
 
-    private function refusal(string $json): EntityRefusedException
+    private function refusal(string $json): EntityNotReceivedException
     {
         try {
             $this->receiver()->receive($json, 'enter-maps');
-        } catch (EntityRefusedException $exception) {
+        } catch (EntityNotReceivedException $exception) {
             return $exception;
         }
 
